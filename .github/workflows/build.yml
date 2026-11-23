@@ -1,0 +1,29 @@
+name: Firmware bauen
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ESPHome installieren
+        run: pip install esphome
+      - name: Platzhalter für secrets.yaml
+        run: |
+          cat > secrets.yaml <<'S'
+          haus_display_api_key: "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
+          haus_display_ota: "ci"
+          wifi_ssid: "ci"
+          wifi_password: "ci-password"
+          S
+      - name: Konfiguration prüfen
+        run: esphome config haus-display-flur.yaml > /dev/null
+      - name: Firmware bauen
+        run: esphome compile haus-display-flur.yaml

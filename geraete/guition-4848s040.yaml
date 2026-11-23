@@ -1,0 +1,58 @@
+# Guition ESP32-S3-4848S040: 4" IPS 480×480 (ST7701S), GT911-Touch, 16 MB Flash, 8 MB PSRAM, Hintergrundlicht an GPIO38.
+# Pins nach https://devices.esphome.io/devices/guition-esp32-s3-4848s040 – der Bildschirm kommt aus dem
+# mipi_rgb-Modell GUITION-4848S040. Stellt bereit: display „haus_tft“, touchscreen „haus_touch“, light „haus_licht“.
+esp32:
+  variant: esp32s3
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      CONFIG_ESP32S3_DATA_CACHE_64KB: y
+      CONFIG_SPIRAM_FETCH_INSTRUCTIONS: y
+      CONFIG_SPIRAM_RODATA: y
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+spi:
+  - id: haus_lcd_spi
+    clk_pin: GPIO48
+    mosi_pin: GPIO47
+
+i2c:
+  - id: haus_touch_bus
+    sda: GPIO19
+    scl:
+      number: GPIO45
+      ignore_strapping_warning: true
+
+display:
+  - platform: mipi_rgb
+    model: GUITION-4848S040
+    id: haus_tft
+    spi_id: haus_lcd_spi
+    update_interval: never
+    auto_clear_enabled: false
+
+touchscreen:
+  - platform: gt911
+    id: haus_touch
+    i2c_id: haus_touch_bus
+    display: haus_tft
+
+output:
+  - platform: ledc
+    id: haus_licht_pwm
+    pin: GPIO38
+    frequency: 150Hz
+    min_power: 0.01
+    zero_means_zero: true
+
+light:
+  - platform: monochromatic
+    id: haus_licht
+    name: Hintergrundlicht
+    output: haus_licht_pwm
+    restore_mode: ALWAYS_ON
+    default_transition_length: 1s
