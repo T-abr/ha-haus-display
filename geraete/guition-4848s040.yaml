@@ -40,6 +40,14 @@ touchscreen:
     id: haus_touch
     i2c_id: haus_touch_bus
     display: haus_tft
+    # Feste Kalibrierung auf 480 × 480 statt der Grenzen, die der GT911 selbst meldet: Manche 4848S040 melden
+    # falsche Grenzen (z. B. 224 × 383), dann sind alle Tipps verschoben bzw. nur ein Teil des Bildschirms bedienbar.
+    # Bewährt in jtenniswood/espcontrol (devices/guition-esp32-s3-4848s040).
+    calibration:
+      x_min: 0
+      x_max: 480
+      y_min: 0
+      y_max: 480
     # Das mipi_rgb-Modell spiegelt das Bild in beide Richtungen (180°), der GT911 meldet aber ungespiegelt –
     # ohne das hier landet jeder Tipp am gegenüberliegenden Rand
     transform:

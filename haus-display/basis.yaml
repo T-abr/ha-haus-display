@@ -435,6 +435,10 @@ interval:
 touchscreen:
   - id: !extend haus_touch
     on_touch:
+      # Rohwerte im Log (ESPHome-Protokoll), falls die Ausrichtung an einem Gerät nicht passt
+      - logger.log:
+          format: "Touch roh %d/%d -> %d/%d"
+          args: [touch.x_raw, touch.y_raw, touch.x, touch.y]
       - if:
           condition:
             lambda: return !id(haus_licht).current_values.is_on() || id(haus_licht).current_values.get_brightness() < 0.25f;
