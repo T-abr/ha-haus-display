@@ -126,6 +126,7 @@ struct Row { lv_obj_t *box, *icon, *name, *sub, *btn, *btn_label; };
 struct Room { lv_obj_t *box, *name, *temp, *hum; };
 
 static Tile TILES[4];
+static std::string TILE_KEY[4];   // Art der Kachel ("k"), entscheidet, was ein Tipp tut
 static Row GN[5];
 static Room ROOMS[8];
 static lv_obj_t *DOCK[4];          // start, energie, klima, haus
@@ -216,6 +217,16 @@ inline void apply_head(const std::string &s, lv_obj_t *w_icon, lv_obj_t *w_temp,
   }
 }
 
+// Tipp auf Kachel k: 1/2/3 = Seite Energie/Klima/Haus öffnen (nur wenn im Dock eingeschaltet), 0 = an die Integration melden
+inline int tile_page(int k, lv_obj_t *dock_en, lv_obj_t *dock_kl, lv_obj_t *dock_haus) {
+  const std::string &key = TILE_KEY[k];
+  auto on = [](lv_obj_t *b) { return b && !lv_obj_has_flag(b, LV_OBJ_FLAG_HIDDEN); };
+  if ((key == "pv_jetzt" || key == "energie_heute" || key == "strompreis") && on(dock_en)) return 1;
+  if (key == "klima_mittel" && on(dock_kl)) return 2;
+  if ((key == "meldungen" || key == "geraete") && on(dock_haus)) return 3;
+  return 0;
+}
+
 inline void apply_tiles(const std::string &s) {
   JsonDocument doc;
   if (!parse(s, doc)) return;
@@ -224,6 +235,7 @@ inline void apply_tiles(const std::string &s) {
     Tile &t = TILES[k];
     if (k >= (int) arr.size()) { show(t.box, false); continue; }
     JsonObject o = arr[k];
+    TILE_KEY[k] = o["k"] | "";
     show(t.box, true);
     text(t.icon, icon(o["i"]));
     fg(t.icon, color(o["f"], C_DIM));

@@ -716,6 +716,31 @@ lvgl:
             height: 106
             styles: kachel
             scrollable: false
+            pressed:
+              bg_opa: 14%
+            # Tipp: Kacheln mit eigener Seite öffnen sie, alle anderen meldet die Integration (schaltet entity:-Kacheln)
+            on_click:
+              - if:
+                  condition:
+                    lambda: return hd::tile_page(0, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 1;
+                  then:
+                    - lvgl.page.show: seite_energie
+                  else:
+                    - if:
+                        condition:
+                          lambda: return hd::tile_page(0, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 2;
+                        then:
+                          - lvgl.page.show: seite_klima
+                        else:
+                          - if:
+                              condition:
+                                lambda: return hd::tile_page(0, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 3;
+                              then:
+                                - lvgl.page.show: seite_haus
+                              else:
+                                - script.execute:
+                                    id: haus_tippen
+                                    ziel: "kachel:0"
             widgets:
               - obj:
                   x: 0
@@ -723,6 +748,7 @@ lvgl:
                   width: 34
                   height: 34
                   styles: symbolfeld
+                  clickable: false  # Tipp gehört der Kachel
                   scrollable: false
                   widgets:
                     - label:
@@ -756,6 +782,7 @@ lvgl:
                   text: ""
               - bar:
                   id: t0_bar
+                  clickable: false
                   x: 0
                   y: 58
                   width: 196
@@ -786,6 +813,31 @@ lvgl:
             height: 106
             styles: kachel
             scrollable: false
+            pressed:
+              bg_opa: 14%
+            # Tipp: Kacheln mit eigener Seite öffnen sie, alle anderen meldet die Integration (schaltet entity:-Kacheln)
+            on_click:
+              - if:
+                  condition:
+                    lambda: return hd::tile_page(1, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 1;
+                  then:
+                    - lvgl.page.show: seite_energie
+                  else:
+                    - if:
+                        condition:
+                          lambda: return hd::tile_page(1, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 2;
+                        then:
+                          - lvgl.page.show: seite_klima
+                        else:
+                          - if:
+                              condition:
+                                lambda: return hd::tile_page(1, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 3;
+                              then:
+                                - lvgl.page.show: seite_haus
+                              else:
+                                - script.execute:
+                                    id: haus_tippen
+                                    ziel: "kachel:1"
             widgets:
               - obj:
                   x: 0
@@ -793,6 +845,7 @@ lvgl:
                   width: 34
                   height: 34
                   styles: symbolfeld
+                  clickable: false  # Tipp gehört der Kachel
                   scrollable: false
                   widgets:
                     - label:
@@ -826,6 +879,7 @@ lvgl:
                   text: ""
               - bar:
                   id: t1_bar
+                  clickable: false
                   x: 0
                   y: 58
                   width: 196
@@ -856,6 +910,31 @@ lvgl:
             height: 106
             styles: kachel
             scrollable: false
+            pressed:
+              bg_opa: 14%
+            # Tipp: Kacheln mit eigener Seite öffnen sie, alle anderen meldet die Integration (schaltet entity:-Kacheln)
+            on_click:
+              - if:
+                  condition:
+                    lambda: return hd::tile_page(2, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 1;
+                  then:
+                    - lvgl.page.show: seite_energie
+                  else:
+                    - if:
+                        condition:
+                          lambda: return hd::tile_page(2, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 2;
+                        then:
+                          - lvgl.page.show: seite_klima
+                        else:
+                          - if:
+                              condition:
+                                lambda: return hd::tile_page(2, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 3;
+                              then:
+                                - lvgl.page.show: seite_haus
+                              else:
+                                - script.execute:
+                                    id: haus_tippen
+                                    ziel: "kachel:2"
             widgets:
               - obj:
                   x: 0
@@ -863,6 +942,7 @@ lvgl:
                   width: 34
                   height: 34
                   styles: symbolfeld
+                  clickable: false  # Tipp gehört der Kachel
                   scrollable: false
                   widgets:
                     - label:
@@ -896,6 +976,7 @@ lvgl:
                   text: ""
               - bar:
                   id: t2_bar
+                  clickable: false
                   x: 0
                   y: 58
                   width: 196
@@ -926,6 +1007,31 @@ lvgl:
             height: 106
             styles: kachel
             scrollable: false
+            pressed:
+              bg_opa: 14%
+            # Tipp: Kacheln mit eigener Seite öffnen sie, alle anderen meldet die Integration (schaltet entity:-Kacheln)
+            on_click:
+              - if:
+                  condition:
+                    lambda: return hd::tile_page(3, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 1;
+                  then:
+                    - lvgl.page.show: seite_energie
+                  else:
+                    - if:
+                        condition:
+                          lambda: return hd::tile_page(3, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 2;
+                        then:
+                          - lvgl.page.show: seite_klima
+                        else:
+                          - if:
+                              condition:
+                                lambda: return hd::tile_page(3, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 3;
+                              then:
+                                - lvgl.page.show: seite_haus
+                              else:
+                                - script.execute:
+                                    id: haus_tippen
+                                    ziel: "kachel:3"
             widgets:
               - obj:
                   x: 0
@@ -933,6 +1039,7 @@ lvgl:
                   width: 34
                   height: 34
                   styles: symbolfeld
+                  clickable: false  # Tipp gehört der Kachel
                   scrollable: false
                   widgets:
                     - label:
@@ -966,6 +1073,7 @@ lvgl:
                   text: ""
               - bar:
                   id: t3_bar
+                  clickable: false
                   x: 0
                   y: 58
                   width: 196
