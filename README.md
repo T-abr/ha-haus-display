@@ -91,6 +91,7 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
 | `geraete/guition-4848s040.yaml` | Pins, Bildschirm, Touch, Hintergrundlicht |
 | `haus-display/basis.yaml` | Oberfläche (LVGL), API-Aktion `haus_daten`, Dienstaufruf, Helligkeit |
 | `haus-display/haus_display.h` | Zeichnen: JSON aus den Attributen auf die Widgets, Icon-Tabelle, Protokollversion |
+| `tools/hintergrund.py`, `haus-display/hintergrund.png` | Hintergrund wie in der Visualisierung (Verlauf aus `stile.js`), auf RGB565 gerastert gegen Streifen |
 | `tools/icons.py`, `tools/icons.txt` | Symbolvorrat der Firmware aus der MDI-Schrift erzeugen |
 | `tools/manifest.py`, `.github/workflows/build.yml` | CI baut die Firmware und legt sie mit Manifest für ESP Web Tools auf den Zweig `firmware` |
 | `haus-display/materialdesignicons-webfont.ttf` | Material Design Icons 7.4.47 (Lizenz: `materialdesignicons-LICENSE.txt`) |

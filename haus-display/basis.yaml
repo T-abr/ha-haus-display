@@ -591,6 +591,12 @@ touchscreen:
           then:
             - script.execute: haus_wecken
 
+image:
+  # 480 × 480, schon auf RGB565 gerastert; liegt im Flash (≈ 460 kB)
+  - file: haus-display/hintergrund.png
+    id: hintergrund
+    type: RGB565
+
 lvgl:
   displays: haus_tft
   touchscreens: haus_touch
@@ -599,10 +605,11 @@ lvgl:
     label:
       text_color: 0xeef2f8
   style_definitions:
-    # einfarbig: ein Verlauf zeigt auf dem 16-Bit-Bildschirm sichtbare Streifen
     - id: seite
       bg_color: 0x0f1524
       bg_opa: COVER
+      # Verlauf der Visualisierung als fertig gerastertes Bild (tools/hintergrund.py), sonst Streifen auf RGB565
+      bg_image_src: hintergrund
       pad_all: 0
     - id: kachel
       bg_color: 0xffffff
