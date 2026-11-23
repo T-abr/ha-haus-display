@@ -21,7 +21,7 @@ Integration; neu flashen ist nur bei neuen Bausteinen der Oberfläche nötig.
 
 | ha-haus-display | Protokoll | Haus Visualisierung |
 |---|---|---|
-| 0.3.x | 1 (Push, Update über das Netz) | ab 1.15.0 |
+| 0.3.x | 1 (Push, Update über das Netz, Schlüssel je Gerät) | ab 1.14.0 |
 | 0.2.x | 1 (Daten per Push) | ab 1.13.0 |
 | 0.1.x | 1 (Abo von `sensor.haus_display_<kennung>`) | ab 1.12.0 |
 
@@ -55,9 +55,11 @@ Die Firmware ist für alle Displays gleich (Gerätename mit MAC-Endung, kein WLA
 gibt es nichts anzupassen. Wer lieber selbst baut: `haus-display.yaml` mit ESPHome (ab 2025.7, getestet mit 2026.11)
 kompilieren; die Ordner `geraete/` und `haus-display/` gehören dazu.
 
-**Sicherheit**: API und OTA sind wie bei vorgefertigten ESPHome-Geräten ohne Schlüssel bzw. Passwort, damit das
-Übernehmen ohne Eingaben klappt. Wer das nicht möchte, ergänzt in einer eigenen Kopie von `haus-display.yaml`
-`api: encryption: key:` und `ota: password:` und trägt den Schlüssel beim Hinzufügen in Home Assistant ein.
+**Sicherheit**: Die API ist verschlüsselt, aber ohne eingebauten Schlüssel. Beim Übernehmen erzeugt Home Assistant
+einen eigenen Schlüssel je Gerät und legt ihn auf dem Gerät ab (ab 0.3.0, braucht ein aktuelles Home Assistant).
+Danach kann nur Home Assistant das Display steuern und Updates anstoßen. Ein ESPHome-OTA ohne Passwort gibt es
+nicht mehr; Updates kommen über die Haus Visualisierung oder per USB. Zurücksetzen auf Werkszustand (per USB neu
+flashen mit „Gerät löschen“) entfernt den Schlüssel.
 
 ## Updates
 
@@ -82,7 +84,7 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
 
 | Datei | Inhalt |
 |---|---|
-| `haus-display.yaml` | Firmware für alle Displays (Name mit MAC-Endung, Improv, Hotspot, API ohne Schlüssel) |
+| `haus-display.yaml` | Firmware für alle Displays (Name mit MAC-Endung, Improv, Hotspot, API mit Schlüssel von Home Assistant) |
 | `geraete/guition-4848s040.yaml` | Pins, Bildschirm, Touch, Hintergrundlicht |
 | `haus-display/basis.yaml` | Oberfläche (LVGL), API-Aktion `haus_daten`, Dienstaufruf, Helligkeit |
 | `haus-display/haus_display.h` | Zeichnen: JSON aus den Attributen auf die Widgets, Icon-Tabelle, Protokollversion |
