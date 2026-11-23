@@ -142,6 +142,7 @@ static bool NIGHT = false;
 static int BRIGHT_DAY = 80, BRIGHT_NIGHT = 10;
 static bool WAKE = true, HINT_ON = true;
 static int ALARMS_SEEN = 0;
+static bool UPDATING = false;      // Update über das Netz läuft: Meldung nicht überschreiben
 
 inline void reg_tile(int k, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *name, lv_obj_t *value, lv_obj_t *sub, lv_obj_t *bar, lv_obj_t *under) {
   TILES[k] = {box, ic, name, value, sub, bar, under};

@@ -12,7 +12,7 @@ esphome:
   name_add_mac_suffix: true
   project:
     name: t-abr.haus-display
-    version: "0.2.1"
+    version: "0.3.0"
 
 packages:
   geraet: !include geraete/guition-4848s040.yaml
@@ -23,12 +23,14 @@ packages:
 logger:
   hardware_uart: UART0
 
-# Ohne Verschlüsselung, damit Home Assistant das Gerät ohne Schlüssel übernehmen kann (wie bei den
-# vorgefertigten ESPHome-Geräten). Wer mag, ergänzt encryption und trägt den Schlüssel in Home Assistant ein.
+# Verschlüsselt, aber ohne eingebauten Schlüssel: Beim Übernehmen erzeugt Home Assistant einen eigenen Schlüssel
+# für dieses Gerät und speichert ihn dort (nur ein Zurücksetzen auf Werkszustand löscht ihn). Danach kann nur noch
+# Home Assistant das Gerät steuern – auch das Update über das Netz (haus_update) geht nur darüber.
 api:
+  encryption: {}
 
-ota:
-  - platform: esphome
+# Kein ESPHome-OTA ohne Passwort: Updates kommen nur über die verschlüsselte API (ota http_request in basis.yaml)
+# oder per USB.
 
 wifi:
   ap: {}
