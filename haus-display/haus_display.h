@@ -54,6 +54,7 @@ static const IconDef ICONS[] = {
     {"door", "\xf3\xb0\xa0\x9a"},
     {"door-closed", "\xf3\xb0\xa0\x9b"},
     {"door-open", "\xf3\xb0\xa0\x9c"},
+    {"doorbell-video", "\xf3\xb0\xa1\xa9"},
     {"eye", "\xf3\xb0\x88\x88"},
     {"fan", "\xf3\xb0\x88\x90"},
     {"fan-off", "\xf3\xb0\xa0\x9d"},
@@ -416,6 +417,84 @@ inline void apply_saver(const std::string &s) {
   }
   sv_item(SV_H, JsonVariant(doc["hinweis"]), C_OK);
   sv_item(SV_S, JsonVariant(doc["status"]), C_OK);
+}
+
+// ---------- Klingel (wie das Overlay im Panel) ----------
+static lv_obj_t *BELL = nullptr, *BELL_ICON = nullptr, *BELL_TITLE = nullptr, *BELL_SUB = nullptr, *BELL_COUNT = nullptr,
+                *BELL_IMG = nullptr, *BELL_NONE = nullptr, *BELL_DOOR = nullptr, *BELL_DOOR_LBL = nullptr;
+static int BELL_N = 0, BELL_CLOSED = 0;  // n der Integration; zuletzt am Display geschlossen
+static long BELL_UNTIL = 0;               // Unix-Zeit, zu der das Overlay schließt
+static std::string BELL_URL;              // Standbild der Kamera (von Home Assistant verkleinert)
+static bool BELL_ARMED = false;           // „Tür öffnen“ einmal getippt
+inline bool bell_on() { return BELL && !lv_obj_has_flag(BELL, LV_OBJ_FLAG_HIDDEN); }
+inline void bell_close() {
+  BELL_CLOSED = BELL_N;
+  BELL_ARMED = false;
+  show(BELL, false);
+}
+/** klingel: {n, t, s, bild, tuer, offen, bis} | null. true = klingelt neu (Display wecken, Bild laden). */
+inline bool apply_bell(const std::string &s) {
+  JsonDocument doc;
+  if (!parse(s, doc) || !doc.is<JsonObject>()) {
+    show(BELL, false);
+    BELL_URL.clear();
+    BELL_UNTIL = 0;
+    BELL_ARMED = false;
+    return false;
+  }
+  int n = doc["n"] | 0;
+  bool neu = n != BELL_N && n != BELL_CLOSED;
+  text(BELL_ICON, icon("doorbell-video"));
+  text(BELL_TITLE, doc["t"] | "Es klingelt");
+  text(BELL_SUB, doc["s"] | "");
+  BELL_URL = doc["bild"] | "";
+  BELL_UNTIL = doc["bis"] | 0L;
+  bool tuer = doc["tuer"] | false, offen = doc["offen"] | false;
+  show(BELL_DOOR, tuer);
+  if (offen) {
+    BELL_ARMED = false;
+    text(BELL_DOOR_LBL, "Türöffner ausgelöst");
+  } else if (n != BELL_N) {
+    BELL_ARMED = false;
+    text(BELL_DOOR_LBL, "Tür öffnen");
+  }
+  if (neu) {
+    show(BELL_IMG, false);  // altes Bild vom letzten Klingeln nicht zeigen
+    text(BELL_NONE, BELL_URL.empty() ? "Kein Kamerabild" : "Bild wird geladen …");
+    show(BELL_NONE, true);
+    show(BELL, true);
+  }
+  BELL_N = n;
+  return neu;
+}
+/** Jede Sekunde: „schließt in … s“; ohne Verbindung schließt das Display selbst */
+inline void bell_tick(long now) {
+  if (!bell_on() || BELL_UNTIL <= 0 || now < 1000000000L) return;
+  long left = BELL_UNTIL - now;
+  if (left < -5) { show(BELL, false); return; }
+  char buf[32];
+  snprintf(buf, sizeof(buf), "schließt in %ld s", left > 0 ? left : 0);
+  text(BELL_COUNT, buf);
+}
+inline void bell_image_ready() {
+  show(BELL_IMG, true);
+  show(BELL_NONE, false);
+}
+/** „Tür öffnen“: erst scharf machen, beim zweiten Tipp auslösen (true = an die Integration melden) */
+inline bool bell_door_tap() {
+  if (!BELL_ARMED) {
+    BELL_ARMED = true;
+    text(BELL_DOOR_LBL, "Nochmal tippen zum Öffnen");
+    return false;
+  }
+  BELL_ARMED = false;
+  text(BELL_DOOR_LBL, "Tür wird geöffnet …");
+  return true;
+}
+inline void bell_disarm() {
+  if (!BELL_ARMED) return;
+  BELL_ARMED = false;
+  text(BELL_DOOR_LBL, "Tür öffnen");
 }
 
 inline void apply_hint(const std::string &s, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *title, lv_obj_t *sub, lv_obj_t *btn, lv_obj_t *bl) {

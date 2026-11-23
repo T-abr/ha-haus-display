@@ -119,3 +119,4 @@ window-closed
 window-open-variant
 window-shutter
 window-shutter-open
+doorbell-video

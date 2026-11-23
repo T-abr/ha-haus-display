@@ -21,6 +21,7 @@ Integration; neu flashen ist nur bei neuen Bausteinen der Oberfläche nötig.
 
 | ha-haus-display | Protokoll | Haus Visualisierung |
 |---|---|---|
+| nächste | 1 (Klingel-Overlay) | nächste Version |
 | 0.4.x | 1 (eigene Seiten, Bildschirmschoner, farbige Werte, Kacheln antippbar) | ab 1.15.0 |
 | 0.3.x | 1 (Push, Update über das Netz, Schlüssel je Gerät) | ab 1.14.0 |
 | 0.2.x | 1 (Daten per Push) | ab 1.13.0 |
@@ -83,6 +84,9 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
   Einstellungen → Displays); Tipp schaltet bzw. löst aus. Das Dock teilt sich die Breite, wenn mehr als vier Seiten an sind.
 - **Bildschirmschoner** (in den Einstellungen einschaltbar): nach der eingestellten Zeit ohne Berührung große Uhr,
   Wetter, PV, Hausmodus, Müll und Termine, fertige Geräte und Meldungen, gedimmt; Tippen weckt.
+- **Klingel** (wie das Overlay am Wandpanel, je Display abschaltbar): Kamerabild (Standbild alle 3 s, von Home
+  Assistant verkleinert), Kamera und Uhrzeit, „Tür öffnen“ (zweimal tippen) und „schließt in … s“; weckt das Display
+  hell, auch aus dem Schoner und nachts. Tipp daneben oder „Schließen“ schließt es an diesem Display.
 - **Helligkeit**: Tag/Nacht aus den Einstellungen (Nacht im Hausmodus „Nacht“, 0 = aus). Berühren macht 30 s hell,
   eine neue Alarm-Meldung ebenfalls (abschaltbar).
 
