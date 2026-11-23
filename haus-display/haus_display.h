@@ -24,50 +24,107 @@ inline const std::string &get(const char *bereich) {
 struct IconDef { const char *name; const char *utf8; };
 // Erzeugt mit tools/icons.py aus @mdi/font 7.4.47: Name → UTF-8 des Codepoints
 static const IconDef ICONS[] = {
+    {"air-conditioner", "\xf3\xb0\x80\x9b"},
     {"airplane", "\xf3\xb0\x80\x9d"},
     {"alarm-light", "\xf3\xb0\x9e\x8f"},
     {"alert", "\xf3\xb0\x80\xa6"},
     {"alert-circle", "\xf3\xb0\x80\xa8"},
     {"arrow-left", "\xf3\xb0\x81\x8d"},
+    {"battery", "\xf3\xb0\x81\xb9"},
     {"battery-70", "\xf3\xb0\x82\x80"},
+    {"bed", "\xf3\xb0\x8b\xa3"},
+    {"bell", "\xf3\xb0\x82\x9a"},
     {"bell-alert", "\xf3\xb0\xb5\x99"},
+    {"biohazard", "\xf3\xb0\x82\xa7"},
+    {"blinds", "\xf3\xb0\x82\xac"},
     {"bottle-wine-outline", "\xf3\xb1\x8c\x90"},
     {"calendar", "\xf3\xb0\x83\xad"},
     {"calendar-clock", "\xf3\xb0\x83\xb0"},
+    {"car", "\xf3\xb0\x84\x8b"},
+    {"cctv", "\xf3\xb0\x9e\xae"},
+    {"ceiling-light", "\xf3\xb0\x9d\xa9"},
     {"chart-donut", "\xf3\xb0\x9e\xaf"},
     {"check", "\xf3\xb0\x84\xac"},
     {"check-circle-outline", "\xf3\xb0\x97\xa1"},
     {"circle-outline", "\xf3\xb0\x9d\xa6"},
     {"close", "\xf3\xb0\x85\x96"},
+    {"coffee", "\xf3\xb0\x85\xb6"},
     {"currency-eur", "\xf3\xb0\x86\xad"},
+    {"desk-lamp", "\xf3\xb0\xa5\x9f"},
+    {"door", "\xf3\xb0\xa0\x9a"},
+    {"door-closed", "\xf3\xb0\xa0\x9b"},
     {"door-open", "\xf3\xb0\xa0\x9c"},
+    {"eye", "\xf3\xb0\x88\x88"},
+    {"fan", "\xf3\xb0\x88\x90"},
+    {"fan-off", "\xf3\xb0\xa0\x9d"},
+    {"fire", "\xf3\xb0\x88\xb8"},
     {"flash", "\xf3\xb0\x89\x81"},
+    {"floor-lamp", "\xf3\xb0\xa3\x9d"},
+    {"flower", "\xf3\xb0\x89\x8a"},
+    {"garage", "\xf3\xb0\x9b\x99"},
     {"garage-open-variant", "\xf3\xb1\x8b\x94"},
+    {"gate", "\xf3\xb0\x8a\x99"},
+    {"gauge", "\xf3\xb0\x8a\x9a"},
+    {"gesture-tap-button", "\xf3\xb1\x8a\xa8"},
+    {"heat-pump", "\xf3\xb1\xa9\x83"},
     {"help-circle-outline", "\xf3\xb0\x98\xa5"},
     {"home", "\xf3\xb0\x8b\x9c"},
     {"home-account", "\xf3\xb0\xa0\xa6"},
     {"home-export-outline", "\xf3\xb0\xbe\x9b"},
     {"home-lightning-bolt", "\xf3\xb1\xa4\x83"},
+    {"home-thermometer", "\xf3\xb0\xbd\x94"},
+    {"home-variant", "\xf3\xb0\x8b\x9e"},
+    {"lamp", "\xf3\xb0\x9a\xb5"},
     {"leaf", "\xf3\xb0\x8c\xaa"},
+    {"led-strip-variant", "\xf3\xb1\x81\x91"},
     {"lightbulb", "\xf3\xb0\x8c\xb5"},
+    {"lightbulb-group", "\xf3\xb1\x89\x93"},
     {"lightbulb-on", "\xf3\xb0\x9b\xa8"},
+    {"lightbulb-outline", "\xf3\xb0\x8c\xb6"},
+    {"lightning-bolt", "\xf3\xb1\x90\x8b"},
+    {"lock", "\xf3\xb0\x8c\xbe"},
     {"lock-alert", "\xf3\xb0\xa3\xae"},
+    {"lock-open", "\xf3\xb0\x8c\xbf"},
     {"lock-open-variant", "\xf3\xb0\xbf\x86"},
+    {"motion-sensor", "\xf3\xb0\xb6\x91"},
+    {"music", "\xf3\xb0\x9d\x9a"},
     {"newspaper-variant-outline", "\xf3\xb1\x80\x84"},
+    {"palette", "\xf3\xb0\x8f\x98"},
+    {"pool", "\xf3\xb0\x98\x86"},
+    {"power", "\xf3\xb0\x90\xa5"},
+    {"power-plug", "\xf3\xb0\x9a\xa5"},
     {"power-plug-outline", "\xf3\xb1\x90\xa5"},
+    {"power-socket-eu", "\xf3\xb0\x9f\xa7"},
+    {"radiator", "\xf3\xb0\x90\xb8"},
     {"recycle", "\xf3\xb0\x91\x8c"},
+    {"robot-vacuum", "\xf3\xb0\x9c\x8d"},
+    {"script-text", "\xf3\xb0\xaf\x82"},
     {"shield-check", "\xf3\xb0\x95\xa5"},
     {"shield-home", "\xf3\xb0\x9a\x8a"},
+    {"shield-lock", "\xf3\xb0\xa6\x9d"},
+    {"shower", "\xf3\xb0\xa6\xa0"},
+    {"silverware-fork-knife", "\xf3\xb0\xa9\xb0"},
+    {"snowflake", "\xf3\xb0\x9c\x97"},
+    {"sofa", "\xf3\xb0\x92\xb9"},
     {"sofa-outline", "\xf3\xb1\x95\xad"},
     {"solar-power-variant", "\xf3\xb1\xa9\xb3"},
+    {"speaker", "\xf3\xb0\x93\x83"},
     {"speaker-play", "\xf3\xb1\xad\xb2"},
+    {"sprinkler", "\xf3\xb1\x81\x9f"},
+    {"star", "\xf3\xb0\x93\x8e"},
+    {"string-lights", "\xf3\xb1\x8a\xba"},
+    {"television", "\xf3\xb0\x94\x82"},
     {"thermometer", "\xf3\xb0\x94\x8f"},
+    {"thermostat", "\xf3\xb0\x8e\x93"},
+    {"toggle-switch", "\xf3\xb0\x94\xa1"},
+    {"toggle-switch-off-outline", "\xf3\xb0\xa8\x99"},
     {"transmission-tower", "\xf3\xb0\xb4\xbe"},
     {"trash-can-outline", "\xf3\xb0\xa9\xba"},
     {"tree-outline", "\xf3\xb0\xb9\xa9"},
     {"update", "\xf3\xb0\x9a\xb0"},
     {"view-dashboard", "\xf3\xb0\x95\xae"},
     {"washing-machine", "\xf3\xb0\x9c\xaa"},
+    {"water", "\xf3\xb0\x96\x8c"},
     {"water-percent", "\xf3\xb0\x96\x8e"},
     {"weather-cloudy", "\xf3\xb0\x96\x90"},
     {"weather-fog", "\xf3\xb0\x96\x91"},
@@ -83,7 +140,10 @@ static const IconDef ICONS[] = {
     {"weather-sunny", "\xf3\xb0\x96\x99"},
     {"weather-windy", "\xf3\xb0\x96\x9d"},
     {"weather-windy-variant", "\xf3\xb0\x96\x9e"},
-    {"window-open-variant", "\xf3\xb1\x87\x9c"}
+    {"window-closed", "\xf3\xb0\x96\xae"},
+    {"window-open-variant", "\xf3\xb1\x87\x9c"},
+    {"window-shutter", "\xf3\xb1\x84\x9c"},
+    {"window-shutter-open", "\xf3\xb1\x84\x9e"}
 };
 
 // ---------- Hilfen ----------
@@ -124,11 +184,16 @@ inline void fg(lv_obj_t *o, lv_color_t c) { if (o) lv_obj_set_style_text_color(o
 struct Tile { lv_obj_t *box, *icon, *name, *value, *sub, *bar, *under; };
 struct Row { lv_obj_t *box, *icon, *name, *sub, *btn, *btn_label; };
 struct Room { lv_obj_t *box, *name, *temp, *hum; };
+struct ETile { lv_obj_t *box, *icon, *name, *value, *sub; };
+struct EPage { lv_obj_t *icon, *title, *empty; };
 
 static Tile TILES[4];
+static std::string TILE_KEY[4];   // Art der Kachel ("k"), entscheidet, was ein Tipp tut
 static Row GN[5];
 static Room ROOMS[8];
-static lv_obj_t *DOCK[4];          // start, energie, klima, haus
+static ETile ET[3][6];             // eigene Seiten: je bis zu sechs Kacheln
+static EPage EP[3];
+static lv_obj_t *DOCK[7];          // start, energie, klima, haus, eigene Seiten 1–3
 static lv_obj_t *MODE_BTN[4];      // zuhause, nacht, abwesend, urlaub
 static lv_obj_t *ALERT_LBL[4];
 
@@ -143,14 +208,24 @@ static int BRIGHT_DAY = 80, BRIGHT_NIGHT = 10;
 static bool WAKE = true, HINT_ON = true;
 static int ALARMS_SEEN = 0;
 static bool UPDATING = false;      // Update über das Netz läuft: Meldung nicht überschreiben
+// Bildschirmschoner
+struct SvItem { lv_obj_t *box, *icon, *text; };
+static lv_obj_t *SAVER = nullptr;
+static SvItem SV_Z[4], SV_T[3], SV_H, SV_S;
+static int SAVER_MIN = 0, SAVER_BRIGHT = 20;
 
 inline void reg_tile(int k, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *name, lv_obj_t *value, lv_obj_t *sub, lv_obj_t *bar, lv_obj_t *under) {
   TILES[k] = {box, ic, name, value, sub, bar, under};
+  // farbige Abschnitte „#rrggbb Text#“ in den Feldern vr/sr
+  if (value) lv_label_set_recolor(value, true);
+  if (sub) lv_label_set_recolor(sub, true);
 }
 inline void reg_row(int i, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *name, lv_obj_t *sub, lv_obj_t *btn, lv_obj_t *bl) {
   GN[i] = {box, ic, name, sub, btn, bl};
 }
 inline void reg_room(int i, lv_obj_t *box, lv_obj_t *name, lv_obj_t *temp, lv_obj_t *hum) { ROOMS[i] = {box, name, temp, hum}; }
+inline void reg_page(int p, lv_obj_t *ic, lv_obj_t *title, lv_obj_t *empty) { EP[p] = {ic, title, empty}; }
+inline void reg_etile(int p, int k, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *name, lv_obj_t *value, lv_obj_t *sub) { ET[p][k] = {box, ic, name, value, sub}; }
 
 // ---------- Bereiche zeichnen ----------
 inline bool parse(const std::string &s, JsonDocument &doc) {
@@ -158,10 +233,29 @@ inline bool parse(const std::string &s, JsonDocument &doc) {
   return !deserializeJson(doc, s);
 }
 
+// Dock: Knöpfe teilen sich die Breite, sobald mehr als vier sichtbar sind (bis zu sieben mit eigenen Seiten)
+inline void dock_layout() {
+  int n = 0;
+  for (lv_obj_t *b : DOCK)
+    if (b && !lv_obj_has_flag(b, LV_OBJ_FLAG_HIDDEN)) n++;
+  int w = n <= 4 ? 92 : 464 / n - 4;
+  for (lv_obj_t *b : DOCK) {
+    if (b == nullptr) continue;
+    lv_obj_set_width(b, w);
+    uint32_t c = lv_obj_get_child_count(b);
+    if (c > 1) {
+      lv_obj_t *l = lv_obj_get_child(b, 1);
+      lv_label_set_long_mode(l, LV_LABEL_LONG_DOT);
+      lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+      lv_obj_set_width(l, w - 6);
+    }
+  }
+}
+
 /** einstellungen: Seiten im Dock, Helligkeit, Hinweis. Liefert die gewünschte Helligkeit in %. */
 // Dock: aktive Seite hervorheben (Fläche hell, Symbol blau, Text weiß), die anderen grau
 inline void dock(int active) {
-  for (int k = 0; k < 4; k++) {
+  for (int k = 0; k < 7; k++) {
     lv_obj_t *b = DOCK[k];
     if (b == nullptr) continue;
     bool on = k == active;
@@ -183,11 +277,14 @@ inline int apply_settings(const std::string &s) {
       if (std::strcmp(p.as<const char *>() ? p.as<const char *>() : "", KEYS[k]) == 0) on = true;
     show(DOCK[k], on);
   }
+  dock_layout();
   BRIGHT_DAY = doc["hell_tag"] | 80;
   BRIGHT_NIGHT = doc["hell_nacht"] | 10;
   WAKE = doc["wecken"] | true;
   HINT_ON = doc["hinweis"] | true;
   NIGHT = doc["nacht"] | false;
+  SAVER_MIN = doc["schoner"] | 0;
+  SAVER_BRIGHT = doc["schoner_hell"] | 20;
   return NIGHT ? BRIGHT_NIGHT : BRIGHT_DAY;
 }
 
@@ -216,6 +313,16 @@ inline void apply_head(const std::string &s, lv_obj_t *w_icon, lv_obj_t *w_temp,
   }
 }
 
+// Tipp auf Kachel k: 1/2/3 = Seite Energie/Klima/Haus öffnen (nur wenn im Dock eingeschaltet), 0 = an die Integration melden
+inline int tile_page(int k, lv_obj_t *dock_en, lv_obj_t *dock_kl, lv_obj_t *dock_haus) {
+  const std::string &key = TILE_KEY[k];
+  auto on = [](lv_obj_t *b) { return b && !lv_obj_has_flag(b, LV_OBJ_FLAG_HIDDEN); };
+  if ((key == "pv_jetzt" || key == "energie_heute" || key == "strompreis") && on(dock_en)) return 1;
+  if (key == "klima_mittel" && on(dock_kl)) return 2;
+  if ((key == "meldungen" || key == "geraete") && on(dock_haus)) return 3;
+  return 0;
+}
+
 inline void apply_tiles(const std::string &s) {
   JsonDocument doc;
   if (!parse(s, doc)) return;
@@ -224,13 +331,14 @@ inline void apply_tiles(const std::string &s) {
     Tile &t = TILES[k];
     if (k >= (int) arr.size()) { show(t.box, false); continue; }
     JsonObject o = arr[k];
+    TILE_KEY[k] = o["k"] | "";
     show(t.box, true);
     text(t.icon, icon(o["i"]));
     fg(t.icon, color(o["f"], C_DIM));
     text(t.name, o["n"] | "");
-    text(t.value, o["v"] | "");
+    text(t.value, o["vr"].is<const char *>() ? o["vr"].as<const char *>() : (o["v"] | ""));
     fg(t.value, color(o["vf"], C_TEXT));
-    text(t.sub, o["s"] | "");
+    text(t.sub, o["sr"].is<const char *>() ? o["sr"].as<const char *>() : (o["s"] | ""));
     text(t.under, o["u"] | "");
     int b = o["b"] | -1;
     show(t.bar, b >= 0);
@@ -243,6 +351,71 @@ inline void apply_tiles(const std::string &s) {
     lv_obj_set_style_border_opa(t.box, hot ? LV_OPA_COVER : 23, 0);
     lv_obj_set_style_border_width(t.box, hot ? 2 : 1, 0);
   }
+}
+
+/** eigene: bis zu drei Seiten [{n, i, k: [{i, f, n, v, vf, s}]}]; Seiten ohne Eintrag verschwinden aus dem Dock */
+inline void apply_custom(const std::string &s) {
+  JsonDocument doc;
+  if (!parse(s, doc)) return;
+  JsonArray arr = doc.as<JsonArray>();
+  for (int p = 0; p < 3; p++) {
+    bool on = p < (int) arr.size();
+    show(DOCK[4 + p], on);
+    if (!on) continue;
+    JsonObject pg = arr[p];
+    const char *ic = icon(pg["i"] | "view-dashboard");
+    if (DOCK[4 + p] && lv_obj_get_child_count(DOCK[4 + p]) > 1) {
+      text(lv_obj_get_child(DOCK[4 + p], 0), ic);
+      text(lv_obj_get_child(DOCK[4 + p], 1), pg["n"] | "");
+    }
+    text(EP[p].icon, ic);
+    text(EP[p].title, pg["n"] | "");
+    JsonArray ks = pg["k"].as<JsonArray>();
+    show(EP[p].empty, ks.size() == 0);
+    for (int k = 0; k < 6; k++) {
+      ETile &t = ET[p][k];
+      if (k >= (int) ks.size()) { show(t.box, false); continue; }
+      JsonObject o = ks[k];
+      show(t.box, true);
+      text(t.icon, icon(o["i"]));
+      fg(t.icon, color(o["f"], C_DIM));
+      text(t.name, o["n"] | "");
+      text(t.value, o["v"] | "");
+      fg(t.value, color(o["vf"], C_TEXT));
+      text(t.sub, o["s"] | "");
+    }
+  }
+  dock_layout();
+}
+
+// ---------- Bildschirmschoner ----------
+inline bool saver_on() { return SAVER && !lv_obj_has_flag(SAVER, LV_OBJ_FLAG_HIDDEN); }
+inline bool saver_due() {
+  return SAVER && SAVER_MIN > 0 && !saver_on() && !UPDATING && lv_display_get_inactive_time(nullptr) >= (uint32_t) SAVER_MIN * 60000u;
+}
+inline void sv_item(SvItem &it, JsonVariant o, lv_color_t fallback) {
+  const char *txt = o["t"] | "";
+  bool on = o.is<JsonObject>() && txt[0] != 0;
+  show(it.box, on);
+  if (!on) return;
+  text(it.icon, icon(o["i"]));
+  fg(it.icon, color(o["f"], fallback));
+  text(it.text, txt);
+}
+/** schoner: {zeile: [{i, t}], termine: [{i, f, t, hot}], hinweis: {i, t} | null, status: {i, f, t}} */
+inline void apply_saver(const std::string &s) {
+  JsonDocument doc;
+  if (!parse(s, doc) || !doc.is<JsonObject>()) return;
+  JsonArray z = doc["zeile"].as<JsonArray>(), tm = doc["termine"].as<JsonArray>();
+  for (int k = 0; k < 4; k++) sv_item(SV_Z[k], k < (int) z.size() ? JsonVariant(z[k]) : JsonVariant(), C_DIM);
+  for (int k = 0; k < 3; k++) {
+    JsonVariant o = k < (int) tm.size() ? JsonVariant(tm[k]) : JsonVariant();
+    sv_item(SV_T[k], o, C_DIM);
+    bool hot = o["hot"] | false;
+    if (SV_T[k].text) fg(SV_T[k].text, hot ? C_WARM : C_TEXT);
+  }
+  sv_item(SV_H, JsonVariant(doc["hinweis"]), C_OK);
+  sv_item(SV_S, JsonVariant(doc["status"]), C_OK);
 }
 
 inline void apply_hint(const std::string &s, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *title, lv_obj_t *sub, lv_obj_t *btn, lv_obj_t *bl) {
