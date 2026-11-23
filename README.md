@@ -71,12 +71,15 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
 
 ## Bedienung
 
-- **Start**: Uhr und Datum, Wetter (heute und morgen), Hausmodus (Tipp → Seite Haus), bis zu vier Kacheln, darunter die
+- **Start**: Uhr und Datum, Wetter (heute und morgen), Hausmodus (Tipp → Seite Haus), bis zu vier Kacheln (Tipp schaltet
+  Entitäten bzw. öffnet Energie, Klima oder Haus), darunter die
   Hinweiszeile (Alarm, abends „Gute Nacht – 3 Punkte offen“ mit „Prüfen“, Meldung oder fertiges Gerät).
 - **Gute Nacht**: offene Punkte mit Knopf je Punkt, „Alles schließen“, „Nacht einschalten“ bzw. „Trotzdem Nacht“.
 - **Energie**: Fluss PV, Netz, Akku, Haus; Autarkie und Eigenverbrauch heute, Preis jetzt.
 - **Klima**: bis zu acht Räume mit Temperatur und Feuchte (gelb bei Schimmelrisiko).
 - **Haus**: Hausmodus umschalten (vor Nacht/Abwesend erst der Gute-Nacht-Check), Meldungen, fertige Geräte.
+- **Eigene Seiten**: bis zu drei, je bis zu sechs Entitäten mit Name und Symbol (in der Haus Visualisierung unter
+  Einstellungen → Displays); Tipp schaltet bzw. löst aus. Das Dock teilt sich die Breite, wenn mehr als vier Seiten an sind.
 - **Helligkeit**: Tag/Nacht aus den Einstellungen (Nacht im Hausmodus „Nacht“, 0 = aus). Berühren macht 30 s hell,
   eine neue Alarm-Meldung ebenfalls (abschaltbar).
 
@@ -88,11 +91,13 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
 | `geraete/guition-4848s040.yaml` | Pins, Bildschirm, Touch, Hintergrundlicht |
 | `haus-display/basis.yaml` | Oberfläche (LVGL), API-Aktion `haus_daten`, Dienstaufruf, Helligkeit |
 | `haus-display/haus_display.h` | Zeichnen: JSON aus den Attributen auf die Widgets, Icon-Tabelle, Protokollversion |
+| `tools/icons.py`, `tools/icons.txt` | Symbolvorrat der Firmware aus der MDI-Schrift erzeugen |
 | `tools/manifest.py`, `.github/workflows/build.yml` | CI baut die Firmware und legt sie mit Manifest für ESP Web Tools auf den Zweig `firmware` |
 | `haus-display/materialdesignicons-webfont.ttf` | Material Design Icons 7.4.47 (Lizenz: `materialdesignicons-LICENSE.txt`) |
 
-Neue Icons: Name und Codepoint in `ICONS` in `haus_display.h` und unter `glyphs` beider MDI-Schriften in
-`basis.yaml` eintragen (Codepoints aus `@mdi/font`, CSS-Datei).
+Neue Icons: Namen in `tools/icons.txt` eintragen, dann `pip install fonttools && python3 tools/icons.py` (schreibt
+`ICONS` in `haus_display.h` und die Glyphen beider MDI-Schriften in `basis.yaml`). Dieselbe Liste steht als
+`DISPLAY_ICONS` in `display.py` der Integration, die nur diese Symbole schickt und zur Auswahl anbietet.
 
 ## Prüfen und veröffentlichen
 

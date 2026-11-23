@@ -34,6 +34,30 @@ esphome:
           hd::DOCK[1] = hd::O(id(dock_energie));
           hd::DOCK[2] = hd::O(id(dock_klima));
           hd::DOCK[3] = hd::O(id(dock_haus));
+          hd::DOCK[4] = hd::O(id(dock_e0));
+          hd::reg_page(0, hd::O(id(e0_icon)), hd::O(id(e0_title)), hd::O(id(e0_keine)));
+          hd::reg_etile(0, 0, hd::O(id(e0t0)), hd::O(id(e0t0_icon)), hd::O(id(e0t0_name)), hd::O(id(e0t0_value)), hd::O(id(e0t0_sub)));
+          hd::reg_etile(0, 1, hd::O(id(e0t1)), hd::O(id(e0t1_icon)), hd::O(id(e0t1_name)), hd::O(id(e0t1_value)), hd::O(id(e0t1_sub)));
+          hd::reg_etile(0, 2, hd::O(id(e0t2)), hd::O(id(e0t2_icon)), hd::O(id(e0t2_name)), hd::O(id(e0t2_value)), hd::O(id(e0t2_sub)));
+          hd::reg_etile(0, 3, hd::O(id(e0t3)), hd::O(id(e0t3_icon)), hd::O(id(e0t3_name)), hd::O(id(e0t3_value)), hd::O(id(e0t3_sub)));
+          hd::reg_etile(0, 4, hd::O(id(e0t4)), hd::O(id(e0t4_icon)), hd::O(id(e0t4_name)), hd::O(id(e0t4_value)), hd::O(id(e0t4_sub)));
+          hd::reg_etile(0, 5, hd::O(id(e0t5)), hd::O(id(e0t5_icon)), hd::O(id(e0t5_name)), hd::O(id(e0t5_value)), hd::O(id(e0t5_sub)));
+          hd::DOCK[5] = hd::O(id(dock_e1));
+          hd::reg_page(1, hd::O(id(e1_icon)), hd::O(id(e1_title)), hd::O(id(e1_keine)));
+          hd::reg_etile(1, 0, hd::O(id(e1t0)), hd::O(id(e1t0_icon)), hd::O(id(e1t0_name)), hd::O(id(e1t0_value)), hd::O(id(e1t0_sub)));
+          hd::reg_etile(1, 1, hd::O(id(e1t1)), hd::O(id(e1t1_icon)), hd::O(id(e1t1_name)), hd::O(id(e1t1_value)), hd::O(id(e1t1_sub)));
+          hd::reg_etile(1, 2, hd::O(id(e1t2)), hd::O(id(e1t2_icon)), hd::O(id(e1t2_name)), hd::O(id(e1t2_value)), hd::O(id(e1t2_sub)));
+          hd::reg_etile(1, 3, hd::O(id(e1t3)), hd::O(id(e1t3_icon)), hd::O(id(e1t3_name)), hd::O(id(e1t3_value)), hd::O(id(e1t3_sub)));
+          hd::reg_etile(1, 4, hd::O(id(e1t4)), hd::O(id(e1t4_icon)), hd::O(id(e1t4_name)), hd::O(id(e1t4_value)), hd::O(id(e1t4_sub)));
+          hd::reg_etile(1, 5, hd::O(id(e1t5)), hd::O(id(e1t5_icon)), hd::O(id(e1t5_name)), hd::O(id(e1t5_value)), hd::O(id(e1t5_sub)));
+          hd::DOCK[6] = hd::O(id(dock_e2));
+          hd::reg_page(2, hd::O(id(e2_icon)), hd::O(id(e2_title)), hd::O(id(e2_keine)));
+          hd::reg_etile(2, 0, hd::O(id(e2t0)), hd::O(id(e2t0_icon)), hd::O(id(e2t0_name)), hd::O(id(e2t0_value)), hd::O(id(e2t0_sub)));
+          hd::reg_etile(2, 1, hd::O(id(e2t1)), hd::O(id(e2t1_icon)), hd::O(id(e2t1_name)), hd::O(id(e2t1_value)), hd::O(id(e2t1_sub)));
+          hd::reg_etile(2, 2, hd::O(id(e2t2)), hd::O(id(e2t2_icon)), hd::O(id(e2t2_name)), hd::O(id(e2t2_value)), hd::O(id(e2t2_sub)));
+          hd::reg_etile(2, 3, hd::O(id(e2t3)), hd::O(id(e2t3_icon)), hd::O(id(e2t3_name)), hd::O(id(e2t3_value)), hd::O(id(e2t3_sub)));
+          hd::reg_etile(2, 4, hd::O(id(e2t4)), hd::O(id(e2t4_icon)), hd::O(id(e2t4_name)), hd::O(id(e2t4_value)), hd::O(id(e2t4_sub)));
+          hd::reg_etile(2, 5, hd::O(id(e2t5)), hd::O(id(e2t5_icon)), hd::O(id(e2t5_name)), hd::O(id(e2t5_value)), hd::O(id(e2t5_sub)));
           hd::MODE_BTN[0] = hd::O(id(mode_zuhause));
           hd::MODE_BTN[1] = hd::O(id(mode_nacht));
           hd::MODE_BTN[2] = hd::O(id(mode_abwesend));
@@ -119,6 +143,8 @@ api:
               hd::apply_rooms(x, hd::O(id(rm_keine)));
             } else if (bereich == "gute_nacht") {
               hd::apply_goodnight(x, hd::O(id(gn_sub)), hd::O(id(gn_more)), hd::O(id(gn_go_label)));
+            } else if (bereich == "eigene") {
+              hd::apply_custom(x);
             } else if (bereich == "haus") {
               if (hd::apply_house(x, hd::O(id(al_keine)), hd::O(id(haus_geraete)))) id(haus_wecken).execute();
             }
@@ -221,50 +247,107 @@ font:
     size: 20
     bpp: 4
     glyphs:
+      - "\U000F001B"  # air-conditioner
       - "\U000F001D"  # airplane
       - "\U000F078F"  # alarm-light
       - "\U000F0026"  # alert
       - "\U000F0028"  # alert-circle
       - "\U000F004D"  # arrow-left
+      - "\U000F0079"  # battery
       - "\U000F0080"  # battery-70
+      - "\U000F02E3"  # bed
+      - "\U000F009A"  # bell
       - "\U000F0D59"  # bell-alert
+      - "\U000F00A7"  # biohazard
+      - "\U000F00AC"  # blinds
       - "\U000F1310"  # bottle-wine-outline
       - "\U000F00ED"  # calendar
       - "\U000F00F0"  # calendar-clock
+      - "\U000F010B"  # car
+      - "\U000F07AE"  # cctv
+      - "\U000F0769"  # ceiling-light
       - "\U000F07AF"  # chart-donut
       - "\U000F012C"  # check
       - "\U000F05E1"  # check-circle-outline
       - "\U000F0766"  # circle-outline
       - "\U000F0156"  # close
+      - "\U000F0176"  # coffee
       - "\U000F01AD"  # currency-eur
+      - "\U000F095F"  # desk-lamp
+      - "\U000F081A"  # door
+      - "\U000F081B"  # door-closed
       - "\U000F081C"  # door-open
+      - "\U000F0208"  # eye
+      - "\U000F0210"  # fan
+      - "\U000F081D"  # fan-off
+      - "\U000F0238"  # fire
       - "\U000F0241"  # flash
+      - "\U000F08DD"  # floor-lamp
+      - "\U000F024A"  # flower
+      - "\U000F06D9"  # garage
       - "\U000F12D4"  # garage-open-variant
+      - "\U000F0299"  # gate
+      - "\U000F029A"  # gauge
+      - "\U000F12A8"  # gesture-tap-button
+      - "\U000F1A43"  # heat-pump
       - "\U000F0625"  # help-circle-outline
       - "\U000F02DC"  # home
       - "\U000F0826"  # home-account
       - "\U000F0F9B"  # home-export-outline
       - "\U000F1903"  # home-lightning-bolt
+      - "\U000F0F54"  # home-thermometer
+      - "\U000F02DE"  # home-variant
+      - "\U000F06B5"  # lamp
       - "\U000F032A"  # leaf
+      - "\U000F1051"  # led-strip-variant
       - "\U000F0335"  # lightbulb
+      - "\U000F1253"  # lightbulb-group
       - "\U000F06E8"  # lightbulb-on
+      - "\U000F0336"  # lightbulb-outline
+      - "\U000F140B"  # lightning-bolt
+      - "\U000F033E"  # lock
       - "\U000F08EE"  # lock-alert
+      - "\U000F033F"  # lock-open
       - "\U000F0FC6"  # lock-open-variant
+      - "\U000F0D91"  # motion-sensor
+      - "\U000F075A"  # music
       - "\U000F1004"  # newspaper-variant-outline
+      - "\U000F03D8"  # palette
+      - "\U000F0606"  # pool
+      - "\U000F0425"  # power
+      - "\U000F06A5"  # power-plug
       - "\U000F1425"  # power-plug-outline
+      - "\U000F07E7"  # power-socket-eu
+      - "\U000F0438"  # radiator
       - "\U000F044C"  # recycle
+      - "\U000F070D"  # robot-vacuum
+      - "\U000F0BC2"  # script-text
       - "\U000F0565"  # shield-check
       - "\U000F068A"  # shield-home
+      - "\U000F099D"  # shield-lock
+      - "\U000F09A0"  # shower
+      - "\U000F0A70"  # silverware-fork-knife
+      - "\U000F0717"  # snowflake
+      - "\U000F04B9"  # sofa
       - "\U000F156D"  # sofa-outline
       - "\U000F1A73"  # solar-power-variant
+      - "\U000F04C3"  # speaker
       - "\U000F1B72"  # speaker-play
+      - "\U000F105F"  # sprinkler
+      - "\U000F04CE"  # star
+      - "\U000F12BA"  # string-lights
+      - "\U000F0502"  # television
       - "\U000F050F"  # thermometer
+      - "\U000F0393"  # thermostat
+      - "\U000F0521"  # toggle-switch
+      - "\U000F0A19"  # toggle-switch-off-outline
       - "\U000F0D3E"  # transmission-tower
       - "\U000F0A7A"  # trash-can-outline
       - "\U000F0E69"  # tree-outline
       - "\U000F06B0"  # update
       - "\U000F056E"  # view-dashboard
       - "\U000F072A"  # washing-machine
+      - "\U000F058C"  # water
       - "\U000F058E"  # water-percent
       - "\U000F0590"  # weather-cloudy
       - "\U000F0591"  # weather-fog
@@ -280,7 +363,10 @@ font:
       - "\U000F0599"  # weather-sunny
       - "\U000F059D"  # weather-windy
       - "\U000F059E"  # weather-windy-variant
+      - "\U000F05AE"  # window-closed
       - "\U000F11DC"  # window-open-variant
+      - "\U000F111C"  # window-shutter
+      - "\U000F111E"  # window-shutter-open
   - file:
       type: local
       path: haus-display/materialdesignicons-webfont.ttf
@@ -288,50 +374,107 @@ font:
     size: 24
     bpp: 4
     glyphs:
+      - "\U000F001B"  # air-conditioner
       - "\U000F001D"  # airplane
       - "\U000F078F"  # alarm-light
       - "\U000F0026"  # alert
       - "\U000F0028"  # alert-circle
       - "\U000F004D"  # arrow-left
+      - "\U000F0079"  # battery
       - "\U000F0080"  # battery-70
+      - "\U000F02E3"  # bed
+      - "\U000F009A"  # bell
       - "\U000F0D59"  # bell-alert
+      - "\U000F00A7"  # biohazard
+      - "\U000F00AC"  # blinds
       - "\U000F1310"  # bottle-wine-outline
       - "\U000F00ED"  # calendar
       - "\U000F00F0"  # calendar-clock
+      - "\U000F010B"  # car
+      - "\U000F07AE"  # cctv
+      - "\U000F0769"  # ceiling-light
       - "\U000F07AF"  # chart-donut
       - "\U000F012C"  # check
       - "\U000F05E1"  # check-circle-outline
       - "\U000F0766"  # circle-outline
       - "\U000F0156"  # close
+      - "\U000F0176"  # coffee
       - "\U000F01AD"  # currency-eur
+      - "\U000F095F"  # desk-lamp
+      - "\U000F081A"  # door
+      - "\U000F081B"  # door-closed
       - "\U000F081C"  # door-open
+      - "\U000F0208"  # eye
+      - "\U000F0210"  # fan
+      - "\U000F081D"  # fan-off
+      - "\U000F0238"  # fire
       - "\U000F0241"  # flash
+      - "\U000F08DD"  # floor-lamp
+      - "\U000F024A"  # flower
+      - "\U000F06D9"  # garage
       - "\U000F12D4"  # garage-open-variant
+      - "\U000F0299"  # gate
+      - "\U000F029A"  # gauge
+      - "\U000F12A8"  # gesture-tap-button
+      - "\U000F1A43"  # heat-pump
       - "\U000F0625"  # help-circle-outline
       - "\U000F02DC"  # home
       - "\U000F0826"  # home-account
       - "\U000F0F9B"  # home-export-outline
       - "\U000F1903"  # home-lightning-bolt
+      - "\U000F0F54"  # home-thermometer
+      - "\U000F02DE"  # home-variant
+      - "\U000F06B5"  # lamp
       - "\U000F032A"  # leaf
+      - "\U000F1051"  # led-strip-variant
       - "\U000F0335"  # lightbulb
+      - "\U000F1253"  # lightbulb-group
       - "\U000F06E8"  # lightbulb-on
+      - "\U000F0336"  # lightbulb-outline
+      - "\U000F140B"  # lightning-bolt
+      - "\U000F033E"  # lock
       - "\U000F08EE"  # lock-alert
+      - "\U000F033F"  # lock-open
       - "\U000F0FC6"  # lock-open-variant
+      - "\U000F0D91"  # motion-sensor
+      - "\U000F075A"  # music
       - "\U000F1004"  # newspaper-variant-outline
+      - "\U000F03D8"  # palette
+      - "\U000F0606"  # pool
+      - "\U000F0425"  # power
+      - "\U000F06A5"  # power-plug
       - "\U000F1425"  # power-plug-outline
+      - "\U000F07E7"  # power-socket-eu
+      - "\U000F0438"  # radiator
       - "\U000F044C"  # recycle
+      - "\U000F070D"  # robot-vacuum
+      - "\U000F0BC2"  # script-text
       - "\U000F0565"  # shield-check
       - "\U000F068A"  # shield-home
+      - "\U000F099D"  # shield-lock
+      - "\U000F09A0"  # shower
+      - "\U000F0A70"  # silverware-fork-knife
+      - "\U000F0717"  # snowflake
+      - "\U000F04B9"  # sofa
       - "\U000F156D"  # sofa-outline
       - "\U000F1A73"  # solar-power-variant
+      - "\U000F04C3"  # speaker
       - "\U000F1B72"  # speaker-play
+      - "\U000F105F"  # sprinkler
+      - "\U000F04CE"  # star
+      - "\U000F12BA"  # string-lights
+      - "\U000F0502"  # television
       - "\U000F050F"  # thermometer
+      - "\U000F0393"  # thermostat
+      - "\U000F0521"  # toggle-switch
+      - "\U000F0A19"  # toggle-switch-off-outline
       - "\U000F0D3E"  # transmission-tower
       - "\U000F0A7A"  # trash-can-outline
       - "\U000F0E69"  # tree-outline
       - "\U000F06B0"  # update
       - "\U000F056E"  # view-dashboard
       - "\U000F072A"  # washing-machine
+      - "\U000F058C"  # water
       - "\U000F058E"  # water-percent
       - "\U000F0590"  # weather-cloudy
       - "\U000F0591"  # weather-fog
@@ -347,7 +490,10 @@ font:
       - "\U000F0599"  # weather-sunny
       - "\U000F059D"  # weather-windy
       - "\U000F059E"  # weather-windy-variant
+      - "\U000F05AE"  # window-closed
       - "\U000F11DC"  # window-open-variant
+      - "\U000F111C"  # window-shutter
+      - "\U000F111E"  # window-shutter-open
 
 script:
   # Tipp an die Integration melden (Dienst haus_visualisierung.display_tap)
@@ -611,6 +757,75 @@ lvgl:
                       text: "Haus"
                 on_click:
                   - lvgl.page.show: seite_haus
+            - button:
+                id: dock_e0
+                width: 92
+                height: 56
+                styles: dockknopf
+                hidden: true
+                widgets:
+                  - label:
+                      id: dock_e0_icon
+                      align: TOP_MID
+                      y: 2
+                      text_font: mdi_24
+                      text: "\U000F056E"
+                  - label:
+                      id: dock_e0_name
+                      align: BOTTOM_MID
+                      width: 84
+                      long_mode: DOT
+                      text_align: CENTER
+                      text_font: r400_13
+                      text: ""
+                on_click:
+                  - lvgl.page.show: seite_eigen_0
+            - button:
+                id: dock_e1
+                width: 92
+                height: 56
+                styles: dockknopf
+                hidden: true
+                widgets:
+                  - label:
+                      id: dock_e1_icon
+                      align: TOP_MID
+                      y: 2
+                      text_font: mdi_24
+                      text: "\U000F056E"
+                  - label:
+                      id: dock_e1_name
+                      align: BOTTOM_MID
+                      width: 84
+                      long_mode: DOT
+                      text_align: CENTER
+                      text_font: r400_13
+                      text: ""
+                on_click:
+                  - lvgl.page.show: seite_eigen_1
+            - button:
+                id: dock_e2
+                width: 92
+                height: 56
+                styles: dockknopf
+                hidden: true
+                widgets:
+                  - label:
+                      id: dock_e2_icon
+                      align: TOP_MID
+                      y: 2
+                      text_font: mdi_24
+                      text: "\U000F056E"
+                  - label:
+                      id: dock_e2_name
+                      align: BOTTOM_MID
+                      width: 84
+                      long_mode: DOT
+                      text_align: CENTER
+                      text_font: r400_13
+                      text: ""
+                on_click:
+                  - lvgl.page.show: seite_eigen_2
 
       - obj:
           id: meldung
@@ -2180,3 +2395,1097 @@ lvgl:
             text_font: r400_15
             text_color: 0x4fd18b
             text: ""
+
+    # ---------- Eigene Seiten (Inhalt aus dem Bereich „eigene“, bis zu sechs Entitäten je Seite) ----------
+    - id: seite_eigen_0
+      styles: seite
+      scrollable: false
+      on_load:
+        - lambda: hd::dock(4);
+      widgets:
+        - label:
+            id: e0_icon
+            x: 18
+            y: 14
+            text_font: mdi_24
+            text_color: 0x5aa0ff
+            text: "\U000F056E"
+        - label:
+            id: e0_title
+            x: 48
+            y: 14
+            width: 410
+            long_mode: DOT
+            text_font: r500_22
+            text: ""
+        - label:
+            id: e0_keine
+            align: CENTER
+            hidden: true
+            text_font: r400_16
+            text_color: 0xa3a9b4
+            text: "Noch keine Entitäten auf dieser Seite"
+        - obj:
+            id: e0t0
+            x: 14
+            y: 56
+            width: 220
+            height: 108
+            styles: kachel
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 14%
+            on_click:
+              - script.execute:
+                  id: haus_tippen
+                  ziel: "eigen:0:0"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: e0t0_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: e0t0_name
+                  x: 44
+                  y: 0
+                  width: 152
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: e0t0_value
+                  x: 44
+                  y: 15
+                  width: 152
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: e0t0_sub
+                  x: 0
+                  y: 52
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: e0t1
+            x: 246
+            y: 56
+            width: 220
+            height: 108
+            styles: kachel
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 14%
+            on_click:
+              - script.execute:
+                  id: haus_tippen
+                  ziel: "eigen:0:1"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: e0t1_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: e0t1_name
+                  x: 44
+                  y: 0
+                  width: 152
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: e0t1_value
+                  x: 44
+                  y: 15
+                  width: 152
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: e0t1_sub
+                  x: 0
+                  y: 52
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: e0t2
+            x: 14
+            y: 172
+            width: 220
+            height: 108
+            styles: kachel
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 14%
+            on_click:
+              - script.execute:
+                  id: haus_tippen
+                  ziel: "eigen:0:2"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: e0t2_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: e0t2_name
+                  x: 44
+                  y: 0
+                  width: 152
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: e0t2_value
+                  x: 44
+                  y: 15
+                  width: 152
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: e0t2_sub
+                  x: 0
+                  y: 52
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: e0t3
+            x: 246
+            y: 172
+            width: 220
+            height: 108
+            styles: kachel
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 14%
+            on_click:
+              - script.execute:
+                  id: haus_tippen
+                  ziel: "eigen:0:3"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: e0t3_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: e0t3_name
+                  x: 44
+                  y: 0
+                  width: 152
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: e0t3_value
+                  x: 44
+                  y: 15
+                  width: 152
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: e0t3_sub
+                  x: 0
+                  y: 52
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: e0t4
+            x: 14
+            y: 288
+            width: 220
+            height: 108
+            styles: kachel
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 14%
+            on_click:
+              - script.execute:
+                  id: haus_tippen
+                  ziel: "eigen:0:4"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: e0t4_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: e0t4_name
+                  x: 44
+                  y: 0
+                  width: 152
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: e0t4_value
+                  x: 44
+                  y: 15
+                  width: 152
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: e0t4_sub
+                  x: 0
+                  y: 52
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: e0t5
+            x: 246
+            y: 288
+            width: 220
+            height: 108
+            styles: kachel
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 14%
+            on_click:
+              - script.execute:
+                  id: haus_tippen
+                  ziel: "eigen:0:5"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: e0t5_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: e0t5_name
+                  x: 44
+                  y: 0
+                  width: 152
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: e0t5_value
+                  x: 44
+                  y: 15
+                  width: 152
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: e0t5_sub
+                  x: 0
+                  y: 52
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+    - id: seite_eigen_1
+      styles: seite
+      scrollable: false
+      on_load:
+        - lambda: hd::dock(5);
+      widgets:
+        - label:
+            id: e1_icon
+            x: 18
+            y: 14
+            text_font: mdi_24
+            text_color: 0x5aa0ff
+            text: "\U000F056E"
+        - label:
+            id: e1_title
+            x: 48
+            y: 14
+            width: 410
+            long_mode: DOT
+            text_font: r500_22
+            text: ""
+        - label:
+            id: e1_keine
+            align: CENTER
+            hidden: true
+            text_font: r400_16
+            text_color: 0xa3a9b4
+            text: "Noch keine Entitäten auf dieser Seite"
+        - obj:
+            id: e1t0
+            x: 14
+            y: 56
+            width: 220
+            height: 108
+            styles: kachel
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 14%
+            on_click:
+              - script.execute:
+                  id: haus_tippen
+                  ziel: "eigen:1:0"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: e1t0_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: e1t0_name
+                  x: 44
+                  y: 0
+                  width: 152
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: e1t0_value
+                  x: 44
+                  y: 15
+                  width: 152
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: e1t0_sub
+                  x: 0
+                  y: 52
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: e1t1
+            x: 246
+            y: 56
+            width: 220
+            height: 108
+            styles: kachel
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 14%
+            on_click:
+              - script.execute:
+                  id: haus_tippen
+                  ziel: "eigen:1:1"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: e1t1_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: e1t1_name
+                  x: 44
+                  y: 0
+                  width: 152
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: e1t1_value
+                  x: 44
+                  y: 15
+                  width: 152
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: e1t1_sub
+                  x: 0
+                  y: 52
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: e1t2
+            x: 14
+            y: 172
+            width: 220
+            height: 108
+            styles: kachel
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 14%
+            on_click:
+              - script.execute:
+                  id: haus_tippen
+                  ziel: "eigen:1:2"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: e1t2_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: e1t2_name
+                  x: 44
+                  y: 0
+                  width: 152
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: e1t2_value
+                  x: 44
+                  y: 15
+                  width: 152
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: e1t2_sub
+                  x: 0
+                  y: 52
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: e1t3
+            x: 246
+            y: 172
+            width: 220
+            height: 108
+            styles: kachel
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 14%
+            on_click:
+              - script.execute:
+                  id: haus_tippen
+                  ziel: "eigen:1:3"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: e1t3_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: e1t3_name
+                  x: 44
+                  y: 0
+                  width: 152
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: e1t3_value
+                  x: 44
+                  y: 15
+                  width: 152
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: e1t3_sub
+                  x: 0
+                  y: 52
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: e1t4
+            x: 14
+            y: 288
+            width: 220
+            height: 108
+            styles: kachel
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 14%
+            on_click:
+              - script.execute:
+                  id: haus_tippen
+                  ziel: "eigen:1:4"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: e1t4_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: e1t4_name
+                  x: 44
+                  y: 0
+                  width: 152
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: e1t4_value
+                  x: 44
+                  y: 15
+                  width: 152
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: e1t4_sub
+                  x: 0
+                  y: 52
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: e1t5
+            x: 246
+            y: 288
+            width: 220
+            height: 108
+            styles: kachel
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 14%
+            on_click:
+              - script.execute:
+                  id: haus_tippen
+                  ziel: "eigen:1:5"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: e1t5_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: e1t5_name
+                  x: 44
+                  y: 0
+                  width: 152
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: e1t5_value
+                  x: 44
+                  y: 15
+                  width: 152
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: e1t5_sub
+                  x: 0
+                  y: 52
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+    - id: seite_eigen_2
+      styles: seite
+      scrollable: false
+      on_load:
+        - lambda: hd::dock(6);
+      widgets:
+        - label:
+            id: e2_icon
+            x: 18
+            y: 14
+            text_font: mdi_24
+            text_color: 0x5aa0ff
+            text: "\U000F056E"
+        - label:
+            id: e2_title
+            x: 48
+            y: 14
+            width: 410
+            long_mode: DOT
+            text_font: r500_22
+            text: ""
+        - label:
+            id: e2_keine
+            align: CENTER
+            hidden: true
+            text_font: r400_16
+            text_color: 0xa3a9b4
+            text: "Noch keine Entitäten auf dieser Seite"
+        - obj:
+            id: e2t0
+            x: 14
+            y: 56
+            width: 220
+            height: 108
+            styles: kachel
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 14%
+            on_click:
+              - script.execute:
+                  id: haus_tippen
+                  ziel: "eigen:2:0"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: e2t0_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: e2t0_name
+                  x: 44
+                  y: 0
+                  width: 152
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: e2t0_value
+                  x: 44
+                  y: 15
+                  width: 152
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: e2t0_sub
+                  x: 0
+                  y: 52
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: e2t1
+            x: 246
+            y: 56
+            width: 220
+            height: 108
+            styles: kachel
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 14%
+            on_click:
+              - script.execute:
+                  id: haus_tippen
+                  ziel: "eigen:2:1"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: e2t1_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: e2t1_name
+                  x: 44
+                  y: 0
+                  width: 152
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: e2t1_value
+                  x: 44
+                  y: 15
+                  width: 152
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: e2t1_sub
+                  x: 0
+                  y: 52
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: e2t2
+            x: 14
+            y: 172
+            width: 220
+            height: 108
+            styles: kachel
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 14%
+            on_click:
+              - script.execute:
+                  id: haus_tippen
+                  ziel: "eigen:2:2"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: e2t2_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: e2t2_name
+                  x: 44
+                  y: 0
+                  width: 152
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: e2t2_value
+                  x: 44
+                  y: 15
+                  width: 152
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: e2t2_sub
+                  x: 0
+                  y: 52
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: e2t3
+            x: 246
+            y: 172
+            width: 220
+            height: 108
+            styles: kachel
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 14%
+            on_click:
+              - script.execute:
+                  id: haus_tippen
+                  ziel: "eigen:2:3"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: e2t3_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: e2t3_name
+                  x: 44
+                  y: 0
+                  width: 152
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: e2t3_value
+                  x: 44
+                  y: 15
+                  width: 152
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: e2t3_sub
+                  x: 0
+                  y: 52
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: e2t4
+            x: 14
+            y: 288
+            width: 220
+            height: 108
+            styles: kachel
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 14%
+            on_click:
+              - script.execute:
+                  id: haus_tippen
+                  ziel: "eigen:2:4"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: e2t4_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: e2t4_name
+                  x: 44
+                  y: 0
+                  width: 152
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: e2t4_value
+                  x: 44
+                  y: 15
+                  width: 152
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: e2t4_sub
+                  x: 0
+                  y: 52
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: e2t5
+            x: 246
+            y: 288
+            width: 220
+            height: 108
+            styles: kachel
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 14%
+            on_click:
+              - script.execute:
+                  id: haus_tippen
+                  ziel: "eigen:2:5"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: e2t5_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: e2t5_name
+                  x: 44
+                  y: 0
+                  width: 152
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: e2t5_value
+                  x: 44
+                  y: 15
+                  width: 152
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: e2t5_sub
+                  x: 0
+                  y: 52
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""

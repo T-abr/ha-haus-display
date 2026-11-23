@@ -58,7 +58,10 @@ output:
   - platform: ledc
     id: haus_licht_pwm
     pin: GPIO38
-    frequency: 150Hz
+    # 25 kHz statt 150 Hz (Vorlage devices.esphome.io): bei 100–150 Hz surrt und fiept der Spannungswandler der
+    # Hintergrundbeleuchtung hörbar, sobald gedimmt wird. Über ~20 kHz ist das nicht mehr hörbar; der ESP32-S3 schafft
+    # dabei noch 11 Bit (2048 Helligkeitsstufen).
+    frequency: 25kHz
     min_power: 0.01
     zero_means_zero: true
 
