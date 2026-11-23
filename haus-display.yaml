@@ -12,7 +12,7 @@ esphome:
   name_add_mac_suffix: true
   project:
     name: t-abr.haus-display
-    version: "0.5.0"
+    version: "0.6.0"
 
 packages:
   geraet: !include geraete/guition-4848s040.yaml

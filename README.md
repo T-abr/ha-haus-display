@@ -1,4 +1,4 @@
-# Haus Display 0.5.0
+# Haus Display 0.6.0
 
 ESPHome-Firmware für kleine Wanddisplays, die als **Client der [Haus Visualisierung](https://github.com/T-abr/ha-haus-visualisierung)**
 laufen. Das Display sieht aus wie die Visualisierung (Farben, Roboto, Material Design Icons, Glas-Kacheln) und zeigt
@@ -21,6 +21,7 @@ Integration; neu flashen ist nur bei neuen Bausteinen der Oberfläche nötig.
 
 | ha-haus-display | Protokoll | Haus Visualisierung |
 |---|---|---|
+| 0.6.x | 1 (Stellen per langem Tippen, Rückmeldung, Wischen, Verbindungsanzeige) | ab 1.18.0 |
 | 0.5.x | 1 (Klingel-Overlay) | ab 1.16.0 |
 | 0.4.x | 1 (eigene Seiten, Bildschirmschoner, farbige Werte, Kacheln antippbar) | ab 1.15.0 |
 | 0.3.x | 1 (Push, Update über das Netz, Schlüssel je Gerät) | ab 1.14.0 |
@@ -84,6 +85,9 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
   Einstellungen → Displays); Tipp schaltet bzw. löst aus. Das Dock teilt sich die Breite, wenn mehr als vier Seiten an sind.
 - **Bildschirmschoner** (in den Einstellungen einschaltbar): nach der eingestellten Zeit ohne Berührung große Uhr,
   Wetter, PV, Hausmodus, Müll und Termine, fertige Geräte und Meldungen, gedimmt; Tippen weckt.
+- **Bedienung**: Tipp auf eine schaltbare Kachel zeigt sofort „…“, bis der neue Zustand kommt. Langer Druck auf ein
+  dimmbares Licht oder ein Rollo mit Position öffnet einen Regler (Helligkeit bzw. Position, gilt beim Loslassen).
+  Wischen nach links/rechts wechselt die Seite. Ohne Verbindung zu Home Assistant steht oben „Offline“.
 - **Klingel** (wie das Overlay am Wandpanel, je Display abschaltbar): Kamerabild (Standbild alle 3 s, von Home
   Assistant verkleinert), Kamera und Uhrzeit, „Tür öffnen“ (zweimal tippen) und „schließt in … s“; weckt das Display
   hell, auch aus dem Schoner und nachts. Tipp daneben oder „Schließen“ schließt es an diesem Display.
