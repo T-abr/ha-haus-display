@@ -414,8 +414,8 @@ inline void apply_saver(const std::string &s) {
     bool hot = o["hot"] | false;
     if (SV_T[k].text) fg(SV_T[k].text, hot ? C_WARM : C_TEXT);
   }
-  sv_item(SV_H, doc["hinweis"], C_OK);
-  sv_item(SV_S, doc["status"], C_OK);
+  sv_item(SV_H, JsonVariant(doc["hinweis"]), C_OK);
+  sv_item(SV_S, JsonVariant(doc["status"]), C_OK);
 }
 
 inline void apply_hint(const std::string &s, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *title, lv_obj_t *sub, lv_obj_t *btn, lv_obj_t *bl) {
