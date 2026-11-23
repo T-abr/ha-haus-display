@@ -40,6 +40,7 @@ esphome:
           hd::ALERT_LBL[1] = hd::O(id(al1));
           hd::ALERT_LBL[2] = hd::O(id(al2));
           hd::ALERT_LBL[3] = hd::O(id(al3));
+          hd::dock(0);
 
 json:
 
@@ -409,10 +410,9 @@ lvgl:
     label:
       text_color: 0xeef2f8
   style_definitions:
+    # einfarbig: ein Verlauf zeigt auf dem 16-Bit-Bildschirm sichtbare Streifen
     - id: seite
-      bg_color: 0x0c111d
-      bg_grad_color: 0x161f36
-      bg_grad_dir: VER
+      bg_color: 0x0f1524
       bg_opa: COVER
       pad_all: 0
     - id: kachel
@@ -593,6 +593,9 @@ lvgl:
     # ---------- Start ----------
     - id: seite_start
       styles: seite
+      scrollable: false
+      on_load:
+        - lambda: hd::dock(0);
       widgets:
         - label:
             id: uhr
@@ -612,9 +615,10 @@ lvgl:
             align: TOP_RIGHT
             x: -14
             y: 14
-            width: 200
+            width: 168
             height: 40
             styles: chip
+            scrollable: false
             widgets:
               - label:
                   id: w_icon
@@ -640,10 +644,11 @@ lvgl:
             id: m_chip
             align: TOP_RIGHT
             x: -14
-            y: 62
-            width: 140
+            y: 64
+            width: 132
             height: 40
             styles: chip
+            scrollable: false
             widgets:
               - label:
                   id: m_icon
@@ -667,6 +672,7 @@ lvgl:
             width: 220
             height: 106
             styles: kachel
+            scrollable: false
             widgets:
               - obj:
                   x: 0
@@ -674,6 +680,7 @@ lvgl:
                   width: 34
                   height: 34
                   styles: symbolfeld
+                  scrollable: false
                   widgets:
                     - label:
                         id: t0_icon
@@ -698,7 +705,7 @@ lvgl:
               - label:
                   id: t0_sub
                   x: 0
-                  y: 42
+                  y: 38
                   width: 196
                   long_mode: DOT
                   text_font: r400_15
@@ -707,7 +714,7 @@ lvgl:
               - bar:
                   id: t0_bar
                   x: 0
-                  y: 64
+                  y: 58
                   width: 196
                   height: 5
                   min_value: 0
@@ -722,7 +729,7 @@ lvgl:
               - label:
                   id: t0_under
                   x: 0
-                  y: 72
+                  y: 64
                   width: 196
                   long_mode: DOT
                   text_font: r400_13
@@ -735,6 +742,7 @@ lvgl:
             width: 220
             height: 106
             styles: kachel
+            scrollable: false
             widgets:
               - obj:
                   x: 0
@@ -742,6 +750,7 @@ lvgl:
                   width: 34
                   height: 34
                   styles: symbolfeld
+                  scrollable: false
                   widgets:
                     - label:
                         id: t1_icon
@@ -766,7 +775,7 @@ lvgl:
               - label:
                   id: t1_sub
                   x: 0
-                  y: 42
+                  y: 38
                   width: 196
                   long_mode: DOT
                   text_font: r400_15
@@ -775,7 +784,7 @@ lvgl:
               - bar:
                   id: t1_bar
                   x: 0
-                  y: 64
+                  y: 58
                   width: 196
                   height: 5
                   min_value: 0
@@ -790,7 +799,7 @@ lvgl:
               - label:
                   id: t1_under
                   x: 0
-                  y: 72
+                  y: 64
                   width: 196
                   long_mode: DOT
                   text_font: r400_13
@@ -803,6 +812,7 @@ lvgl:
             width: 220
             height: 106
             styles: kachel
+            scrollable: false
             widgets:
               - obj:
                   x: 0
@@ -810,6 +820,7 @@ lvgl:
                   width: 34
                   height: 34
                   styles: symbolfeld
+                  scrollable: false
                   widgets:
                     - label:
                         id: t2_icon
@@ -834,7 +845,7 @@ lvgl:
               - label:
                   id: t2_sub
                   x: 0
-                  y: 42
+                  y: 38
                   width: 196
                   long_mode: DOT
                   text_font: r400_15
@@ -843,7 +854,7 @@ lvgl:
               - bar:
                   id: t2_bar
                   x: 0
-                  y: 64
+                  y: 58
                   width: 196
                   height: 5
                   min_value: 0
@@ -858,7 +869,7 @@ lvgl:
               - label:
                   id: t2_under
                   x: 0
-                  y: 72
+                  y: 64
                   width: 196
                   long_mode: DOT
                   text_font: r400_13
@@ -871,6 +882,7 @@ lvgl:
             width: 220
             height: 106
             styles: kachel
+            scrollable: false
             widgets:
               - obj:
                   x: 0
@@ -878,6 +890,7 @@ lvgl:
                   width: 34
                   height: 34
                   styles: symbolfeld
+                  scrollable: false
                   widgets:
                     - label:
                         id: t3_icon
@@ -902,7 +915,7 @@ lvgl:
               - label:
                   id: t3_sub
                   x: 0
-                  y: 42
+                  y: 38
                   width: 196
                   long_mode: DOT
                   text_font: r400_15
@@ -911,7 +924,7 @@ lvgl:
               - bar:
                   id: t3_bar
                   x: 0
-                  y: 64
+                  y: 58
                   width: 196
                   height: 5
                   min_value: 0
@@ -926,7 +939,7 @@ lvgl:
               - label:
                   id: t3_under
                   x: 0
-                  y: 72
+                  y: 64
                   width: 196
                   long_mode: DOT
                   text_font: r400_13
@@ -993,6 +1006,9 @@ lvgl:
     # ---------- Gute Nacht ----------
     - id: seite_gute_nacht
       styles: seite
+      scrollable: false
+      on_load:
+        - lambda: hd::dock(0);
       widgets:
         - obj:
             x: 16
@@ -1000,6 +1016,7 @@ lvgl:
             width: 44
             height: 44
             styles: symbolfeld
+            scrollable: false
             widgets:
               - label:
                   align: CENTER
@@ -1025,6 +1042,7 @@ lvgl:
             width: 452
             height: 46
             styles: zeile
+            scrollable: false
             hidden: true
             widgets:
               - label:
@@ -1071,6 +1089,7 @@ lvgl:
             width: 452
             height: 46
             styles: zeile
+            scrollable: false
             hidden: true
             widgets:
               - label:
@@ -1117,6 +1136,7 @@ lvgl:
             width: 452
             height: 46
             styles: zeile
+            scrollable: false
             hidden: true
             widgets:
               - label:
@@ -1163,6 +1183,7 @@ lvgl:
             width: 452
             height: 46
             styles: zeile
+            scrollable: false
             hidden: true
             widgets:
               - label:
@@ -1209,6 +1230,7 @@ lvgl:
             width: 452
             height: 46
             styles: zeile
+            scrollable: false
             hidden: true
             widgets:
               - label:
@@ -1310,6 +1332,9 @@ lvgl:
     # ---------- Energie ----------
     - id: seite_energie
       styles: seite
+      scrollable: false
+      on_load:
+        - lambda: hd::dock(1);
       widgets:
         - label:
             x: 18
@@ -1506,6 +1531,7 @@ lvgl:
             width: 144
             height: 60
             styles: kachel
+            scrollable: false
             widgets:
               - label:
                   id: kpi0_n
@@ -1526,6 +1552,7 @@ lvgl:
             width: 144
             height: 60
             styles: kachel
+            scrollable: false
             widgets:
               - label:
                   id: kpi1_n
@@ -1546,6 +1573,7 @@ lvgl:
             width: 144
             height: 60
             styles: kachel
+            scrollable: false
             widgets:
               - label:
                   id: kpi2_n
@@ -1564,6 +1592,9 @@ lvgl:
     # ---------- Klima ----------
     - id: seite_klima
       styles: seite
+      scrollable: false
+      on_load:
+        - lambda: hd::dock(2);
       widgets:
         - label:
             x: 18
@@ -1590,6 +1621,7 @@ lvgl:
             width: 452
             height: 38
             styles: zeile
+            scrollable: false
             hidden: true
             widgets:
               - label:
@@ -1618,6 +1650,7 @@ lvgl:
             width: 452
             height: 38
             styles: zeile
+            scrollable: false
             hidden: true
             widgets:
               - label:
@@ -1646,6 +1679,7 @@ lvgl:
             width: 452
             height: 38
             styles: zeile
+            scrollable: false
             hidden: true
             widgets:
               - label:
@@ -1674,6 +1708,7 @@ lvgl:
             width: 452
             height: 38
             styles: zeile
+            scrollable: false
             hidden: true
             widgets:
               - label:
@@ -1702,6 +1737,7 @@ lvgl:
             width: 452
             height: 38
             styles: zeile
+            scrollable: false
             hidden: true
             widgets:
               - label:
@@ -1730,6 +1766,7 @@ lvgl:
             width: 452
             height: 38
             styles: zeile
+            scrollable: false
             hidden: true
             widgets:
               - label:
@@ -1758,6 +1795,7 @@ lvgl:
             width: 452
             height: 38
             styles: zeile
+            scrollable: false
             hidden: true
             widgets:
               - label:
@@ -1786,6 +1824,7 @@ lvgl:
             width: 452
             height: 38
             styles: zeile
+            scrollable: false
             hidden: true
             widgets:
               - label:
@@ -1811,6 +1850,9 @@ lvgl:
     # ---------- Haus ----------
     - id: seite_haus
       styles: seite
+      scrollable: false
+      on_load:
+        - lambda: hd::dock(3);
       widgets:
         - label:
             x: 18

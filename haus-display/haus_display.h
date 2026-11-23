@@ -158,6 +158,19 @@ inline bool parse(const std::string &s, JsonDocument &doc) {
 }
 
 /** einstellungen: Seiten im Dock, Helligkeit, Hinweis. Liefert die gewünschte Helligkeit in %. */
+// Dock: aktive Seite hervorheben (Fläche hell, Symbol blau, Text weiß), die anderen grau
+inline void dock(int active) {
+  for (int k = 0; k < 4; k++) {
+    lv_obj_t *b = DOCK[k];
+    if (b == nullptr) continue;
+    bool on = k == active;
+    lv_obj_set_style_bg_color(b, lv_color_hex(0xffffff), 0);
+    lv_obj_set_style_bg_opa(b, on ? LV_OPA_10 : LV_OPA_TRANSP, 0);
+    uint32_t n = lv_obj_get_child_count(b);
+    for (uint32_t j = 0; j < n; j++)
+      fg(lv_obj_get_child(b, j), on ? (j == 0 ? C_ACCENT : C_TEXT) : C_DIM);
+  }
+}
 inline int apply_settings(const std::string &s) {
   JsonDocument doc;
   if (!parse(s, doc)) return -1;

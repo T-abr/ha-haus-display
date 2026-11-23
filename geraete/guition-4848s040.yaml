@@ -40,6 +40,11 @@ touchscreen:
     id: haus_touch
     i2c_id: haus_touch_bus
     display: haus_tft
+    # Das mipi_rgb-Modell spiegelt das Bild in beide Richtungen (180°), der GT911 meldet aber ungespiegelt –
+    # ohne das hier landet jeder Tipp am gegenüberliegenden Rand
+    transform:
+      mirror_x: true
+      mirror_y: true
 
 output:
   - platform: ledc
