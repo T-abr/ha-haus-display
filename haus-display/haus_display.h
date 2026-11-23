@@ -208,9 +208,17 @@ static int BRIGHT_DAY = 80, BRIGHT_NIGHT = 10;
 static bool WAKE = true, HINT_ON = true;
 static int ALARMS_SEEN = 0;
 static bool UPDATING = false;      // Update über das Netz läuft: Meldung nicht überschreiben
+// Bildschirmschoner
+struct SvItem { lv_obj_t *box, *icon, *text; };
+static lv_obj_t *SAVER = nullptr;
+static SvItem SV_Z[4], SV_T[3], SV_H, SV_S;
+static int SAVER_MIN = 0, SAVER_BRIGHT = 20;
 
 inline void reg_tile(int k, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *name, lv_obj_t *value, lv_obj_t *sub, lv_obj_t *bar, lv_obj_t *under) {
   TILES[k] = {box, ic, name, value, sub, bar, under};
+  // farbige Abschnitte „#rrggbb Text#“ in den Feldern vr/sr
+  if (value) lv_label_set_recolor(value, true);
+  if (sub) lv_label_set_recolor(sub, true);
 }
 inline void reg_row(int i, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *name, lv_obj_t *sub, lv_obj_t *btn, lv_obj_t *bl) {
   GN[i] = {box, ic, name, sub, btn, bl};
@@ -275,6 +283,8 @@ inline int apply_settings(const std::string &s) {
   WAKE = doc["wecken"] | true;
   HINT_ON = doc["hinweis"] | true;
   NIGHT = doc["nacht"] | false;
+  SAVER_MIN = doc["schoner"] | 0;
+  SAVER_BRIGHT = doc["schoner_hell"] | 20;
   return NIGHT ? BRIGHT_NIGHT : BRIGHT_DAY;
 }
 
@@ -326,9 +336,9 @@ inline void apply_tiles(const std::string &s) {
     text(t.icon, icon(o["i"]));
     fg(t.icon, color(o["f"], C_DIM));
     text(t.name, o["n"] | "");
-    text(t.value, o["v"] | "");
+    text(t.value, o["vr"].is<const char *>() ? o["vr"].as<const char *>() : (o["v"] | ""));
     fg(t.value, color(o["vf"], C_TEXT));
-    text(t.sub, o["s"] | "");
+    text(t.sub, o["sr"].is<const char *>() ? o["sr"].as<const char *>() : (o["s"] | ""));
     text(t.under, o["u"] | "");
     int b = o["b"] | -1;
     show(t.bar, b >= 0);
@@ -376,6 +386,36 @@ inline void apply_custom(const std::string &s) {
     }
   }
   dock_layout();
+}
+
+// ---------- Bildschirmschoner ----------
+inline bool saver_on() { return SAVER && !lv_obj_has_flag(SAVER, LV_OBJ_FLAG_HIDDEN); }
+inline bool saver_due() {
+  return SAVER && SAVER_MIN > 0 && !saver_on() && !UPDATING && lv_display_get_inactive_time(nullptr) >= (uint32_t) SAVER_MIN * 60000u;
+}
+inline void sv_item(SvItem &it, JsonVariant o, lv_color_t fallback) {
+  const char *txt = o["t"] | "";
+  bool on = o.is<JsonObject>() && txt[0] != 0;
+  show(it.box, on);
+  if (!on) return;
+  text(it.icon, icon(o["i"]));
+  fg(it.icon, color(o["f"], fallback));
+  text(it.text, txt);
+}
+/** schoner: {zeile: [{i, t}], termine: [{i, f, t, hot}], hinweis: {i, t} | null, status: {i, f, t}} */
+inline void apply_saver(const std::string &s) {
+  JsonDocument doc;
+  if (!parse(s, doc) || !doc.is<JsonObject>()) return;
+  JsonArray z = doc["zeile"].as<JsonArray>(), tm = doc["termine"].as<JsonArray>();
+  for (int k = 0; k < 4; k++) sv_item(SV_Z[k], k < (int) z.size() ? z[k] : JsonVariant(), C_DIM);
+  for (int k = 0; k < 3; k++) {
+    JsonVariant o = k < (int) tm.size() ? tm[k] : JsonVariant();
+    sv_item(SV_T[k], o, C_DIM);
+    bool hot = o["hot"] | false;
+    if (SV_T[k].text) fg(SV_T[k].text, hot ? C_WARM : C_TEXT);
+  }
+  sv_item(SV_H, doc["hinweis"], C_OK);
+  sv_item(SV_S, doc["status"], C_OK);
 }
 
 inline void apply_hint(const std::string &s, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *title, lv_obj_t *sub, lv_obj_t *btn, lv_obj_t *bl) {

@@ -66,6 +66,16 @@ esphome:
           hd::ALERT_LBL[1] = hd::O(id(al1));
           hd::ALERT_LBL[2] = hd::O(id(al2));
           hd::ALERT_LBL[3] = hd::O(id(al3));
+          hd::SAVER = hd::O(id(schoner));
+          hd::SV_Z[0] = {hd::O(id(sv_z0)), hd::O(id(sv_z0_i)), hd::O(id(sv_z0_t))};
+          hd::SV_Z[1] = {hd::O(id(sv_z1)), hd::O(id(sv_z1_i)), hd::O(id(sv_z1_t))};
+          hd::SV_Z[2] = {hd::O(id(sv_z2)), hd::O(id(sv_z2_i)), hd::O(id(sv_z2_t))};
+          hd::SV_Z[3] = {hd::O(id(sv_z3)), hd::O(id(sv_z3_i)), hd::O(id(sv_z3_t))};
+          hd::SV_T[0] = {hd::O(id(sv_t0)), hd::O(id(sv_t0_i)), hd::O(id(sv_t0_t))};
+          hd::SV_T[1] = {hd::O(id(sv_t1)), hd::O(id(sv_t1_i)), hd::O(id(sv_t1_t))};
+          hd::SV_T[2] = {hd::O(id(sv_t2)), hd::O(id(sv_t2_i)), hd::O(id(sv_t2_t))};
+          hd::SV_H = {hd::O(id(sv_h)), hd::O(id(sv_h_i)), hd::O(id(sv_h_t))};
+          hd::SV_S = {hd::O(id(sv_s)), hd::O(id(sv_s_i)), hd::O(id(sv_s_t))};
           hd::dock(0);
 
 json:
@@ -143,6 +153,8 @@ api:
               hd::apply_rooms(x, hd::O(id(rm_keine)));
             } else if (bereich == "gute_nacht") {
               hd::apply_goodnight(x, hd::O(id(gn_sub)), hd::O(id(gn_more)), hd::O(id(gn_go_label)));
+            } else if (bereich == "schoner") {
+              hd::apply_saver(x);
             } else if (bereich == "eigene") {
               hd::apply_custom(x);
             } else if (bereich == "haus") {
@@ -159,6 +171,14 @@ font:
     bpp: 4
     glyphsets: [GF_Latin_Kernel]
     glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 200
+    id: r200_104
+    size: 104
+    bpp: 4
+    glyphs: ["0123456789:-"]
   - file:
       type: gfonts
       family: Roboto
@@ -532,6 +552,8 @@ script:
       - lambda: |-
           int b = hd::apply_settings(hd::get("einstellungen"));
           if (b < 0) return;
+          if (hd::SAVER_MIN <= 0) hd::show(hd::SAVER, false);
+          if (hd::saver_on()) b = std::min(b, hd::SAVER_BRIGHT);  // Schoner: die geringere Helligkeit
           auto call = id(haus_licht).make_call();
           if (b == 0) call.set_state(false);
           else { call.set_state(true); call.set_brightness(b / 100.0f); }
@@ -542,6 +564,7 @@ script:
     mode: restart
     then:
       - lambda: |-
+          hd::show(hd::SAVER, false);
           auto call = id(haus_licht).make_call();
           call.set_state(true);
           call.set_brightness(std::max(hd::BRIGHT_DAY, 30) / 100.0f);
@@ -573,10 +596,22 @@ script:
 interval:
   - interval: 1s
     then:
-      - lambda: hd::clock(id(haus_zeit).now(), hd::O(id(uhr)), hd::O(id(datum)));
+      - lambda: |-
+          hd::clock(id(haus_zeit).now(), hd::O(id(uhr)), hd::O(id(datum)));
+          if (hd::saver_on()) hd::clock(id(haus_zeit).now(), hd::O(id(sv_uhr)), hd::O(id(sv_datum)));
   - interval: 5s
     then:
       - script.execute: haus_protokoll_pruefen
+      # Bildschirmschoner nach der eingestellten Zeit ohne Berührung: zurück auf Start, Schoner zeigen, dimmen
+      - if:
+          condition:
+            lambda: return hd::saver_due();
+          then:
+            - lvgl.page.show: seite_start
+            - lambda: |-
+                hd::show(hd::SAVER, true);
+                hd::clock(id(haus_zeit).now(), hd::O(id(sv_uhr)), hd::O(id(sv_datum)));
+            - script.execute: haus_helligkeit
 
 touchscreen:
   - id: !extend haus_touch
@@ -619,6 +654,11 @@ lvgl:
       border_width: 1
       radius: 16
       pad_all: 12
+    - id: leer
+      bg_opa: TRANSP
+      border_width: 0
+      radius: 0
+      pad_all: 0
     - id: symbolfeld
       bg_color: 0xffffff
       bg_opa: 10%
@@ -834,6 +874,291 @@ lvgl:
                 on_click:
                   - lvgl.page.show: seite_eigen_2
 
+      # ---------- Bildschirmschoner (wie am Wandpanel): nach einstellungen.schoner Minuten ohne Berührung ----------
+      - obj:
+          id: schoner
+          width: 480
+          height: 480
+          align: CENTER
+          hidden: true
+          bg_color: 0x05070c
+          bg_opa: COVER
+          border_width: 0
+          radius: 0
+          pad_all: 0
+          scrollable: false
+          on_click:
+            - lambda: hd::show(hd::SAVER, false);
+            - script.execute: haus_helligkeit
+          widgets:
+            - obj:
+                align: CENTER
+                width: 460
+                height: SIZE_CONTENT
+                styles: leer
+                clickable: false
+                layout:
+                  type: flex
+                  flex_flow: COLUMN
+                  flex_align_main: CENTER
+                  flex_align_cross: CENTER
+                  flex_align_track: CENTER
+                  pad_row: 10
+                widgets:
+                  - label:
+                      id: sv_uhr
+                      text_font: r200_104
+                      text: "--:--"
+                  - label:
+                      id: sv_datum
+                      text_font: r400_17
+                      text_color: 0xa3a9b4
+                      text: ""
+                  - obj:
+                      width: 460
+                      height: SIZE_CONTENT
+                      styles: leer
+                      clickable: false
+                      pad_top: 10
+                      layout:
+                        type: flex
+                        flex_flow: ROW_WRAP
+                        flex_align_main: CENTER
+                        flex_align_cross: CENTER
+                        flex_align_track: CENTER
+                        pad_column: 18
+                        pad_row: 6
+                      widgets:
+                      - obj:
+                          id: sv_z0
+                          styles: leer
+                          hidden: true
+                          width: SIZE_CONTENT
+                          height: SIZE_CONTENT
+                          clickable: false
+                          scrollable: false
+                          layout:
+                            type: flex
+                            flex_flow: ROW
+                            flex_align_cross: CENTER
+                            pad_column: 6
+                          widgets:
+                            - label:
+                                id: sv_z0_i
+                                text_font: mdi_20
+                                text_color: 0xa3a9b4
+                                text: "?"
+                            - label:
+                                id: sv_z0_t
+                                text_font: r400_17
+                                text_color: 0xeef2f8
+                                text: ""
+                      - obj:
+                          id: sv_z1
+                          styles: leer
+                          hidden: true
+                          width: SIZE_CONTENT
+                          height: SIZE_CONTENT
+                          clickable: false
+                          scrollable: false
+                          layout:
+                            type: flex
+                            flex_flow: ROW
+                            flex_align_cross: CENTER
+                            pad_column: 6
+                          widgets:
+                            - label:
+                                id: sv_z1_i
+                                text_font: mdi_20
+                                text_color: 0xa3a9b4
+                                text: "?"
+                            - label:
+                                id: sv_z1_t
+                                text_font: r400_17
+                                text_color: 0xeef2f8
+                                text: ""
+                      - obj:
+                          id: sv_z2
+                          styles: leer
+                          hidden: true
+                          width: SIZE_CONTENT
+                          height: SIZE_CONTENT
+                          clickable: false
+                          scrollable: false
+                          layout:
+                            type: flex
+                            flex_flow: ROW
+                            flex_align_cross: CENTER
+                            pad_column: 6
+                          widgets:
+                            - label:
+                                id: sv_z2_i
+                                text_font: mdi_20
+                                text_color: 0xa3a9b4
+                                text: "?"
+                            - label:
+                                id: sv_z2_t
+                                text_font: r400_17
+                                text_color: 0xeef2f8
+                                text: ""
+                      - obj:
+                          id: sv_z3
+                          styles: leer
+                          hidden: true
+                          width: SIZE_CONTENT
+                          height: SIZE_CONTENT
+                          clickable: false
+                          scrollable: false
+                          layout:
+                            type: flex
+                            flex_flow: ROW
+                            flex_align_cross: CENTER
+                            pad_column: 6
+                          widgets:
+                            - label:
+                                id: sv_z3_i
+                                text_font: mdi_20
+                                text_color: 0xa3a9b4
+                                text: "?"
+                            - label:
+                                id: sv_z3_t
+                                text_font: r400_17
+                                text_color: 0xeef2f8
+                                text: ""
+                  - obj:
+                      width: 460
+                      height: SIZE_CONTENT
+                      styles: leer
+                      clickable: false
+                      pad_top: 8
+                      layout:
+                        type: flex
+                        flex_flow: COLUMN
+                        flex_align_main: CENTER
+                        flex_align_cross: CENTER
+                        flex_align_track: CENTER
+                        pad_row: 6
+                      widgets:
+                      - obj:
+                          id: sv_t0
+                          styles: leer
+                          hidden: true
+                          width: SIZE_CONTENT
+                          height: SIZE_CONTENT
+                          clickable: false
+                          scrollable: false
+                          layout:
+                            type: flex
+                            flex_flow: ROW
+                            flex_align_cross: CENTER
+                            pad_column: 6
+                          widgets:
+                            - label:
+                                id: sv_t0_i
+                                text_font: mdi_20
+                                text_color: 0xa3a9b4
+                                text: "?"
+                            - label:
+                                id: sv_t0_t
+                                text_font: r400_16
+                                text_color: 0xeef2f8
+                                text: ""
+                      - obj:
+                          id: sv_t1
+                          styles: leer
+                          hidden: true
+                          width: SIZE_CONTENT
+                          height: SIZE_CONTENT
+                          clickable: false
+                          scrollable: false
+                          layout:
+                            type: flex
+                            flex_flow: ROW
+                            flex_align_cross: CENTER
+                            pad_column: 6
+                          widgets:
+                            - label:
+                                id: sv_t1_i
+                                text_font: mdi_20
+                                text_color: 0xa3a9b4
+                                text: "?"
+                            - label:
+                                id: sv_t1_t
+                                text_font: r400_16
+                                text_color: 0xeef2f8
+                                text: ""
+                      - obj:
+                          id: sv_t2
+                          styles: leer
+                          hidden: true
+                          width: SIZE_CONTENT
+                          height: SIZE_CONTENT
+                          clickable: false
+                          scrollable: false
+                          layout:
+                            type: flex
+                            flex_flow: ROW
+                            flex_align_cross: CENTER
+                            pad_column: 6
+                          widgets:
+                            - label:
+                                id: sv_t2_i
+                                text_font: mdi_20
+                                text_color: 0xa3a9b4
+                                text: "?"
+                            - label:
+                                id: sv_t2_t
+                                text_font: r400_16
+                                text_color: 0xeef2f8
+                                text: ""
+                  - obj:
+                      id: sv_h
+                      styles: leer
+                      hidden: true
+                      width: SIZE_CONTENT
+                      height: SIZE_CONTENT
+                      clickable: false
+                      scrollable: false
+                      layout:
+                        type: flex
+                        flex_flow: ROW
+                        flex_align_cross: CENTER
+                        pad_column: 6
+                      widgets:
+                        - label:
+                            id: sv_h_i
+                            text_font: mdi_20
+                            text_color: 0xa3a9b4
+                            text: "?"
+                        - label:
+                            id: sv_h_t
+                            text_font: r400_15
+                            text_color: 0xa3a9b4
+                            text: ""
+                  - obj:
+                      id: sv_s
+                      styles: leer
+                      hidden: true
+                      width: SIZE_CONTENT
+                      height: SIZE_CONTENT
+                      clickable: false
+                      scrollable: false
+                      layout:
+                        type: flex
+                        flex_flow: ROW
+                        flex_align_cross: CENTER
+                        pad_column: 6
+                      widgets:
+                        - label:
+                            id: sv_s_i
+                            text_font: mdi_20
+                            text_color: 0xa3a9b4
+                            text: "?"
+                        - label:
+                            id: sv_s_t
+                            text_font: r400_15
+                            text_color: 0xa3a9b4
+                            text: ""
       - obj:
           id: meldung
           align: CENTER
