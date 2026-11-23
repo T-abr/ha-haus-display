@@ -1,0 +1,30 @@
+# Beispiel: ein Display „flur“. Datei kopieren, Namen und Kennung anpassen, mit ESPHome flashen.
+# Die Kennung muss in der Haus Visualisierung unter Einstellungen → Displays stehen.
+substitutions:
+  name: haus-display-flur
+  friendly_name: Haus Display Flur
+  display_id: flur
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+packages:
+  geraet: !include geraete/guition-4848s040.yaml
+  basis: !include haus-display/basis.yaml
+
+logger:
+
+api:
+  encryption:
+    key: !secret haus_display_api_key
+
+ota:
+  - platform: esphome
+    password: !secret haus_display_ota
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: ${name}

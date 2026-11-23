@@ -1,0 +1,1996 @@
+# Haus Display – Oberfläche im Stil der Haus Visualisierung (Protokoll 1).
+# Braucht: substitutions display_id; vom Gerät (geraete/*.yaml) display „haus_tft“, touchscreen „haus_touch“,
+# light „haus_licht“. Alle Inhalte kommen fertig aus sensor.haus_display_${display_id} der Integration
+# Haus Visualisierung (ab 1.12.0); Tippen geht an haus_visualisierung.display_tap.
+
+esphome:
+  includes:
+    - haus-display/haus_display.h
+  on_boot:
+    priority: -100
+    then:
+      - lambda: |-
+          hd::reg_tile(0, hd::O(id(t0)), hd::O(id(t0_icon)), hd::O(id(t0_name)), hd::O(id(t0_value)), hd::O(id(t0_sub)), hd::O(id(t0_bar)), hd::O(id(t0_under)));
+          hd::reg_tile(1, hd::O(id(t1)), hd::O(id(t1_icon)), hd::O(id(t1_name)), hd::O(id(t1_value)), hd::O(id(t1_sub)), hd::O(id(t1_bar)), hd::O(id(t1_under)));
+          hd::reg_tile(2, hd::O(id(t2)), hd::O(id(t2_icon)), hd::O(id(t2_name)), hd::O(id(t2_value)), hd::O(id(t2_sub)), hd::O(id(t2_bar)), hd::O(id(t2_under)));
+          hd::reg_tile(3, hd::O(id(t3)), hd::O(id(t3_icon)), hd::O(id(t3_name)), hd::O(id(t3_value)), hd::O(id(t3_sub)), hd::O(id(t3_bar)), hd::O(id(t3_under)));
+          hd::reg_row(0, hd::O(id(gn0)), hd::O(id(gn0_icon)), hd::O(id(gn0_name)), hd::O(id(gn0_sub)), hd::O(id(gn0_btn)), hd::O(id(gn0_btn_label)));
+          hd::reg_row(1, hd::O(id(gn1)), hd::O(id(gn1_icon)), hd::O(id(gn1_name)), hd::O(id(gn1_sub)), hd::O(id(gn1_btn)), hd::O(id(gn1_btn_label)));
+          hd::reg_row(2, hd::O(id(gn2)), hd::O(id(gn2_icon)), hd::O(id(gn2_name)), hd::O(id(gn2_sub)), hd::O(id(gn2_btn)), hd::O(id(gn2_btn_label)));
+          hd::reg_row(3, hd::O(id(gn3)), hd::O(id(gn3_icon)), hd::O(id(gn3_name)), hd::O(id(gn3_sub)), hd::O(id(gn3_btn)), hd::O(id(gn3_btn_label)));
+          hd::reg_row(4, hd::O(id(gn4)), hd::O(id(gn4_icon)), hd::O(id(gn4_name)), hd::O(id(gn4_sub)), hd::O(id(gn4_btn)), hd::O(id(gn4_btn_label)));
+          hd::reg_room(0, hd::O(id(rm0)), hd::O(id(rm0_name)), hd::O(id(rm0_temp)), hd::O(id(rm0_hum)));
+          hd::reg_room(1, hd::O(id(rm1)), hd::O(id(rm1_name)), hd::O(id(rm1_temp)), hd::O(id(rm1_hum)));
+          hd::reg_room(2, hd::O(id(rm2)), hd::O(id(rm2_name)), hd::O(id(rm2_temp)), hd::O(id(rm2_hum)));
+          hd::reg_room(3, hd::O(id(rm3)), hd::O(id(rm3_name)), hd::O(id(rm3_temp)), hd::O(id(rm3_hum)));
+          hd::reg_room(4, hd::O(id(rm4)), hd::O(id(rm4_name)), hd::O(id(rm4_temp)), hd::O(id(rm4_hum)));
+          hd::reg_room(5, hd::O(id(rm5)), hd::O(id(rm5_name)), hd::O(id(rm5_temp)), hd::O(id(rm5_hum)));
+          hd::reg_room(6, hd::O(id(rm6)), hd::O(id(rm6_name)), hd::O(id(rm6_temp)), hd::O(id(rm6_hum)));
+          hd::reg_room(7, hd::O(id(rm7)), hd::O(id(rm7_name)), hd::O(id(rm7_temp)), hd::O(id(rm7_hum)));
+          hd::DOCK[0] = hd::O(id(dock_start));
+          hd::DOCK[1] = hd::O(id(dock_energie));
+          hd::DOCK[2] = hd::O(id(dock_klima));
+          hd::DOCK[3] = hd::O(id(dock_haus));
+          hd::MODE_BTN[0] = hd::O(id(mode_zuhause));
+          hd::MODE_BTN[1] = hd::O(id(mode_nacht));
+          hd::MODE_BTN[2] = hd::O(id(mode_abwesend));
+          hd::MODE_BTN[3] = hd::O(id(mode_urlaub));
+          hd::ALERT_LBL[0] = hd::O(id(al0));
+          hd::ALERT_LBL[1] = hd::O(id(al1));
+          hd::ALERT_LBL[2] = hd::O(id(al2));
+          hd::ALERT_LBL[3] = hd::O(id(al3));
+
+json:
+
+time:
+  - platform: homeassistant
+    id: haus_zeit
+
+api:
+  on_client_connected:
+    - script.execute: haus_alles_zeichnen
+
+font:
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 300
+    id: r300_64
+    size: 64
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 400
+    id: r400_12
+    size: 12
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 400
+    id: r400_13
+    size: 13
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 400
+    id: r400_14
+    size: 14
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 400
+    id: r400_15
+    size: 15
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 400
+    id: r400_16
+    size: 16
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 400
+    id: r400_17
+    size: 17
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 500
+    id: r500_16
+    size: 16
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 500
+    id: r500_19
+    size: 19
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 500
+    id: r500_22
+    size: 22
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
+  - file:
+      type: local
+      path: haus-display/materialdesignicons-webfont.ttf
+    id: mdi_20
+    size: 20
+    bpp: 4
+    glyphs:
+      - "\U000F001D"  # airplane
+      - "\U000F078F"  # alarm-light
+      - "\U000F0026"  # alert
+      - "\U000F0028"  # alert-circle
+      - "\U000F004D"  # arrow-left
+      - "\U000F0080"  # battery-70
+      - "\U000F0D59"  # bell-alert
+      - "\U000F1310"  # bottle-wine-outline
+      - "\U000F00ED"  # calendar
+      - "\U000F00F0"  # calendar-clock
+      - "\U000F07AF"  # chart-donut
+      - "\U000F012C"  # check
+      - "\U000F05E1"  # check-circle-outline
+      - "\U000F0766"  # circle-outline
+      - "\U000F0156"  # close
+      - "\U000F01AD"  # currency-eur
+      - "\U000F081C"  # door-open
+      - "\U000F0241"  # flash
+      - "\U000F12D4"  # garage-open-variant
+      - "\U000F0625"  # help-circle-outline
+      - "\U000F02DC"  # home
+      - "\U000F0826"  # home-account
+      - "\U000F0F9B"  # home-export-outline
+      - "\U000F1903"  # home-lightning-bolt
+      - "\U000F032A"  # leaf
+      - "\U000F0335"  # lightbulb
+      - "\U000F06E8"  # lightbulb-on
+      - "\U000F08EE"  # lock-alert
+      - "\U000F0FC6"  # lock-open-variant
+      - "\U000F1004"  # newspaper-variant-outline
+      - "\U000F1425"  # power-plug-outline
+      - "\U000F044C"  # recycle
+      - "\U000F0565"  # shield-check
+      - "\U000F068A"  # shield-home
+      - "\U000F156D"  # sofa-outline
+      - "\U000F1A73"  # solar-power-variant
+      - "\U000F1B72"  # speaker-play
+      - "\U000F050F"  # thermometer
+      - "\U000F0D3E"  # transmission-tower
+      - "\U000F0A7A"  # trash-can-outline
+      - "\U000F0E69"  # tree-outline
+      - "\U000F06B0"  # update
+      - "\U000F056E"  # view-dashboard
+      - "\U000F072A"  # washing-machine
+      - "\U000F058E"  # water-percent
+      - "\U000F0590"  # weather-cloudy
+      - "\U000F0591"  # weather-fog
+      - "\U000F0592"  # weather-hail
+      - "\U000F0593"  # weather-lightning
+      - "\U000F067E"  # weather-lightning-rainy
+      - "\U000F0594"  # weather-night
+      - "\U000F0595"  # weather-partly-cloudy
+      - "\U000F0596"  # weather-pouring
+      - "\U000F0597"  # weather-rainy
+      - "\U000F0598"  # weather-snowy
+      - "\U000F067F"  # weather-snowy-rainy
+      - "\U000F0599"  # weather-sunny
+      - "\U000F059D"  # weather-windy
+      - "\U000F059E"  # weather-windy-variant
+      - "\U000F11DC"  # window-open-variant
+  - file:
+      type: local
+      path: haus-display/materialdesignicons-webfont.ttf
+    id: mdi_24
+    size: 24
+    bpp: 4
+    glyphs:
+      - "\U000F001D"  # airplane
+      - "\U000F078F"  # alarm-light
+      - "\U000F0026"  # alert
+      - "\U000F0028"  # alert-circle
+      - "\U000F004D"  # arrow-left
+      - "\U000F0080"  # battery-70
+      - "\U000F0D59"  # bell-alert
+      - "\U000F1310"  # bottle-wine-outline
+      - "\U000F00ED"  # calendar
+      - "\U000F00F0"  # calendar-clock
+      - "\U000F07AF"  # chart-donut
+      - "\U000F012C"  # check
+      - "\U000F05E1"  # check-circle-outline
+      - "\U000F0766"  # circle-outline
+      - "\U000F0156"  # close
+      - "\U000F01AD"  # currency-eur
+      - "\U000F081C"  # door-open
+      - "\U000F0241"  # flash
+      - "\U000F12D4"  # garage-open-variant
+      - "\U000F0625"  # help-circle-outline
+      - "\U000F02DC"  # home
+      - "\U000F0826"  # home-account
+      - "\U000F0F9B"  # home-export-outline
+      - "\U000F1903"  # home-lightning-bolt
+      - "\U000F032A"  # leaf
+      - "\U000F0335"  # lightbulb
+      - "\U000F06E8"  # lightbulb-on
+      - "\U000F08EE"  # lock-alert
+      - "\U000F0FC6"  # lock-open-variant
+      - "\U000F1004"  # newspaper-variant-outline
+      - "\U000F1425"  # power-plug-outline
+      - "\U000F044C"  # recycle
+      - "\U000F0565"  # shield-check
+      - "\U000F068A"  # shield-home
+      - "\U000F156D"  # sofa-outline
+      - "\U000F1A73"  # solar-power-variant
+      - "\U000F1B72"  # speaker-play
+      - "\U000F050F"  # thermometer
+      - "\U000F0D3E"  # transmission-tower
+      - "\U000F0A7A"  # trash-can-outline
+      - "\U000F0E69"  # tree-outline
+      - "\U000F06B0"  # update
+      - "\U000F056E"  # view-dashboard
+      - "\U000F072A"  # washing-machine
+      - "\U000F058E"  # water-percent
+      - "\U000F0590"  # weather-cloudy
+      - "\U000F0591"  # weather-fog
+      - "\U000F0592"  # weather-hail
+      - "\U000F0593"  # weather-lightning
+      - "\U000F067E"  # weather-lightning-rainy
+      - "\U000F0594"  # weather-night
+      - "\U000F0595"  # weather-partly-cloudy
+      - "\U000F0596"  # weather-pouring
+      - "\U000F0597"  # weather-rainy
+      - "\U000F0598"  # weather-snowy
+      - "\U000F067F"  # weather-snowy-rainy
+      - "\U000F0599"  # weather-sunny
+      - "\U000F059D"  # weather-windy
+      - "\U000F059E"  # weather-windy-variant
+      - "\U000F11DC"  # window-open-variant
+
+text_sensor:
+  - platform: homeassistant
+    id: hd_protokoll
+    entity_id: sensor.haus_display_${display_id}
+    on_value:
+      - script.execute: haus_protokoll_pruefen
+  - platform: homeassistant
+    id: hd_einstellungen
+    entity_id: sensor.haus_display_${display_id}
+    attribute: einstellungen
+    on_value:
+      - script.execute: haus_helligkeit
+  - platform: homeassistant
+    id: hd_kopf
+    entity_id: sensor.haus_display_${display_id}
+    attribute: kopf
+    on_value:
+      - lambda: hd::apply_head(x, hd::O(id(w_icon)), hd::O(id(w_temp)), hd::O(id(w_more)), hd::O(id(w_chip)), hd::O(id(m_icon)), hd::O(id(m_name)));
+  - platform: homeassistant
+    id: hd_kacheln
+    entity_id: sensor.haus_display_${display_id}
+    attribute: kacheln
+    on_value:
+      - lambda: hd::apply_tiles(x);
+  - platform: homeassistant
+    id: hd_hinweis
+    entity_id: sensor.haus_display_${display_id}
+    attribute: hinweis
+    on_value:
+      - lambda: hd::apply_hint(x, hd::O(id(hint)), hd::O(id(hint_icon)), hd::O(id(hint_title)), hd::O(id(hint_sub)), hd::O(id(hint_btn)), hd::O(id(hint_btn_label)));
+  - platform: homeassistant
+    id: hd_energie
+    entity_id: sensor.haus_display_${display_id}
+    attribute: energie
+    on_value:
+      - lambda: |-
+          hd::apply_energy(x, hd::O(id(en_pv)), hd::O(id(en_netz)), hd::O(id(en_netz_n)), hd::O(id(en_akku)), hd::O(id(en_akku_n)),
+            hd::O(id(en_haus)), hd::O(id(el_pv)), hd::O(id(el_netz)), hd::O(id(el_akku)), hd::O(id(el_haus)),
+            hd::O(id(kpi0_n)), hd::O(id(kpi0_v)), hd::O(id(kpi1_n)), hd::O(id(kpi1_v)), hd::O(id(kpi2_n)), hd::O(id(kpi2_v)), hd::O(id(en_keine)));
+  - platform: homeassistant
+    id: hd_klima
+    entity_id: sensor.haus_display_${display_id}
+    attribute: klima
+    on_value:
+      - lambda: hd::apply_rooms(x, hd::O(id(rm_keine)));
+  - platform: homeassistant
+    id: hd_gute_nacht
+    entity_id: sensor.haus_display_${display_id}
+    attribute: gute_nacht
+    on_value:
+      - lambda: hd::apply_goodnight(x, hd::O(id(gn_sub)), hd::O(id(gn_more)), hd::O(id(gn_go_label)));
+  - platform: homeassistant
+    id: hd_haus
+    entity_id: sensor.haus_display_${display_id}
+    attribute: haus
+    on_value:
+      - lambda: |-
+          if (hd::apply_house(x, hd::O(id(al_keine)), hd::O(id(haus_geraete)))) id(haus_wecken).execute();
+
+script:
+  # Tipp an die Integration melden (Dienst haus_visualisierung.display_tap)
+  - id: haus_tippen
+    mode: queued
+    parameters:
+      ziel: string
+    then:
+      - homeassistant.action:
+          action: haus_visualisierung.display_tap
+          data:
+            display: ${display_id}
+            ziel: !lambda return ziel;
+
+  - id: haus_gute_nacht_neu
+    then:
+      - lambda: hd::apply_goodnight(id(hd_gute_nacht).state, hd::O(id(gn_sub)), hd::O(id(gn_more)), hd::O(id(gn_go_label)));
+      - lvgl.page.show: seite_gute_nacht
+
+  - id: haus_helligkeit
+    mode: restart
+    then:
+      - lambda: |-
+          int b = hd::apply_settings(id(hd_einstellungen).state);
+          if (b < 0) return;
+          auto call = id(haus_licht).make_call();
+          if (b == 0) call.set_state(false);
+          else { call.set_state(true); call.set_brightness(b / 100.0f); }
+          call.perform();
+
+  # Berührung oder Alarm: hell für 30 s, dann wieder wie eingestellt
+  - id: haus_wecken
+    mode: restart
+    then:
+      - lambda: |-
+          auto call = id(haus_licht).make_call();
+          call.set_state(true);
+          call.set_brightness(std::max(hd::BRIGHT_DAY, 30) / 100.0f);
+          call.perform();
+      - delay: 30s
+      - script.execute: haus_helligkeit
+
+  - id: haus_protokoll_pruefen
+    then:
+      - lambda: |-
+          const std::string &s = id(hd_protokoll).state;
+          char buf[160] = "";
+          if (s.empty() || s == "unavailable" || s == "unknown")
+            snprintf(buf, sizeof(buf), "Display „%s“ ist in der Haus Visualisierung nicht eingerichtet\n(Einstellungen \xe2\x86\x92 Displays)", "${display_id}");
+          else if (atoi(s.c_str()) != hd::PROTOKOLL)
+            snprintf(buf, sizeof(buf), "Protokoll %s statt %d:\n%s aktualisieren", s.c_str(), hd::PROTOKOLL,
+                     atoi(s.c_str()) > hd::PROTOKOLL ? "Firmware" : "Haus Visualisierung");
+          hd::text(hd::O(id(meldung_text)), buf);
+          hd::show(hd::O(id(meldung)), buf[0] != 0);
+
+  - id: haus_alles_zeichnen
+    then:
+      - script.execute: haus_protokoll_pruefen
+      - script.execute: haus_helligkeit
+
+interval:
+  - interval: 1s
+    then:
+      - lambda: hd::clock(id(haus_zeit).now(), hd::O(id(uhr)), hd::O(id(datum)));
+
+touchscreen:
+  - id: !extend haus_touch
+    on_touch:
+      - if:
+          condition:
+            lambda: return !id(haus_licht).current_values.is_on() || id(haus_licht).current_values.get_brightness() < 0.25f;
+          then:
+            - script.execute: haus_wecken
+
+lvgl:
+  displays: haus_tft
+  touchscreens: haus_touch
+  buffer_size: 25%
+  theme:
+    label:
+      text_color: 0xeef2f8
+  style_definitions:
+    - id: seite
+      bg_color: 0x0c111d
+      bg_grad_color: 0x161f36
+      bg_grad_dir: VER
+      bg_opa: COVER
+      pad_all: 0
+    - id: kachel
+      bg_color: 0xffffff
+      bg_opa: 6%
+      border_color: 0xffffff
+      border_opa: 9%
+      border_width: 1
+      radius: 16
+      pad_all: 12
+    - id: symbolfeld
+      bg_color: 0xffffff
+      bg_opa: 10%
+      border_width: 0
+      radius: 11
+      pad_all: 0
+    - id: zeile
+      bg_color: 0xffffff
+      bg_opa: 6%
+      border_color: 0xffffff
+      border_opa: 9%
+      border_width: 1
+      radius: 13
+      pad_left: 12
+      pad_right: 8
+      pad_top: 0
+      pad_bottom: 0
+    - id: chip
+      bg_color: 0x101622
+      bg_opa: 60%
+      border_color: 0xffffff
+      border_opa: 9%
+      border_width: 1
+      radius: 20
+      pad_all: 0
+    - id: knopf
+      bg_color: 0xffffff
+      bg_opa: 10%
+      border_color: 0xffffff
+      border_opa: 9%
+      border_width: 1
+      radius: 12
+      shadow_width: 0
+      pad_left: 14
+      pad_right: 14
+      text_color: 0xeef2f8
+    - id: modusknopf
+      bg_color: 0xffffff
+      bg_opa: 6%
+      border_color: 0xffffff
+      border_opa: 9%
+      border_width: 1
+      radius: 16
+      shadow_width: 0
+      text_color: 0xeef2f8
+    - id: dockknopf
+      bg_opa: TRANSP
+      border_width: 0
+      shadow_width: 0
+      radius: 14
+      text_color: 0xa3a9b4
+  top_layer:
+    widgets:
+      - obj:
+          id: dock
+          align: BOTTOM_MID
+          width: 480
+          height: 70
+          bg_color: 0x0a0e17
+          bg_opa: 85%
+          border_width: 1
+          border_side: TOP
+          border_color: 0xffffff
+          border_opa: 9%
+          radius: 0
+          pad_all: 6
+          scrollable: false
+          layout:
+            type: flex
+            flex_flow: ROW
+            flex_align_main: SPACE_EVENLY
+            flex_align_cross: CENTER
+          widgets:
+            - button:
+                id: dock_start
+                width: 92
+                height: 56
+                styles: dockknopf
+                hidden: false
+                widgets:
+                  - label:
+                      align: TOP_MID
+                      y: 2
+                      text_font: mdi_24
+                      text: "\U000F056E"
+                  - label:
+                      align: BOTTOM_MID
+                      text_font: r400_13
+                      text: "Start"
+                on_click:
+                  - lvgl.page.show: seite_start
+            - button:
+                id: dock_energie
+                width: 92
+                height: 56
+                styles: dockknopf
+                hidden: true
+                widgets:
+                  - label:
+                      align: TOP_MID
+                      y: 2
+                      text_font: mdi_24
+                      text: "\U000F0241"
+                  - label:
+                      align: BOTTOM_MID
+                      text_font: r400_13
+                      text: "Energie"
+                on_click:
+                  - lvgl.page.show: seite_energie
+            - button:
+                id: dock_klima
+                width: 92
+                height: 56
+                styles: dockknopf
+                hidden: true
+                widgets:
+                  - label:
+                      align: TOP_MID
+                      y: 2
+                      text_font: mdi_24
+                      text: "\U000F050F"
+                  - label:
+                      align: BOTTOM_MID
+                      text_font: r400_13
+                      text: "Klima"
+                on_click:
+                  - lvgl.page.show: seite_klima
+            - button:
+                id: dock_haus
+                width: 92
+                height: 56
+                styles: dockknopf
+                hidden: true
+                widgets:
+                  - label:
+                      align: TOP_MID
+                      y: 2
+                      text_font: mdi_24
+                      text: "\U000F068A"
+                  - label:
+                      align: BOTTOM_MID
+                      text_font: r400_13
+                      text: "Haus"
+                on_click:
+                  - lvgl.page.show: seite_haus
+
+      - obj:
+          id: meldung
+          align: CENTER
+          width: 420
+          height: 140
+          hidden: true
+          bg_color: 0x1c2233
+          bg_opa: COVER
+          border_color: 0xff6b5b
+          border_width: 2
+          radius: 18
+          widgets:
+            - label:
+                id: meldung_text
+                align: CENTER
+                width: 380
+                text_align: CENTER
+                long_mode: WRAP
+                text_font: r400_16
+                text: ""
+  pages:
+    # ---------- Start ----------
+    - id: seite_start
+      styles: seite
+      widgets:
+        - label:
+            id: uhr
+            x: 18
+            y: 10
+            text_font: r300_64
+            text: "--:--"
+        - label:
+            id: datum
+            x: 20
+            y: 80
+            text_font: r400_15
+            text_color: 0xa3a9b4
+            text: ""
+        - obj:
+            id: w_chip
+            align: TOP_RIGHT
+            x: -14
+            y: 14
+            width: 200
+            height: 40
+            styles: chip
+            widgets:
+              - label:
+                  id: w_icon
+                  x: 10
+                  align: LEFT_MID
+                  text_font: mdi_20
+                  text_color: 0xffc457
+                  text: "?"
+              - label:
+                  id: w_temp
+                  x: 40
+                  align: LEFT_MID
+                  text_font: r400_17
+                  text: ""
+              - label:
+                  id: w_more
+                  x: -12
+                  align: RIGHT_MID
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+        - button:
+            id: m_chip
+            align: TOP_RIGHT
+            x: -14
+            y: 62
+            width: 140
+            height: 40
+            styles: chip
+            widgets:
+              - label:
+                  id: m_icon
+                  x: 10
+                  align: LEFT_MID
+                  text_font: mdi_20
+                  text_color: 0x4fd18b
+                  text: "?"
+              - label:
+                  id: m_name
+                  x: 40
+                  align: LEFT_MID
+                  text_font: r400_17
+                  text: ""
+            on_click:
+              - lvgl.page.show: seite_haus
+        - obj:
+            id: t0
+            x: 14
+            y: 112
+            width: 220
+            height: 106
+            styles: kachel
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  widgets:
+                    - label:
+                        id: t0_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: t0_name
+                  x: 44
+                  y: 0
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: t0_value
+                  x: 44
+                  y: 15
+                  width: 150
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: t0_sub
+                  x: 0
+                  y: 42
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+              - bar:
+                  id: t0_bar
+                  x: 0
+                  y: 64
+                  width: 196
+                  height: 5
+                  min_value: 0
+                  max_value: 100
+                  value: 0
+                  bg_color: 0xffffff
+                  bg_opa: 10%
+                  radius: 3
+                  indicator:
+                    radius: 3
+                    bg_color: 0x4fd18b
+              - label:
+                  id: t0_under
+                  x: 0
+                  y: 72
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: t1
+            x: 246
+            y: 112
+            width: 220
+            height: 106
+            styles: kachel
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  widgets:
+                    - label:
+                        id: t1_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: t1_name
+                  x: 44
+                  y: 0
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: t1_value
+                  x: 44
+                  y: 15
+                  width: 150
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: t1_sub
+                  x: 0
+                  y: 42
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+              - bar:
+                  id: t1_bar
+                  x: 0
+                  y: 64
+                  width: 196
+                  height: 5
+                  min_value: 0
+                  max_value: 100
+                  value: 0
+                  bg_color: 0xffffff
+                  bg_opa: 10%
+                  radius: 3
+                  indicator:
+                    radius: 3
+                    bg_color: 0x4fd18b
+              - label:
+                  id: t1_under
+                  x: 0
+                  y: 72
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: t2
+            x: 14
+            y: 228
+            width: 220
+            height: 106
+            styles: kachel
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  widgets:
+                    - label:
+                        id: t2_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: t2_name
+                  x: 44
+                  y: 0
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: t2_value
+                  x: 44
+                  y: 15
+                  width: 150
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: t2_sub
+                  x: 0
+                  y: 42
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+              - bar:
+                  id: t2_bar
+                  x: 0
+                  y: 64
+                  width: 196
+                  height: 5
+                  min_value: 0
+                  max_value: 100
+                  value: 0
+                  bg_color: 0xffffff
+                  bg_opa: 10%
+                  radius: 3
+                  indicator:
+                    radius: 3
+                    bg_color: 0x4fd18b
+              - label:
+                  id: t2_under
+                  x: 0
+                  y: 72
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: t3
+            x: 246
+            y: 228
+            width: 220
+            height: 106
+            styles: kachel
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  widgets:
+                    - label:
+                        id: t3_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: t3_name
+                  x: 44
+                  y: 0
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: t3_value
+                  x: 44
+                  y: 15
+                  width: 150
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: t3_sub
+                  x: 0
+                  y: 42
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+              - bar:
+                  id: t3_bar
+                  x: 0
+                  y: 64
+                  width: 196
+                  height: 5
+                  min_value: 0
+                  max_value: 100
+                  value: 0
+                  bg_color: 0xffffff
+                  bg_opa: 10%
+                  radius: 3
+                  indicator:
+                    radius: 3
+                    bg_color: 0x4fd18b
+              - label:
+                  id: t3_under
+                  x: 0
+                  y: 72
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: hint
+            x: 14
+            y: 344
+            width: 452
+            height: 56
+            hidden: true
+            bg_color: 0xffc457
+            bg_opa: 12%
+            border_color: 0xffc457
+            border_opa: 35%
+            border_width: 1
+            radius: 16
+            pad_all: 0
+            scrollable: false
+            widgets:
+              - label:
+                  id: hint_icon
+                  x: 14
+                  align: LEFT_MID
+                  text_font: mdi_24
+                  text: "?"
+              - label:
+                  id: hint_title
+                  x: 50
+                  y: 8
+                  width: 280
+                  long_mode: DOT
+                  text_font: r500_16
+                  text: ""
+              - label:
+                  id: hint_sub
+                  x: 50
+                  y: 29
+                  width: 280
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - button:
+                  id: hint_btn
+                  align: RIGHT_MID
+                  x: -10
+                  height: 36
+                  styles: knopf
+                  widgets:
+                    - label:
+                        id: hint_btn_label
+                        align: CENTER
+                        text_font: r400_14
+                        text: ""
+                  on_click:
+                    - lambda: |-
+                        if (hd::HINT_TARGET == "seite:gute_nacht") {
+                          hd::PENDING_MODE = "nacht";
+                          id(haus_gute_nacht_neu).execute();
+                        } else if (!hd::HINT_TARGET.empty()) id(haus_tippen).execute(hd::HINT_TARGET);
+
+    # ---------- Gute Nacht ----------
+    - id: seite_gute_nacht
+      styles: seite
+      widgets:
+        - obj:
+            x: 16
+            y: 14
+            width: 44
+            height: 44
+            styles: symbolfeld
+            widgets:
+              - label:
+                  align: CENTER
+                  text_font: mdi_24
+                  text_color: 0xffc457
+                  text: "\U000F0594"
+        - label:
+            x: 72
+            y: 12
+            text_font: r500_22
+            text: "Gute Nacht"
+        - label:
+            id: gn_sub
+            x: 72
+            y: 40
+            text_font: r400_14
+            text_color: 0xa3a9b4
+            text: ""
+        - obj:
+            id: gn0
+            x: 14
+            y: 86
+            width: 452
+            height: 46
+            styles: zeile
+            hidden: true
+            widgets:
+              - label:
+                  id: gn0_icon
+                  x: 0
+                  align: LEFT_MID
+                  text_font: mdi_20
+                  text_color: 0xffc457
+                  text: "?"
+              - label:
+                  id: gn0_name
+                  x: 30
+                  y: -1
+                  width: 290
+                  long_mode: DOT
+                  text_font: r400_16
+                  text: ""
+              - label:
+                  id: gn0_sub
+                  x: 30
+                  y: 19
+                  width: 290
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - button:
+                  id: gn0_btn
+                  align: RIGHT_MID
+                  height: 32
+                  styles: knopf
+                  widgets:
+                    - label:
+                        id: gn0_btn_label
+                        align: CENTER
+                        text_font: r400_14
+                        text: ""
+                  on_click:
+                    - lambda: if (!hd::GN_TARGET[0].empty()) id(haus_tippen).execute(hd::GN_TARGET[0]);
+        - obj:
+            id: gn1
+            x: 14
+            y: 136
+            width: 452
+            height: 46
+            styles: zeile
+            hidden: true
+            widgets:
+              - label:
+                  id: gn1_icon
+                  x: 0
+                  align: LEFT_MID
+                  text_font: mdi_20
+                  text_color: 0xffc457
+                  text: "?"
+              - label:
+                  id: gn1_name
+                  x: 30
+                  y: -1
+                  width: 290
+                  long_mode: DOT
+                  text_font: r400_16
+                  text: ""
+              - label:
+                  id: gn1_sub
+                  x: 30
+                  y: 19
+                  width: 290
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - button:
+                  id: gn1_btn
+                  align: RIGHT_MID
+                  height: 32
+                  styles: knopf
+                  widgets:
+                    - label:
+                        id: gn1_btn_label
+                        align: CENTER
+                        text_font: r400_14
+                        text: ""
+                  on_click:
+                    - lambda: if (!hd::GN_TARGET[1].empty()) id(haus_tippen).execute(hd::GN_TARGET[1]);
+        - obj:
+            id: gn2
+            x: 14
+            y: 186
+            width: 452
+            height: 46
+            styles: zeile
+            hidden: true
+            widgets:
+              - label:
+                  id: gn2_icon
+                  x: 0
+                  align: LEFT_MID
+                  text_font: mdi_20
+                  text_color: 0xffc457
+                  text: "?"
+              - label:
+                  id: gn2_name
+                  x: 30
+                  y: -1
+                  width: 290
+                  long_mode: DOT
+                  text_font: r400_16
+                  text: ""
+              - label:
+                  id: gn2_sub
+                  x: 30
+                  y: 19
+                  width: 290
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - button:
+                  id: gn2_btn
+                  align: RIGHT_MID
+                  height: 32
+                  styles: knopf
+                  widgets:
+                    - label:
+                        id: gn2_btn_label
+                        align: CENTER
+                        text_font: r400_14
+                        text: ""
+                  on_click:
+                    - lambda: if (!hd::GN_TARGET[2].empty()) id(haus_tippen).execute(hd::GN_TARGET[2]);
+        - obj:
+            id: gn3
+            x: 14
+            y: 236
+            width: 452
+            height: 46
+            styles: zeile
+            hidden: true
+            widgets:
+              - label:
+                  id: gn3_icon
+                  x: 0
+                  align: LEFT_MID
+                  text_font: mdi_20
+                  text_color: 0xffc457
+                  text: "?"
+              - label:
+                  id: gn3_name
+                  x: 30
+                  y: -1
+                  width: 290
+                  long_mode: DOT
+                  text_font: r400_16
+                  text: ""
+              - label:
+                  id: gn3_sub
+                  x: 30
+                  y: 19
+                  width: 290
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - button:
+                  id: gn3_btn
+                  align: RIGHT_MID
+                  height: 32
+                  styles: knopf
+                  widgets:
+                    - label:
+                        id: gn3_btn_label
+                        align: CENTER
+                        text_font: r400_14
+                        text: ""
+                  on_click:
+                    - lambda: if (!hd::GN_TARGET[3].empty()) id(haus_tippen).execute(hd::GN_TARGET[3]);
+        - obj:
+            id: gn4
+            x: 14
+            y: 286
+            width: 452
+            height: 46
+            styles: zeile
+            hidden: true
+            widgets:
+              - label:
+                  id: gn4_icon
+                  x: 0
+                  align: LEFT_MID
+                  text_font: mdi_20
+                  text_color: 0xffc457
+                  text: "?"
+              - label:
+                  id: gn4_name
+                  x: 30
+                  y: -1
+                  width: 290
+                  long_mode: DOT
+                  text_font: r400_16
+                  text: ""
+              - label:
+                  id: gn4_sub
+                  x: 30
+                  y: 19
+                  width: 290
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - button:
+                  id: gn4_btn
+                  align: RIGHT_MID
+                  height: 32
+                  styles: knopf
+                  widgets:
+                    - label:
+                        id: gn4_btn_label
+                        align: CENTER
+                        text_font: r400_14
+                        text: ""
+                  on_click:
+                    - lambda: if (!hd::GN_TARGET[4].empty()) id(haus_tippen).execute(hd::GN_TARGET[4]);
+        - label:
+            id: gn_more
+            x: 16
+            y: 336
+            text_font: r400_12
+            text_color: 0xa3a9b4
+            text: ""
+        - button:
+            x: 14
+            y: 350
+            width: 110
+            height: 50
+            styles: knopf
+            widgets:
+              - label:
+                  align: CENTER
+                  text_font: r400_15
+                  text: "Abbrechen"
+            on_click:
+              - lambda: hd::PENDING_MODE.clear();
+              - lvgl.page.show: seite_start
+        - button:
+            x: 132
+            y: 350
+            width: 150
+            height: 50
+            styles: knopf
+            widgets:
+              - label:
+                  align: CENTER
+                  text_font: r400_15
+                  text: "Alles schließen"
+            on_click:
+              - script.execute:
+                  id: haus_tippen
+                  ziel: gn_alle
+        - button:
+            x: 290
+            y: 350
+            width: 176
+            height: 50
+            bg_color: 0x5aa0ff
+            bg_opa: COVER
+            radius: 14
+            shadow_width: 0
+            widgets:
+              - label:
+                  id: gn_go_label
+                  align: CENTER
+                  text_font: r500_16
+                  text_color: 0x06142b
+                  text: "Nacht einschalten"
+            on_click:
+              - lambda: |-
+                  std::string m = hd::PENDING_MODE.empty() ? "nacht" : hd::PENDING_MODE;
+                  hd::PENDING_MODE.clear();
+                  id(haus_tippen).execute(std::string("modus:") + m);
+              - lvgl.page.show: seite_start
+
+    # ---------- Energie ----------
+    - id: seite_energie
+      styles: seite
+      widgets:
+        - label:
+            x: 18
+            y: 14
+            text_font: mdi_24
+            text_color: 0xffc457
+            text: "\U000F0241"
+        - label:
+            x: 48
+            y: 14
+            text_font: r500_22
+            text: "Energie"
+        - obj:
+            x: 14
+            y: 50
+            width: 452
+            height: 280
+            bg_opa: TRANSP
+            border_width: 0
+            pad_all: 0
+            scrollable: false
+            widgets:
+              - line:
+                  id: el_pv
+                  points:
+                    - 226,46
+                    - 226,150
+                  line_width: 3
+                  line_color: 0xffc457
+                  line_rounded: true
+              - line:
+                  id: el_netz
+                  points:
+                    - 58,150
+                    - 226,150
+                  line_width: 3
+                  line_color: 0xb39cff
+                  line_rounded: true
+              - line:
+                  id: el_akku
+                  points:
+                    - 394,150
+                    - 226,150
+                  line_width: 3
+                  line_color: 0x4fd18b
+                  line_rounded: true
+              - line:
+                  id: el_haus
+                  points:
+                    - 226,232
+                    - 226,150
+                  line_width: 3
+                  line_color: 0x63c7ff
+                  line_rounded: true
+
+        - label:
+            id: en_keine
+            align: CENTER
+            hidden: true
+            text_font: r400_16
+            text_color: 0xa3a9b4
+            text: "Keine Energiedaten eingerichtet"
+        - obj:
+            x: 194
+            y: 50
+            width: 92
+            height: 92
+            radius: 46
+            bg_color: 0x101622
+            bg_opa: 80%
+            border_width: 2
+            border_color: 0xffc457
+            pad_all: 0
+            scrollable: false
+            widgets:
+              - label:
+                  align: TOP_MID
+                  y: 10
+                  text_font: mdi_24
+                  text_color: 0xffc457
+                  text: "\U000F1A73"
+              - label:
+                  id: en_pv
+                  align: CENTER
+                  y: 6
+                  text_font: r500_16
+                  text: "–"
+              - label:
+                  id: en_pv_n
+                  align: BOTTOM_MID
+                  y: -12
+                  text_font: r400_12
+                  text_color: 0xa3a9b4
+                  text: "PV"
+        - obj:
+            x: 26
+            y: 154
+            width: 92
+            height: 92
+            radius: 46
+            bg_color: 0x101622
+            bg_opa: 80%
+            border_width: 2
+            border_color: 0xb39cff
+            pad_all: 0
+            scrollable: false
+            widgets:
+              - label:
+                  align: TOP_MID
+                  y: 10
+                  text_font: mdi_24
+                  text_color: 0xb39cff
+                  text: "\U000F0D3E"
+              - label:
+                  id: en_netz
+                  align: CENTER
+                  y: 6
+                  text_font: r500_16
+                  text: "–"
+              - label:
+                  id: en_netz_n
+                  align: BOTTOM_MID
+                  y: -12
+                  text_font: r400_12
+                  text_color: 0xa3a9b4
+                  text: "Netz"
+        - obj:
+            x: 362
+            y: 154
+            width: 92
+            height: 92
+            radius: 46
+            bg_color: 0x101622
+            bg_opa: 80%
+            border_width: 2
+            border_color: 0x4fd18b
+            pad_all: 0
+            scrollable: false
+            widgets:
+              - label:
+                  align: TOP_MID
+                  y: 10
+                  text_font: mdi_24
+                  text_color: 0x4fd18b
+                  text: "\U000F0080"
+              - label:
+                  id: en_akku
+                  align: CENTER
+                  y: 6
+                  text_font: r500_16
+                  text: "–"
+              - label:
+                  id: en_akku_n
+                  align: BOTTOM_MID
+                  y: -12
+                  text_font: r400_12
+                  text_color: 0xa3a9b4
+                  text: "Akku"
+        - obj:
+            x: 194
+            y: 236
+            width: 92
+            height: 92
+            radius: 46
+            bg_color: 0x101622
+            bg_opa: 80%
+            border_width: 2
+            border_color: 0x63c7ff
+            pad_all: 0
+            scrollable: false
+            widgets:
+              - label:
+                  align: TOP_MID
+                  y: 10
+                  text_font: mdi_24
+                  text_color: 0x63c7ff
+                  text: "\U000F02DC"
+              - label:
+                  id: en_haus
+                  align: CENTER
+                  y: 6
+                  text_font: r500_16
+                  text: "–"
+              - label:
+                  id: en_haus_n
+                  align: BOTTOM_MID
+                  y: -12
+                  text_font: r400_12
+                  text_color: 0xa3a9b4
+                  text: "Haus"
+        - obj:
+            x: 14
+            y: 334
+            width: 144
+            height: 60
+            styles: kachel
+            widgets:
+              - label:
+                  id: kpi0_n
+                  x: 0
+                  y: -2
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: kpi0_v
+                  x: 0
+                  y: 16
+                  text_font: r500_19
+                  text: ""
+        - obj:
+            x: 166
+            y: 334
+            width: 144
+            height: 60
+            styles: kachel
+            widgets:
+              - label:
+                  id: kpi1_n
+                  x: 0
+                  y: -2
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: kpi1_v
+                  x: 0
+                  y: 16
+                  text_font: r500_19
+                  text: ""
+        - obj:
+            x: 318
+            y: 334
+            width: 144
+            height: 60
+            styles: kachel
+            widgets:
+              - label:
+                  id: kpi2_n
+                  x: 0
+                  y: -2
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: kpi2_v
+                  x: 0
+                  y: 16
+                  text_font: r500_19
+                  text: ""
+
+    # ---------- Klima ----------
+    - id: seite_klima
+      styles: seite
+      widgets:
+        - label:
+            x: 18
+            y: 14
+            text_font: mdi_24
+            text_color: 0xff8a3d
+            text: "\U000F050F"
+        - label:
+            x: 48
+            y: 14
+            text_font: r500_22
+            text: "Raumklima"
+        - label:
+            id: rm_keine
+            align: CENTER
+            hidden: true
+            text_font: r400_16
+            text_color: 0xa3a9b4
+            text: "Keine Räume mit Temperatur"
+        - obj:
+            id: rm0
+            x: 14
+            y: 58
+            width: 452
+            height: 38
+            styles: zeile
+            hidden: true
+            widgets:
+              - label:
+                  id: rm0_name
+                  align: LEFT_MID
+                  width: 250
+                  long_mode: DOT
+                  text_font: r400_16
+                  text: ""
+              - label:
+                  id: rm0_hum
+                  align: RIGHT_MID
+                  x: -86
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: rm0_temp
+                  align: RIGHT_MID
+                  text_font: r500_19
+                  text: ""
+        - obj:
+            id: rm1
+            x: 14
+            y: 100
+            width: 452
+            height: 38
+            styles: zeile
+            hidden: true
+            widgets:
+              - label:
+                  id: rm1_name
+                  align: LEFT_MID
+                  width: 250
+                  long_mode: DOT
+                  text_font: r400_16
+                  text: ""
+              - label:
+                  id: rm1_hum
+                  align: RIGHT_MID
+                  x: -86
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: rm1_temp
+                  align: RIGHT_MID
+                  text_font: r500_19
+                  text: ""
+        - obj:
+            id: rm2
+            x: 14
+            y: 142
+            width: 452
+            height: 38
+            styles: zeile
+            hidden: true
+            widgets:
+              - label:
+                  id: rm2_name
+                  align: LEFT_MID
+                  width: 250
+                  long_mode: DOT
+                  text_font: r400_16
+                  text: ""
+              - label:
+                  id: rm2_hum
+                  align: RIGHT_MID
+                  x: -86
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: rm2_temp
+                  align: RIGHT_MID
+                  text_font: r500_19
+                  text: ""
+        - obj:
+            id: rm3
+            x: 14
+            y: 184
+            width: 452
+            height: 38
+            styles: zeile
+            hidden: true
+            widgets:
+              - label:
+                  id: rm3_name
+                  align: LEFT_MID
+                  width: 250
+                  long_mode: DOT
+                  text_font: r400_16
+                  text: ""
+              - label:
+                  id: rm3_hum
+                  align: RIGHT_MID
+                  x: -86
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: rm3_temp
+                  align: RIGHT_MID
+                  text_font: r500_19
+                  text: ""
+        - obj:
+            id: rm4
+            x: 14
+            y: 226
+            width: 452
+            height: 38
+            styles: zeile
+            hidden: true
+            widgets:
+              - label:
+                  id: rm4_name
+                  align: LEFT_MID
+                  width: 250
+                  long_mode: DOT
+                  text_font: r400_16
+                  text: ""
+              - label:
+                  id: rm4_hum
+                  align: RIGHT_MID
+                  x: -86
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: rm4_temp
+                  align: RIGHT_MID
+                  text_font: r500_19
+                  text: ""
+        - obj:
+            id: rm5
+            x: 14
+            y: 268
+            width: 452
+            height: 38
+            styles: zeile
+            hidden: true
+            widgets:
+              - label:
+                  id: rm5_name
+                  align: LEFT_MID
+                  width: 250
+                  long_mode: DOT
+                  text_font: r400_16
+                  text: ""
+              - label:
+                  id: rm5_hum
+                  align: RIGHT_MID
+                  x: -86
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: rm5_temp
+                  align: RIGHT_MID
+                  text_font: r500_19
+                  text: ""
+        - obj:
+            id: rm6
+            x: 14
+            y: 310
+            width: 452
+            height: 38
+            styles: zeile
+            hidden: true
+            widgets:
+              - label:
+                  id: rm6_name
+                  align: LEFT_MID
+                  width: 250
+                  long_mode: DOT
+                  text_font: r400_16
+                  text: ""
+              - label:
+                  id: rm6_hum
+                  align: RIGHT_MID
+                  x: -86
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: rm6_temp
+                  align: RIGHT_MID
+                  text_font: r500_19
+                  text: ""
+        - obj:
+            id: rm7
+            x: 14
+            y: 352
+            width: 452
+            height: 38
+            styles: zeile
+            hidden: true
+            widgets:
+              - label:
+                  id: rm7_name
+                  align: LEFT_MID
+                  width: 250
+                  long_mode: DOT
+                  text_font: r400_16
+                  text: ""
+              - label:
+                  id: rm7_hum
+                  align: RIGHT_MID
+                  x: -86
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: rm7_temp
+                  align: RIGHT_MID
+                  text_font: r500_19
+                  text: ""
+
+    # ---------- Haus ----------
+    - id: seite_haus
+      styles: seite
+      widgets:
+        - label:
+            x: 18
+            y: 14
+            text_font: mdi_24
+            text_color: 0x5aa0ff
+            text: "\U000F068A"
+        - label:
+            x: 48
+            y: 14
+            text_font: r500_22
+            text: "Haus"
+        - button:
+            id: mode_zuhause
+            x: 14
+            y: 58
+            width: 220
+            height: 56
+            styles: modusknopf
+            checkable: false
+            widgets:
+              - label:
+                  x: 14
+                  align: LEFT_MID
+                  text_font: mdi_24
+                  text: "\U000F0826"
+              - label:
+                  x: 50
+                  align: LEFT_MID
+                  text_font: r500_19
+                  text: "Zuhause"
+            on_click:
+              - lambda: |-
+                  std::string m = "zuhause";
+                  if ((m == "nacht" || m == "abwesend") && hd::GN_OPEN > 0 && hd::MODE != m) {
+                    hd::PENDING_MODE = m;
+                    id(haus_gute_nacht_neu).execute();
+                  } else {
+                    id(haus_tippen).execute(std::string("modus:") + m);
+                  }
+        - button:
+            id: mode_nacht
+            x: 246
+            y: 58
+            width: 220
+            height: 56
+            styles: modusknopf
+            checkable: false
+            widgets:
+              - label:
+                  x: 14
+                  align: LEFT_MID
+                  text_font: mdi_24
+                  text: "\U000F0594"
+              - label:
+                  x: 50
+                  align: LEFT_MID
+                  text_font: r500_19
+                  text: "Nacht"
+            on_click:
+              - lambda: |-
+                  std::string m = "nacht";
+                  if ((m == "nacht" || m == "abwesend") && hd::GN_OPEN > 0 && hd::MODE != m) {
+                    hd::PENDING_MODE = m;
+                    id(haus_gute_nacht_neu).execute();
+                  } else {
+                    id(haus_tippen).execute(std::string("modus:") + m);
+                  }
+        - button:
+            id: mode_abwesend
+            x: 14
+            y: 122
+            width: 220
+            height: 56
+            styles: modusknopf
+            checkable: false
+            widgets:
+              - label:
+                  x: 14
+                  align: LEFT_MID
+                  text_font: mdi_24
+                  text: "\U000F0F9B"
+              - label:
+                  x: 50
+                  align: LEFT_MID
+                  text_font: r500_19
+                  text: "Abwesend"
+            on_click:
+              - lambda: |-
+                  std::string m = "abwesend";
+                  if ((m == "nacht" || m == "abwesend") && hd::GN_OPEN > 0 && hd::MODE != m) {
+                    hd::PENDING_MODE = m;
+                    id(haus_gute_nacht_neu).execute();
+                  } else {
+                    id(haus_tippen).execute(std::string("modus:") + m);
+                  }
+        - button:
+            id: mode_urlaub
+            x: 246
+            y: 122
+            width: 220
+            height: 56
+            styles: modusknopf
+            checkable: false
+            widgets:
+              - label:
+                  x: 14
+                  align: LEFT_MID
+                  text_font: mdi_24
+                  text: "\U000F001D"
+              - label:
+                  x: 50
+                  align: LEFT_MID
+                  text_font: r500_19
+                  text: "Urlaub"
+            on_click:
+              - lambda: |-
+                  std::string m = "urlaub";
+                  if ((m == "nacht" || m == "abwesend") && hd::GN_OPEN > 0 && hd::MODE != m) {
+                    hd::PENDING_MODE = m;
+                    id(haus_gute_nacht_neu).execute();
+                  } else {
+                    id(haus_tippen).execute(std::string("modus:") + m);
+                  }
+        - label:
+            id: al_keine
+            x: 14
+            y: 200
+            text_font: r400_15
+            text_color: 0x4fd18b
+            text: "Keine Meldungen"
+        - label:
+            id: al0
+            x: 14
+            y: 200
+            width: 452
+            long_mode: DOT
+            text_font: r400_15
+            hidden: true
+            text: ""
+        - label:
+            id: al1
+            x: 14
+            y: 230
+            width: 452
+            long_mode: DOT
+            text_font: r400_15
+            hidden: true
+            text: ""
+        - label:
+            id: al2
+            x: 14
+            y: 260
+            width: 452
+            long_mode: DOT
+            text_font: r400_15
+            hidden: true
+            text: ""
+        - label:
+            id: al3
+            x: 14
+            y: 290
+            width: 452
+            long_mode: DOT
+            text_font: r400_15
+            hidden: true
+            text: ""
+        - label:
+            id: haus_geraete
+            x: 14
+            y: 326
+            width: 452
+            long_mode: DOT
+            text_font: r400_15
+            text_color: 0x4fd18b
+            text: ""
