@@ -78,10 +78,9 @@ static const IconDef ICONS[] = {
 };
 
 // ---------- Hilfen ----------
-template <class T> inline lv_obj_t *O(T *p) {
-  if constexpr (std::is_base_of_v<esphome::lvgl::LvCompound, T>) return p->obj;
-  else return reinterpret_cast<lv_obj_t *>(p);
-}
+// id(widget) ist je nach Widget ein lv_obj_t* oder ein ESPHome-Objekt mit ->obj
+inline lv_obj_t *O(lv_obj_t *p) { return p; }
+template <class T> inline lv_obj_t *O(T *p) { return p->obj; }
 
 inline const char *icon(const char *name) {
   if (name != nullptr)
@@ -107,7 +106,7 @@ inline void text(lv_obj_t *o, const char *s) {
 }
 inline void show(lv_obj_t *o, bool on) {
   if (o == nullptr) return;
-  if (on) lv_obj_clear_flag(o, LV_OBJ_FLAG_HIDDEN);
+  if (on) lv_obj_remove_flag(o, LV_OBJ_FLAG_HIDDEN);
   else lv_obj_add_flag(o, LV_OBJ_FLAG_HIDDEN);
 }
 inline void fg(lv_obj_t *o, lv_color_t c) { if (o) lv_obj_set_style_text_color(o, c, 0); }
@@ -189,7 +188,7 @@ inline void apply_head(const std::string &s, lv_obj_t *w_icon, lv_obj_t *w_temp,
     static const char *MODES[4] = {"zuhause", "nacht", "abwesend", "urlaub"};
     if (MODE_BTN[k]) {
       if (MODE == MODES[k]) lv_obj_add_state(MODE_BTN[k], LV_STATE_CHECKED);
-      else lv_obj_clear_state(MODE_BTN[k], LV_STATE_CHECKED);
+      else lv_obj_remove_state(MODE_BTN[k], LV_STATE_CHECKED);
     }
   }
 }
