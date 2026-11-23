@@ -76,6 +76,7 @@ static const IconDef ICONS[] = {
     {"home-thermometer", "\xf3\xb0\xbd\x94"},
     {"home-variant", "\xf3\xb0\x8b\x9e"},
     {"lamp", "\xf3\xb0\x9a\xb5"},
+    {"lan-disconnect", "\xf3\xb0\x8c\x99"},
     {"leaf", "\xf3\xb0\x8c\xaa"},
     {"led-strip-variant", "\xf3\xb1\x81\x91"},
     {"lightbulb", "\xf3\xb0\x8c\xb5"},
@@ -215,6 +216,69 @@ static lv_obj_t *SAVER = nullptr;
 static SvItem SV_Z[4], SV_T[3], SV_H, SV_S;
 static int SAVER_MIN = 0, SAVER_BRIGHT = 20;
 
+// ---------- Bedienung: sofortige Rückmeldung, Stellen per langem Tippen ----------
+// Je Kachel: a = Tipp schaltet (Integration), w = Helligkeit bzw. Position 0–100 (-1 = nicht stellbar), wa = "hell"|"pos"
+struct Act { bool tap = false; int w = -1; std::string art; };
+static Act TILE_ACT[4], ET_ACT[3][6];
+inline void read_act(Act &a, JsonObject o) {
+  a.tap = o["a"] | false;
+  a.w = o["w"].is<int>() ? o["w"].as<int>() : -1;
+  a.art = o["wa"] | "";
+}
+// Nach einem Tipp zeigt die Kachel sofort „…“, bis die Integration den neuen Zustand schickt (spätestens nach 4 s
+// wieder der alte Text, z. B. bei Szenen, deren Zustand sich nicht ändert)
+struct Pending { lv_obj_t *value = nullptr; std::string old; uint32_t until = 0; };
+static Pending PEND[4];
+inline void tap_feedback(lv_obj_t *value, const Act &a) {
+  if (!a.tap || !value) return;
+  Pending *slot = &PEND[0];
+  for (auto &p : PEND) {
+    if (p.value == value) { slot = &p; break; }
+    if (!p.value) slot = &p;
+  }
+  if (slot->value != value) slot->old = lv_label_get_text(value);
+  slot->value = value;
+  slot->until = lv_tick_get() + 4000;
+  lv_label_set_text(value, "\xe2\x80\xa6");
+}
+inline void pending_clear(lv_obj_t *value) {
+  for (auto &p : PEND) if (p.value == value) p = Pending();
+}
+inline void pending_tick() {
+  uint32_t now = lv_tick_get();
+  for (auto &p : PEND) {
+    if (p.value && (int32_t) (now - p.until) >= 0) {
+      lv_label_set_text(p.value, p.old.c_str());
+      p = Pending();
+    }
+  }
+}
+// Stellen (Helligkeit, Rollo-Position) im Fenster „stell“: langer Druck öffnet es, Loslassen des Reglers schickt wert:<ziel>:<0–100>
+static lv_obj_t *ST_BOX = nullptr, *ST_TITLE = nullptr, *ST_VAL = nullptr, *ST_SLIDER = nullptr;
+static std::string ST_ZIEL, ST_ART;
+static bool LONG = false;  // langer Druck: das folgende „click“ der Kachel ignorieren
+inline bool take_long() { bool l = LONG; LONG = false; return l; }
+inline void stell_value(int v) {
+  char buf[32];
+  if (ST_ART == "pos") snprintf(buf, sizeof(buf), v <= 0 ? "zu" : v >= 100 ? "offen" : "%d %% offen", v);
+  else snprintf(buf, sizeof(buf), v <= 0 ? "aus" : "%d %%", v);
+  text(ST_VAL, buf);
+}
+inline bool stell_open(const Act &a, lv_obj_t *name, const char *ziel) {
+  if (a.w < 0 || !ST_BOX) return false;
+  LONG = true;
+  ST_ZIEL = ziel;
+  ST_ART = a.art;
+  text(ST_TITLE, name ? lv_label_get_text(name) : "");
+  lv_slider_set_value(ST_SLIDER, a.w, LV_ANIM_OFF);
+  stell_value(a.w);
+  show(ST_BOX, true);
+  return true;
+}
+inline std::string stell_target() {
+  return "wert:" + ST_ZIEL + ":" + std::to_string((int) lv_slider_get_value(ST_SLIDER));
+}
+
 inline void reg_tile(int k, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *name, lv_obj_t *value, lv_obj_t *sub, lv_obj_t *bar, lv_obj_t *under) {
   TILES[k] = {box, ic, name, value, sub, bar, under};
   // farbige Abschnitte „#rrggbb Text#“ in den Feldern vr/sr
@@ -333,6 +397,8 @@ inline void apply_tiles(const std::string &s) {
     if (k >= (int) arr.size()) { show(t.box, false); continue; }
     JsonObject o = arr[k];
     TILE_KEY[k] = o["k"] | "";
+    read_act(TILE_ACT[k], o);
+    pending_clear(t.value);
     show(t.box, true);
     text(t.icon, icon(o["i"]));
     fg(t.icon, color(o["f"], C_DIM));
@@ -377,6 +443,8 @@ inline void apply_custom(const std::string &s) {
       ETile &t = ET[p][k];
       if (k >= (int) ks.size()) { show(t.box, false); continue; }
       JsonObject o = ks[k];
+      read_act(ET_ACT[p][k], o);
+      pending_clear(t.value);
       show(t.box, true);
       text(t.icon, icon(o["i"]));
       fg(t.icon, color(o["f"], C_DIM));
