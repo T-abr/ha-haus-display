@@ -76,6 +76,15 @@ esphome:
           hd::SV_T[2] = {hd::O(id(sv_t2)), hd::O(id(sv_t2_i)), hd::O(id(sv_t2_t))};
           hd::SV_H = {hd::O(id(sv_h)), hd::O(id(sv_h_i)), hd::O(id(sv_h_t))};
           hd::SV_S = {hd::O(id(sv_s)), hd::O(id(sv_s_i)), hd::O(id(sv_s_t))};
+          hd::BELL = hd::O(id(klingel));
+          hd::BELL_ICON = hd::O(id(kl_icon));
+          hd::BELL_TITLE = hd::O(id(kl_titel));
+          hd::BELL_SUB = hd::O(id(kl_sub));
+          hd::BELL_COUNT = hd::O(id(kl_zeit));
+          hd::BELL_IMG = hd::O(id(kl_bild));
+          hd::BELL_NONE = hd::O(id(kl_keine));
+          hd::BELL_DOOR = hd::O(id(kl_tuer));
+          hd::BELL_DOOR_LBL = hd::O(id(kl_tuer_text));
           hd::dock(0);
 
 json:
@@ -155,6 +164,8 @@ api:
               hd::apply_goodnight(x, hd::O(id(gn_sub)), hd::O(id(gn_more)), hd::O(id(gn_go_label)));
             } else if (bereich == "schoner") {
               hd::apply_saver(x);
+            } else if (bereich == "klingel") {
+              if (hd::apply_bell(x)) id(haus_klingel_neu).execute();
             } else if (bereich == "eigene") {
               hd::apply_custom(x);
             } else if (bereich == "haus") {
@@ -297,6 +308,7 @@ font:
       - "\U000F081A"  # door
       - "\U000F081B"  # door-closed
       - "\U000F081C"  # door-open
+      - "\U000F0869"  # doorbell-video
       - "\U000F0208"  # eye
       - "\U000F0210"  # fan
       - "\U000F081D"  # fan-off
@@ -424,6 +436,7 @@ font:
       - "\U000F081A"  # door
       - "\U000F081B"  # door-closed
       - "\U000F081C"  # door-open
+      - "\U000F0869"  # doorbell-video
       - "\U000F0208"  # eye
       - "\U000F0210"  # fan
       - "\U000F081D"  # fan-off
@@ -554,6 +567,7 @@ script:
           if (b < 0) return;
           if (hd::SAVER_MIN <= 0) hd::show(hd::SAVER, false);
           if (hd::saver_on()) b = std::min(b, hd::SAVER_BRIGHT);  // Schoner: die geringere Helligkeit
+          if (hd::bell_on()) b = std::max(b, std::max(hd::BRIGHT_DAY, 30));  // Klingel: hell, auch nachts
           auto call = id(haus_licht).make_call();
           if (b == 0) call.set_state(false);
           else { call.set_state(true); call.set_brightness(b / 100.0f); }
@@ -571,6 +585,31 @@ script:
           call.perform();
       - delay: 30s
       - script.execute: haus_helligkeit
+
+  # Klingel: Display wecken (auch aus dem Schoner) und das Kamerabild laden
+  - id: haus_klingel_neu
+    then:
+      - script.execute: haus_wecken
+      - script.execute: haus_klingel_bild
+
+  # Standbild der Kamera holen (Adresse mit Zugangsschlüssel von der Integration), solange das Overlay offen ist
+  - id: haus_klingel_bild
+    mode: single
+    then:
+      - if:
+          condition:
+            lambda: return hd::bell_on() && !hd::BELL_URL.empty();
+          then:
+            - online_image.set_url:
+                id: klingel_bild
+                url: !lambda return hd::BELL_URL;
+
+  # „Tür öffnen“ nach 4 s ohne zweiten Tipp wieder entschärfen
+  - id: haus_klingel_entschaerfen
+    mode: restart
+    then:
+      - delay: 4s
+      - lambda: hd::bell_disarm();
 
   - id: haus_protokoll_pruefen
     then:
@@ -599,6 +638,14 @@ interval:
       - lambda: |-
           hd::clock(id(haus_zeit).now(), hd::O(id(uhr)), hd::O(id(datum)));
           if (hd::saver_on()) hd::clock(id(haus_zeit).now(), hd::O(id(sv_uhr)), hd::O(id(sv_datum)));
+          if (hd::bell_on()) hd::bell_tick((long) id(haus_zeit).now().timestamp);
+  - interval: 3s
+    then:
+      - if:
+          condition:
+            lambda: return hd::bell_on();
+          then:
+            - script.execute: haus_klingel_bild
   - interval: 5s
     then:
       - script.execute: haus_protokoll_pruefen
@@ -628,9 +675,24 @@ touchscreen:
 
 image:
   # 480 × 480, schon auf RGB565 gerastert; liegt im Flash (≈ 460 kB)
-  - file: haus-display/hintergrund.png
+  - platform: file
+    file: haus-display/hintergrund.png
     id: hintergrund
     type: RGB565
+  # Klingel: Standbild der Kamera, von Home Assistant als JPEG geliefert (camera_proxy mit width/height),
+  # mit gleichem Seitenverhältnis in 432 × 243 eingepasst; Puffer im PSRAM
+  - platform: online_image
+    id: klingel_bild
+    url: http://127.0.0.1/leer.jpg
+    format: JPEG
+    type: RGB565
+    resize: 432x243
+    update_interval: never
+    on_download_finished:
+      - lvgl.image.update:
+          id: kl_bild
+          src: klingel_bild
+      - lambda: hd::bell_image_ready();
 
 lvgl:
   displays: haus_tft
@@ -1159,6 +1221,153 @@ lvgl:
                             text_font: r400_15
                             text_color: 0xa3a9b4
                             text: ""
+      # ---------- Klingel (wie das Overlay im Panel): Kamerabild, Tür öffnen, schließt von selbst ----------
+      - obj:
+          id: klingel
+          width: 480
+          height: 480
+          align: CENTER
+          hidden: true
+          bg_color: 0x05070c
+          bg_opa: 80%
+          border_width: 0
+          radius: 0
+          pad_all: 0
+          scrollable: false
+          on_click:
+            - lambda: hd::bell_close();
+          widgets:
+            - obj:
+                align: CENTER
+                width: 464
+                height: 464
+                bg_color: 0x1c2233
+                bg_opa: COVER
+                border_color: 0xffffff
+                border_opa: 12%
+                border_width: 1
+                radius: 22
+                pad_all: 16
+                scrollable: false
+                widgets:
+                  - obj:
+                      x: 0
+                      y: 0
+                      width: 44
+                      height: 44
+                      radius: 14
+                      bg_color: 0x5aa0ff
+                      bg_opa: 18%
+                      border_width: 0
+                      pad_all: 0
+                      clickable: false
+                      scrollable: false
+                      widgets:
+                        - label:
+                            id: kl_icon
+                            align: CENTER
+                            text_font: mdi_24
+                            text_color: 0x5aa0ff
+                            text: ""
+                  - label:
+                      id: kl_titel
+                      x: 56
+                      y: -1
+                      width: 300
+                      long_mode: DOT
+                      text_font: r500_22
+                      text: "Es klingelt"
+                  - label:
+                      id: kl_sub
+                      x: 56
+                      y: 27
+                      width: 300
+                      long_mode: DOT
+                      text_font: r400_14
+                      text_color: 0xa3a9b4
+                      text: ""
+                  - button:
+                      align: TOP_RIGHT
+                      width: 44
+                      height: 44
+                      styles: knopf
+                      pad_all: 0
+                      on_click:
+                        - lambda: hd::bell_close();
+                      widgets:
+                        - label:
+                            align: CENTER
+                            text_font: mdi_24
+                            text: !lambda return std::string(hd::icon("close"));
+                  - obj:
+                      x: 0
+                      y: 58
+                      width: 432
+                      height: 243
+                      radius: 14
+                      bg_color: 0x0b0f19
+                      bg_opa: COVER
+                      border_width: 0
+                      pad_all: 0
+                      clip_corner: true
+                      clickable: false
+                      scrollable: false
+                      widgets:
+                        - label:
+                            id: kl_keine
+                            align: CENTER
+                            text_font: r400_15
+                            text_color: 0xa3a9b4
+                            text: ""
+                        - image:
+                            id: kl_bild
+                            align: CENTER
+                            hidden: true
+                            src: klingel_bild
+                  - label:
+                      id: kl_zeit
+                      align: TOP_RIGHT
+                      y: 310
+                      text_font: r400_13
+                      text_color: 0xa3a9b4
+                      text: ""
+                  - button:
+                      id: kl_tuer
+                      align: BOTTOM_LEFT
+                      width: 206
+                      height: 60
+                      styles: knopf
+                      hidden: true
+                      on_click:
+                        - lambda: |-
+                            if (hd::bell_door_tap()) id(haus_tippen).execute("klingel:tuer");
+                            else id(haus_klingel_entschaerfen).execute();
+                      widgets:
+                        - label:
+                            id: kl_tuer_text
+                            align: CENTER
+                            width: 190
+                            text_align: CENTER
+                            long_mode: WRAP
+                            text_font: r500_16
+                            text: "Tür öffnen"
+                  - button:
+                      align: BOTTOM_RIGHT
+                      width: 206
+                      height: 60
+                      radius: 12
+                      bg_color: 0x5aa0ff
+                      bg_opa: COVER
+                      border_width: 0
+                      shadow_width: 0
+                      on_click:
+                        - lambda: hd::bell_close();
+                      widgets:
+                        - label:
+                            align: CENTER
+                            text_font: r500_16
+                            text_color: 0x06142b
+                            text: "Schließen"
       - obj:
           id: meldung
           align: CENTER
