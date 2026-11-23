@@ -1,16 +1,25 @@
-// Haus Display – Darstellung der Inhalte aus sensor.haus_display_<id> (Protokoll siehe README / DISPLAY_PROTOKOLL.md
-// im Repository ha-haus-visualisierung). Die Integration liefert fertige Texte, Farben und Icons; hier wird nur
-// gezeichnet. Eingebunden über esphome: includes; die Widgets meldet basis.yaml beim Start an (hd::reg_*).
+// Haus Display – Darstellung der Inhalte, die die Haus Visualisierung schickt (API-Aktion haus_daten, Protokoll siehe
+// README / DISPLAY_PROTOKOLL.md im Repository ha-haus-visualisierung). Die Integration liefert fertige Texte, Farben und
+// Icons; hier wird nur gezeichnet. Eingebunden über esphome: includes; die Widgets meldet basis.yaml beim Start an (hd::reg_*).
 #pragma once
 #include <string>
 #include <vector>
+#include <map>
 #include <cstring>
 #include <type_traits>
 #include <ArduinoJson.h>
 
 namespace hd {
 
-static const int PROTOKOLL = 1;  // muss zu sensor.haus_display_<id> passen
+static const int PROTOKOLL = 1;  // muss zu PROTOCOL in display.py der Integration passen
+
+// Zuletzt empfangene Bereiche (bereich → JSON-Text), z. B. für „Gute Nacht“ nach einem Tipp
+static std::map<std::string, std::string> DATA;
+inline const std::string &get(const char *bereich) {
+  static const std::string empty;
+  auto it = DATA.find(bereich);
+  return it == DATA.end() ? empty : it->second;
+}
 
 struct IconDef { const char *name; const char *utf8; };
 // Erzeugt mit tools/icons.py aus @mdi/font 7.4.47: Name → UTF-8 des Codepoints

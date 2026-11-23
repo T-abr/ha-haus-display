@@ -1,7 +1,8 @@
 # Haus Display – Oberfläche im Stil der Haus Visualisierung (Protokoll 1).
-# Braucht: substitutions display_id; vom Gerät (geraete/*.yaml) display „haus_tft“, touchscreen „haus_touch“,
-# light „haus_licht“. Alle Inhalte kommen fertig aus sensor.haus_display_${display_id} der Integration
-# Haus Visualisierung (ab 1.12.0); Tippen geht an haus_visualisierung.display_tap.
+# Braucht vom Gerät (geraete/*.yaml) display „haus_tft“, touchscreen „haus_touch“, light „haus_licht“.
+# Die Firmware kennt kein bestimmtes Display: Die Integration Haus Visualisierung (ab 1.13.0) ordnet das Gerät über
+# seinen Namen zu und schickt die fertigen Inhalte mit der API-Aktion haus_daten. Tippen geht an
+# haus_visualisierung.display_tap (display = Gerätename); „hallo“ nach dem Verbinden fordert alles neu an.
 
 esphome:
   includes:
@@ -47,8 +48,41 @@ time:
     id: haus_zeit
 
 api:
+  reboot_timeout: 0s
   on_client_connected:
     - script.execute: haus_alles_zeichnen
+    - script.execute: haus_hallo
+  actions:
+    # Inhalte von der Haus Visualisierung: bereich = Name des Attributs aus DISPLAY_PROTOKOLL.md, daten = JSON-Text
+    - action: haus_daten
+      variables:
+        bereich: string
+        daten: string
+      then:
+        - lambda: |-
+            hd::DATA[bereich] = daten;
+            const std::string &x = daten;
+            if (bereich == "protokoll") {
+              id(haus_protokoll_pruefen).execute();
+            } else if (bereich == "einstellungen") {
+              id(haus_helligkeit).execute();
+            } else if (bereich == "kopf") {
+              hd::apply_head(x, hd::O(id(w_icon)), hd::O(id(w_temp)), hd::O(id(w_more)), hd::O(id(w_chip)), hd::O(id(m_icon)), hd::O(id(m_name)));
+            } else if (bereich == "kacheln") {
+              hd::apply_tiles(x);
+            } else if (bereich == "hinweis") {
+              hd::apply_hint(x, hd::O(id(hint)), hd::O(id(hint_icon)), hd::O(id(hint_title)), hd::O(id(hint_sub)), hd::O(id(hint_btn)), hd::O(id(hint_btn_label)));
+            } else if (bereich == "energie") {
+              hd::apply_energy(x, hd::O(id(en_pv)), hd::O(id(en_netz)), hd::O(id(en_netz_n)), hd::O(id(en_akku)), hd::O(id(en_akku_n)),
+                hd::O(id(en_haus)), hd::O(id(el_pv)), hd::O(id(el_netz)), hd::O(id(el_akku)), hd::O(id(el_haus)),
+                hd::O(id(kpi0_n)), hd::O(id(kpi0_v)), hd::O(id(kpi1_n)), hd::O(id(kpi1_v)), hd::O(id(kpi2_n)), hd::O(id(kpi2_v)), hd::O(id(en_keine)));
+            } else if (bereich == "klima") {
+              hd::apply_rooms(x, hd::O(id(rm_keine)));
+            } else if (bereich == "gute_nacht") {
+              hd::apply_goodnight(x, hd::O(id(gn_sub)), hd::O(id(gn_more)), hd::O(id(gn_go_label)));
+            } else if (bereich == "haus") {
+              if (hd::apply_house(x, hd::O(id(al_keine)), hd::O(id(haus_geraete)))) id(haus_wecken).execute();
+            }
 
 font:
   - file:
@@ -276,65 +310,6 @@ font:
       - "\U000F059E"  # weather-windy-variant
       - "\U000F11DC"  # window-open-variant
 
-text_sensor:
-  - platform: homeassistant
-    id: hd_protokoll
-    entity_id: sensor.haus_display_${display_id}
-    on_value:
-      - script.execute: haus_protokoll_pruefen
-  - platform: homeassistant
-    id: hd_einstellungen
-    entity_id: sensor.haus_display_${display_id}
-    attribute: einstellungen
-    on_value:
-      - script.execute: haus_helligkeit
-  - platform: homeassistant
-    id: hd_kopf
-    entity_id: sensor.haus_display_${display_id}
-    attribute: kopf
-    on_value:
-      - lambda: hd::apply_head(x, hd::O(id(w_icon)), hd::O(id(w_temp)), hd::O(id(w_more)), hd::O(id(w_chip)), hd::O(id(m_icon)), hd::O(id(m_name)));
-  - platform: homeassistant
-    id: hd_kacheln
-    entity_id: sensor.haus_display_${display_id}
-    attribute: kacheln
-    on_value:
-      - lambda: hd::apply_tiles(x);
-  - platform: homeassistant
-    id: hd_hinweis
-    entity_id: sensor.haus_display_${display_id}
-    attribute: hinweis
-    on_value:
-      - lambda: hd::apply_hint(x, hd::O(id(hint)), hd::O(id(hint_icon)), hd::O(id(hint_title)), hd::O(id(hint_sub)), hd::O(id(hint_btn)), hd::O(id(hint_btn_label)));
-  - platform: homeassistant
-    id: hd_energie
-    entity_id: sensor.haus_display_${display_id}
-    attribute: energie
-    on_value:
-      - lambda: |-
-          hd::apply_energy(x, hd::O(id(en_pv)), hd::O(id(en_netz)), hd::O(id(en_netz_n)), hd::O(id(en_akku)), hd::O(id(en_akku_n)),
-            hd::O(id(en_haus)), hd::O(id(el_pv)), hd::O(id(el_netz)), hd::O(id(el_akku)), hd::O(id(el_haus)),
-            hd::O(id(kpi0_n)), hd::O(id(kpi0_v)), hd::O(id(kpi1_n)), hd::O(id(kpi1_v)), hd::O(id(kpi2_n)), hd::O(id(kpi2_v)), hd::O(id(en_keine)));
-  - platform: homeassistant
-    id: hd_klima
-    entity_id: sensor.haus_display_${display_id}
-    attribute: klima
-    on_value:
-      - lambda: hd::apply_rooms(x, hd::O(id(rm_keine)));
-  - platform: homeassistant
-    id: hd_gute_nacht
-    entity_id: sensor.haus_display_${display_id}
-    attribute: gute_nacht
-    on_value:
-      - lambda: hd::apply_goodnight(x, hd::O(id(gn_sub)), hd::O(id(gn_more)), hd::O(id(gn_go_label)));
-  - platform: homeassistant
-    id: hd_haus
-    entity_id: sensor.haus_display_${display_id}
-    attribute: haus
-    on_value:
-      - lambda: |-
-          if (hd::apply_house(x, hd::O(id(al_keine)), hd::O(id(haus_geraete)))) id(haus_wecken).execute();
-
 script:
   # Tipp an die Integration melden (Dienst haus_visualisierung.display_tap)
   - id: haus_tippen
@@ -345,19 +320,32 @@ script:
       - homeassistant.action:
           action: haus_visualisierung.display_tap
           data:
-            display: ${display_id}
+            display: !lambda return App.get_name();
             ziel: !lambda return ziel;
+
+  # Nach dem Verbinden: Integration um alle Inhalte bitten (sie schickt sie auch von sich aus bei Änderungen)
+  - id: haus_hallo
+    mode: restart
+    then:
+      - delay: 5s
+      - if:
+          condition:
+            api.connected:
+          then:
+            - script.execute:
+                id: haus_tippen
+                ziel: hallo
 
   - id: haus_gute_nacht_neu
     then:
-      - lambda: hd::apply_goodnight(id(hd_gute_nacht).state, hd::O(id(gn_sub)), hd::O(id(gn_more)), hd::O(id(gn_go_label)));
+      - lambda: hd::apply_goodnight(hd::get("gute_nacht"), hd::O(id(gn_sub)), hd::O(id(gn_more)), hd::O(id(gn_go_label)));
       - lvgl.page.show: seite_gute_nacht
 
   - id: haus_helligkeit
     mode: restart
     then:
       - lambda: |-
-          int b = hd::apply_settings(id(hd_einstellungen).state);
+          int b = hd::apply_settings(hd::get("einstellungen"));
           if (b < 0) return;
           auto call = id(haus_licht).make_call();
           if (b == 0) call.set_state(false);
@@ -379,10 +367,12 @@ script:
   - id: haus_protokoll_pruefen
     then:
       - lambda: |-
-          const std::string &s = id(hd_protokoll).state;
-          char buf[160] = "";
-          if (s.empty() || s == "unavailable" || s == "unknown")
-            snprintf(buf, sizeof(buf), "Display „%s“ ist in der Haus Visualisierung nicht eingerichtet\n(Einstellungen \xe2\x86\x92 Displays)", "${display_id}");
+          const std::string &s = hd::get("protokoll");
+          char buf[200] = "";
+          if (!wifi::global_wifi_component->is_connected())
+            snprintf(buf, sizeof(buf), "Kein WLAN\n\nIn der Haus Visualisierung unter Einstellungen \xe2\x86\x92 Displays per USB einrichten oder mit dem Hotspot „%s“ verbinden", App.get_name().c_str());
+          else if (s.empty())
+            snprintf(buf, sizeof(buf), "Noch nicht zugeordnet\n\n%s\n\nIn der Haus Visualisierung unter Einstellungen \xe2\x86\x92 Displays „Übernehmen“", App.get_name().c_str());
           else if (atoi(s.c_str()) != hd::PROTOKOLL)
             snprintf(buf, sizeof(buf), "Protokoll %s statt %d:\n%s aktualisieren", s.c_str(), hd::PROTOKOLL,
                      atoi(s.c_str()) > hd::PROTOKOLL ? "Firmware" : "Haus Visualisierung");
@@ -398,6 +388,9 @@ interval:
   - interval: 1s
     then:
       - lambda: hd::clock(id(haus_zeit).now(), hd::O(id(uhr)), hd::O(id(datum)));
+  - interval: 5s
+    then:
+      - script.execute: haus_protokoll_pruefen
 
 touchscreen:
   - id: !extend haus_touch

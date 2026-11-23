@@ -1,0 +1,38 @@
+# Haus Display für Guition ESP32-S3-4848S040 – eine Firmware für alle Displays.
+# Kein WLAN und keine Kennung eingebaut: WLAN kommt beim Flashen aus dem Browser (Improv), sonst über den Hotspot
+# des Geräts; die Zuordnung zu einem Display macht die Haus Visualisierung (Einstellungen → Displays → Übernehmen).
+# Der Gerätename bekommt die letzten sechs Stellen der MAC-Adresse, z. B. haus-display-a1b2c3.
+substitutions:
+  name: haus-display
+  friendly_name: Haus Display
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  name_add_mac_suffix: true
+  project:
+    name: t-abr.haus-display
+    version: "0.2.0"
+
+packages:
+  geraet: !include geraete/guition-4848s040.yaml
+  basis: !include haus-display/basis.yaml
+
+# Die USB-Buchse des Guition hängt über einen USB-Seriell-Wandler an UART0 (GPIO19/20 sind mit I²C belegt);
+# dort laufen Log und Improv.
+logger:
+  hardware_uart: UART0
+
+# Ohne Verschlüsselung, damit Home Assistant das Gerät ohne Schlüssel übernehmen kann (wie bei den
+# vorgefertigten ESPHome-Geräten). Wer mag, ergänzt encryption und trägt den Schlüssel in Home Assistant ein.
+api:
+
+ota:
+  - platform: esphome
+
+wifi:
+  ap: {}
+
+captive_portal:
+
+improv_serial:
