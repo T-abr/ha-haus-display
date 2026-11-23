@@ -1,4 +1,4 @@
-# Haus Display 0.2.1
+# Haus Display 0.3.0
 
 ESPHome-Firmware für kleine Wanddisplays, die als **Client der [Haus Visualisierung](https://github.com/T-abr/ha-haus-visualisierung)**
 laufen. Das Display sieht aus wie die Visualisierung (Farben, Roboto, Material Design Icons, Glas-Kacheln) und zeigt
@@ -21,6 +21,7 @@ Integration; neu flashen ist nur bei neuen Bausteinen der Oberfläche nötig.
 
 | ha-haus-display | Protokoll | Haus Visualisierung |
 |---|---|---|
+| 0.3.x | 1 (Push, Update über das Netz) | ab 1.15.0 |
 | 0.2.x | 1 (Daten per Push) | ab 1.13.0 |
 | 0.1.x | 1 (Abo von `sensor.haus_display_<kennung>`) | ab 1.12.0 |
 
@@ -57,6 +58,14 @@ kompilieren; die Ordner `geraete/` und `haus-display/` gehören dazu.
 **Sicherheit**: API und OTA sind wie bei vorgefertigten ESPHome-Geräten ohne Schlüssel bzw. Passwort, damit das
 Übernehmen ohne Eingaben klappt. Wer das nicht möchte, ergänzt in einer eigenen Kopie von `haus-display.yaml`
 `api: encryption: key:` und `ota: password:` und trägt den Schlüssel beim Hinzufügen in Home Assistant ein.
+
+## Updates
+
+Ab 0.3.0 kommen neue Firmware-Versionen über das Netz: Die Haus Visualisierung bringt die Firmware mit, zeigt je
+Display eine Update-Entität („Firmware Haus Display …“) und im Reiter Displays „Update installieren“. Das Gerät lädt
+die Datei dann selbst von Home Assistant (API-Aktion `haus_update`, Prüfung per MD5) und startet neu; auf dem
+Bildschirm steht der Fortschritt. Von 0.2.x auf 0.3.0 geht es einmalig noch per USB (Assistent „Firmware
+installieren“), weil 0.2.x die Aktion noch nicht kennt.
 
 ## Bedienung
 
