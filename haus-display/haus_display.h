@@ -407,9 +407,9 @@ inline void apply_saver(const std::string &s) {
   JsonDocument doc;
   if (!parse(s, doc) || !doc.is<JsonObject>()) return;
   JsonArray z = doc["zeile"].as<JsonArray>(), tm = doc["termine"].as<JsonArray>();
-  for (int k = 0; k < 4; k++) sv_item(SV_Z[k], k < (int) z.size() ? z[k] : JsonVariant(), C_DIM);
+  for (int k = 0; k < 4; k++) sv_item(SV_Z[k], k < (int) z.size() ? JsonVariant(z[k]) : JsonVariant(), C_DIM);
   for (int k = 0; k < 3; k++) {
-    JsonVariant o = k < (int) tm.size() ? tm[k] : JsonVariant();
+    JsonVariant o = k < (int) tm.size() ? JsonVariant(tm[k]) : JsonVariant();
     sv_item(SV_T[k], o, C_DIM);
     bool hot = o["hot"] | false;
     if (SV_T[k].text) fg(SV_T[k].text, hot ? C_WARM : C_TEXT);
