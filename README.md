@@ -1,4 +1,4 @@
-# Haus Display 0.1.0
+# Haus Display 0.2.0
 
 ESPHome-Firmware für kleine Wanddisplays, die als **Client der [Haus Visualisierung](https://github.com/T-abr/ha-haus-visualisierung)**
 laufen. Das Display sieht aus wie die Visualisierung (Farben, Roboto, Material Design Icons, Glas-Kacheln) und zeigt
@@ -8,8 +8,9 @@ Uhr, Wetter, Hausmodus, Energie, Raumklima, Müll und Termine, Meldungen und den
 
 | Teil | Repository |
 |---|---|
-| Einstellungen (Seiten, Kacheln, Helligkeit) im Panel unter Einstellungen → Displays | ha-haus-visualisierung |
-| Inhalte rechnen (`sensor.haus_display_<kennung>`) und Tipps ausführen (`haus_visualisierung.display_tap`) | ha-haus-visualisierung |
+| Einrichten (Flashen aus dem Browser, WLAN, Übernehmen, Zuordnen) und Einstellungen (Seiten, Kacheln, Helligkeit) im Panel unter Einstellungen → Displays | ha-haus-visualisierung |
+| Inhalte rechnen und ans Gerät schicken (API-Aktion `haus_daten`), Tipps ausführen (`haus_visualisierung.display_tap`) | ha-haus-visualisierung |
+| Fertige Firmware zum Flashen (Zweig `firmware`, baut die CI), in der Integration mitgeliefert | ha-haus-display |
 | Schnittstelle: [DISPLAY_PROTOKOLL.md](https://github.com/T-abr/ha-haus-visualisierung/blob/main/DISPLAY_PROTOKOLL.md) | ha-haus-visualisierung |
 | Anzeige und Bedienung auf dem Gerät (dieses Repository) | ha-haus-display |
 
@@ -20,10 +21,11 @@ Integration; neu flashen ist nur bei neuen Bausteinen der Oberfläche nötig.
 
 | ha-haus-display | Protokoll | Haus Visualisierung |
 |---|---|---|
-| 0.1.x | 1 | ab 1.12.0 |
+| 0.2.x | 1 (Daten per Push) | ab 1.13.0 |
+| 0.1.x | 1 (Abo von `sensor.haus_display_<kennung>`) | ab 1.12.0 |
 
 Passt das Protokoll nicht, zeigt das Display „Protokoll x statt y: Firmware/Haus Visualisierung aktualisieren“.
-Ist das Display in der Visualisierung nicht eingerichtet, steht das ebenfalls auf dem Bildschirm.
+Ohne WLAN oder solange das Gerät keinem Display zugeordnet ist, steht das mit dem Gerätenamen auf dem Bildschirm.
 
 ## Hardware
 
@@ -37,18 +39,24 @@ Eine Gerätedatei stellt `display: haus_tft`, `touchscreen: haus_touch` und `lig
 
 ## Einrichten
 
-1. **Haus Visualisierung ab 1.12.0** installieren, im Panel Einstellungen → **Displays** → „Display hinzufügen“,
-   Name vergeben (die Kennung, z. B. `flur`, steht darunter), Seiten und Kacheln wählen, speichern.
-2. Dieses Repository in den ESPHome-Konfigurationsordner kopieren (das Repository ist privat, `github://`-Pakete
-   gehen deshalb nur mit Token): die Ordner `geraete/` und `haus-display/` und eine Gerätedatei nach dem Beispiel
-   `haus-display-flur.yaml`.
-3. In der Gerätedatei `display_id` auf die Kennung aus Schritt 1 setzen, `secrets.yaml` ergänzen
-   (`haus_display_api_key`, `haus_display_ota`, `wifi_ssid`, `wifi_password`), flashen (ESPHome ab 2025.7, getestet
-   mit 2026.11).
-4. Gerät in Home Assistant hinzufügen und in den Geräteoptionen von ESPHome **„Darf Home-Assistant-Aktionen
-   ausführen“** einschalten – sonst kommen Tipps (Gute Nacht, Hausmodus) nicht an.
+Alles geht in der Haus Visualisierung (ab 1.13.0) unter Einstellungen → **Displays** → „Neues Gerät einrichten“:
 
-Mehrere Displays: je Display eine eigene Gerätedatei mit eigener `display_id` und eigenem Namen.
+1. **Flashen**: Gerät per USB an den Rechner, „Firmware installieren“, Port wählen. Das geht nur in **Chrome oder Edge
+   am Desktop** und nur, wenn Home Assistant über **HTTPS** geöffnet ist (Web Serial). Sonst bietet die Seite die
+   Firmware zum Herunterladen an, flashen dann z. B. mit [ESPHome Web](https://web.esphome.io).
+2. **WLAN**: fragt der Flash-Dialog direkt ab (Improv). Ohne Browser-Flashen: mit dem Hotspot `haus-display-xxxxxx`
+   des Geräts verbinden und das WLAN dort eintragen.
+3. **Übernehmen**: Home Assistant findet das Gerät im Netz; „Übernehmen“ fügt es zu ESPHome hinzu und erlaubt ihm,
+   Aktionen auszuführen (nötig für Tipps wie Gute Nacht und Hausmodus).
+4. **Zuordnen**: einem vorhandenen Display zuordnen oder daraus ein neues anlegen. Die Inhalte kommen sofort.
+
+Die Firmware ist für alle Displays gleich (Gerätename mit MAC-Endung, kein WLAN und keine Kennung eingebaut), daher
+gibt es nichts anzupassen. Wer lieber selbst baut: `haus-display.yaml` mit ESPHome (ab 2025.7, getestet mit 2026.11)
+kompilieren; die Ordner `geraete/` und `haus-display/` gehören dazu.
+
+**Sicherheit**: API und OTA sind wie bei vorgefertigten ESPHome-Geräten ohne Schlüssel bzw. Passwort, damit das
+Übernehmen ohne Eingaben klappt. Wer das nicht möchte, ergänzt in einer eigenen Kopie von `haus-display.yaml`
+`api: encryption: key:` und `ota: password:` und trägt den Schlüssel beim Hinzufügen in Home Assistant ein.
 
 ## Bedienung
 
@@ -65,16 +73,20 @@ Mehrere Displays: je Display eine eigene Gerätedatei mit eigener `display_id` u
 
 | Datei | Inhalt |
 |---|---|
-| `haus-display-flur.yaml` | Beispiel für ein Gerät (Name, Kennung, WLAN, API) |
+| `haus-display.yaml` | Firmware für alle Displays (Name mit MAC-Endung, Improv, Hotspot, API ohne Schlüssel) |
 | `geraete/guition-4848s040.yaml` | Pins, Bildschirm, Touch, Hintergrundlicht |
-| `haus-display/basis.yaml` | Oberfläche (LVGL), Abo der Entität, Dienstaufruf, Helligkeit |
+| `haus-display/basis.yaml` | Oberfläche (LVGL), API-Aktion `haus_daten`, Dienstaufruf, Helligkeit |
 | `haus-display/haus_display.h` | Zeichnen: JSON aus den Attributen auf die Widgets, Icon-Tabelle, Protokollversion |
+| `tools/manifest.py`, `.github/workflows/build.yml` | CI baut die Firmware und legt sie mit Manifest für ESP Web Tools auf den Zweig `firmware` |
 | `haus-display/materialdesignicons-webfont.ttf` | Material Design Icons 7.4.47 (Lizenz: `materialdesignicons-LICENSE.txt`) |
 
 Neue Icons: Name und Codepoint in `ICONS` in `haus_display.h` und unter `glyphs` beider MDI-Schriften in
 `basis.yaml` eintragen (Codepoints aus `@mdi/font`, CSS-Datei).
 
-## Prüfen
+## Prüfen und veröffentlichen
 
-`esphome config haus-display-flur.yaml` mit einer `secrets.yaml` mit Platzhaltern prüft die Konfiguration;
-`esphome compile …` baut die Firmware ohne Gerät.
+`esphome config haus-display.yaml` prüft die Konfiguration, `esphome compile haus-display.yaml` baut die Firmware ohne
+Gerät. Bei jedem Push auf `main` baut die CI und legt `haus-display.factory.bin`, `haus-display.ota.bin`,
+`manifest.json` und `version.txt` auf den Zweig `firmware`. Von dort kommt die Firmware in die Integration
+(`custom_components/haus_visualisierung/firmware/` in ha-haus-visualisierung), damit das Flashen aus dem Browser
+ohne Zugriff auf dieses private Repository geht.

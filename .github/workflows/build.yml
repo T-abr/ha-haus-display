@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -15,15 +19,33 @@ jobs:
           python-version: "3.12"
       - name: ESPHome installieren
         run: pip install esphome
-      - name: Platzhalter für secrets.yaml
-        run: |
-          cat > secrets.yaml <<'S'
-          haus_display_api_key: "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
-          haus_display_ota: "ci"
-          wifi_ssid: "ci"
-          wifi_password: "ci-password"
-          S
       - name: Konfiguration prüfen
-        run: esphome config haus-display-flur.yaml > /dev/null
+        run: esphome config haus-display.yaml > /dev/null
       - name: Firmware bauen
-        run: esphome compile haus-display-flur.yaml
+        run: esphome compile haus-display.yaml
+      - name: Dateien für die Haus Visualisierung zusammenstellen
+        run: |
+          VERSION=$(grep -oP 'version: "\K[^"]+' haus-display.yaml | head -1)
+          FACTORY=$(find .esphome/build -name firmware.factory.bin | head -1)
+          OTA=$(find .esphome/build -name firmware.ota.bin | head -1)
+          test -n "$FACTORY" && test -n "$OTA"
+          mkdir -p out
+          cp "$FACTORY" out/haus-display.factory.bin
+          cp "$OTA" out/haus-display.ota.bin
+          printf '%s\n' "$VERSION" > out/version.txt
+          python3 tools/manifest.py "$VERSION" out
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: haus-display-firmware
+          path: out/
+      - name: Auf den Zweig „firmware“ legen
+        if: github.event_name != 'pull_request'
+        run: |
+          cd out
+          git init -q -b firmware
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -q -m "Firmware $(cat version.txt) aus ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" firmware
