@@ -1,4 +1,4 @@
-# Haus Display 0.6.0
+# Haus Display 0.6.1
 
 ESPHome-Firmware für kleine Wanddisplays, die als **Client der [Haus Visualisierung](https://github.com/T-abr/ha-haus-visualisierung)**
 laufen. Das Display sieht aus wie die Visualisierung (Farben, Roboto, Material Design Icons, Glas-Kacheln) und zeigt
@@ -21,7 +21,7 @@ Integration; neu flashen ist nur bei neuen Bausteinen der Oberfläche nötig.
 
 | ha-haus-display | Protokoll | Haus Visualisierung |
 |---|---|---|
-| 0.6.x | 1 (Stellen per langem Tippen, Rückmeldung, Wischen, Verbindungsanzeige) | ab 1.18.0 |
+| 0.6.x | 1 (Stellen per langem Tippen, Rückmeldung, Wischen, Verbindungsanzeige; 0.6.1 Diagnose-Sensoren, schlanker) | ab 1.18.0 |
 | 0.5.x | 1 (Klingel-Overlay) | ab 1.16.0 |
 | 0.4.x | 1 (eigene Seiten, Bildschirmschoner, farbige Werte, Kacheln antippbar) | ab 1.15.0 |
 | 0.3.x | 1 (Push, Update über das Netz, Schlüssel je Gerät) | ab 1.14.0 |
@@ -93,6 +93,13 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
   hell, auch aus dem Schoner und nachts. Tipp daneben oder „Schließen“ schließt es an diesem Display.
 - **Helligkeit**: Tag/Nacht aus den Einstellungen (Nacht im Hausmodus „Nacht“, 0 = aus). Berühren macht 30 s hell,
   eine neue Alarm-Meldung ebenfalls (abschaltbar).
+
+## Diagnose
+
+Jedes Display meldet in Home Assistant (Kategorie Diagnose, einmal pro Minute) **Speicher frei**,
+**Größter freier Block**, **PSRAM frei** und **Loop-Zeit**. Sinkt der größte freie Block deutlich oder steigt die
+Loop-Zeit dauerhaft über etwa 30 ms, wird das Display eng. Das Log steht auf INFO; zum Kalibrieren des Touch
+(Rohwerte) `logger: level: VERBOSE` setzen und neu bauen.
 
 ## Aufbau
 
