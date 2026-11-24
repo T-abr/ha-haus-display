@@ -115,7 +115,7 @@ Loop-Zeit dauerhaft über etwa 30 ms, wird das Display eng. Das Log steht auf IN
 | `haus-display/ablauf.yaml`, `diagnose.yaml` | Intervalle (Uhr, Verbindung, Schoner) und Wecken per Touch; Diagnose-Sensoren |
 | `haus-display/bilder.yaml` | Hintergrund und Klingel-Standbild |
 | `haus-display/oberflaeche/` | LVGL-Grundlage und Stile (`stile.yaml`), obere Ebene: `dock`, `schoner`, `klingel`, `einblendungen` (Regler, Offline, Meldung) |
-| `haus-display/seiten/` | Je Seite eine Datei: `start`, `gute_nacht`, `energie`, `klima`, `haus`, `eigen_0`–`eigen_2` |
+| `haus-display/seiten/` | Je Seite eine Datei: `start`, `gute_nacht`, `energie`, `klima`, `haus`; `eigen` ist die Vorlage der drei eigenen Seiten (basis.yaml setzt `n` und `dock`) |
 | `haus-display/haus_display.h` | Zeichnen: JSON aus den Attributen auf die Widgets, Icon-Tabelle, Protokollversion |
 | `tools/hintergrund.py`, `haus-display/hintergrund.png` | Hintergrund wie in der Visualisierung (Verlauf aus `stile.js`), auf RGB565 gerastert gegen Streifen |
 | `tools/icons.py`, `tools/icons.txt` | Symbolvorrat der Firmware aus der MDI-Schrift erzeugen |

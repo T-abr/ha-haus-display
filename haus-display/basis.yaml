@@ -29,6 +29,6 @@ packages:
   seite_energie: !include seiten/energie.yaml
   seite_klima: !include seiten/klima.yaml
   seite_haus: !include seiten/haus.yaml
-  seite_eigen_0: !include seiten/eigen_0.yaml
-  seite_eigen_1: !include seiten/eigen_1.yaml
-  seite_eigen_2: !include seiten/eigen_2.yaml
+  seite_eigen_0: !include {file: seiten/eigen.yaml, vars: {n: 0, dock: 4}}
+  seite_eigen_1: !include {file: seiten/eigen.yaml, vars: {n: 1, dock: 5}}
+  seite_eigen_2: !include {file: seiten/eigen.yaml, vars: {n: 2, dock: 6}}
