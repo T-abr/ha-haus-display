@@ -654,6 +654,22 @@ script:
       - script.execute: haus_protokoll_pruefen
       - script.execute: haus_helligkeit
 
+# Diagnose in Home Assistant (Kategorie Diagnose, jede Minute): Speicher und Loop-Zeit, damit man sieht, ob neue
+# Funktionen das Display eng machen. Grundlage für weitere Optimierungen (Schriften, Puffer).
+debug:
+  update_interval: 60s
+
+sensor:
+  - platform: debug
+    free:
+      name: Speicher frei
+    block:
+      name: Größter freier Block
+    loop_time:
+      name: Loop-Zeit
+    psram:
+      name: PSRAM frei
+
 interval:
   - interval: 1s
     then:
@@ -692,8 +708,10 @@ interval:
 touchscreen:
   - id: !extend haus_touch
     on_touch:
-      # Rohwerte im Log (ESPHome-Protokoll), falls die Ausrichtung an einem Gerät nicht passt
+      # Rohwerte im Log, falls die Ausrichtung an einem Gerät nicht passt. Stufe VERBOSE: im normalen Build
+      # (logger INFO) gar nicht enthalten; zum Kalibrieren logger auf VERBOSE stellen.
       - logger.log:
+          level: VERBOSE
           format: "Touch roh %d/%d -> %d/%d"
           args: [touch.x_raw, touch.y_raw, touch.x, touch.y]
       - if:

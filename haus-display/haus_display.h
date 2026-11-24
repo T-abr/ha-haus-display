@@ -175,12 +175,28 @@ inline void text(lv_obj_t *o, const char *s) {
   const char *cur = lv_label_get_text(o);
   if (cur == nullptr || std::strcmp(cur, s ? s : "") != 0) lv_label_set_text(o, s ? s : "");
 }
+// Nur ändern, was sich ändert: LVGL zeichnet bei jedem Setzen eines Stils bzw. beim Ein-/Ausblenden neu,
+// auch wenn der Wert gleich bleibt. Bei jedem Push kommen alle Kacheln, meist mit unveränderten Farben.
 inline void show(lv_obj_t *o, bool on) {
-  if (o == nullptr) return;
+  if (o == nullptr || lv_obj_has_flag(o, LV_OBJ_FLAG_HIDDEN) != on) return;
   if (on) lv_obj_remove_flag(o, LV_OBJ_FLAG_HIDDEN);
   else lv_obj_add_flag(o, LV_OBJ_FLAG_HIDDEN);
 }
-inline void fg(lv_obj_t *o, lv_color_t c) { if (o) lv_obj_set_style_text_color(o, c, 0); }
+inline void style_color(lv_obj_t *o, lv_style_prop_t p, lv_color_t c, lv_style_selector_t sel = 0) {
+  if (o == nullptr) return;
+  lv_style_value_t v;
+  if (lv_obj_get_local_style_prop(o, p, &v, sel) == LV_STYLE_RES_FOUND && lv_color_eq(v.color, c)) return;
+  v.color = c;
+  lv_obj_set_local_style_prop(o, p, v, sel);
+}
+inline void style_num(lv_obj_t *o, lv_style_prop_t p, int32_t n, lv_style_selector_t sel = 0) {
+  if (o == nullptr) return;
+  lv_style_value_t v;
+  if (lv_obj_get_local_style_prop(o, p, &v, sel) == LV_STYLE_RES_FOUND && v.num == n) return;
+  v.num = n;
+  lv_obj_set_local_style_prop(o, p, v, sel);
+}
+inline void fg(lv_obj_t *o, lv_color_t c) { style_color(o, LV_STYLE_TEXT_COLOR, c); }
 
 // ---------- angemeldete Widgets ----------
 struct Tile { lv_obj_t *box, *icon, *name, *value, *sub, *bar, *under; };
@@ -324,8 +340,8 @@ inline void dock(int active) {
     lv_obj_t *b = DOCK[k];
     if (b == nullptr) continue;
     bool on = k == active;
-    lv_obj_set_style_bg_color(b, lv_color_hex(0xffffff), 0);
-    lv_obj_set_style_bg_opa(b, on ? LV_OPA_10 : LV_OPA_TRANSP, 0);
+    style_color(b, LV_STYLE_BG_COLOR, lv_color_hex(0xffffff));
+    style_num(b, LV_STYLE_BG_OPA, on ? LV_OPA_10 : LV_OPA_TRANSP);
     uint32_t n = lv_obj_get_child_count(b);
     for (uint32_t j = 0; j < n; j++)
       fg(lv_obj_get_child(b, j), on ? (j == 0 ? C_ACCENT : C_TEXT) : C_DIM);
@@ -411,12 +427,12 @@ inline void apply_tiles(const std::string &s) {
     show(t.bar, b >= 0);
     if (b >= 0 && t.bar) {
       lv_bar_set_value(t.bar, b, LV_ANIM_OFF);
-      lv_obj_set_style_bg_color(t.bar, color(o["bf"], C_OK), LV_PART_INDICATOR);
+      style_color(t.bar, LV_STYLE_BG_COLOR, color(o["bf"], C_OK), LV_PART_INDICATOR);
     }
     bool hot = o["hot"] | false;
-    lv_obj_set_style_border_color(t.box, hot ? lv_color_hex(0xf2c230) : lv_color_hex(0xffffff), 0);
-    lv_obj_set_style_border_opa(t.box, hot ? LV_OPA_COVER : 23, 0);
-    lv_obj_set_style_border_width(t.box, hot ? 2 : 1, 0);
+    style_color(t.box, LV_STYLE_BORDER_COLOR, hot ? lv_color_hex(0xf2c230) : lv_color_hex(0xffffff));
+    style_num(t.box, LV_STYLE_BORDER_OPA, hot ? LV_OPA_COVER : 23);
+    style_num(t.box, LV_STYLE_BORDER_WIDTH, hot ? 2 : 1);
   }
 }
 
@@ -573,8 +589,8 @@ inline void apply_hint(const std::string &s, lv_obj_t *box, lv_obj_t *ic, lv_obj
   lv_color_t c = color(doc["f"], C_WARM);
   text(ic, icon(doc["i"]));
   fg(ic, c);
-  lv_obj_set_style_border_color(box, c, 0);
-  lv_obj_set_style_bg_color(box, c, 0);
+  style_color(box, LV_STYLE_BORDER_COLOR, c);
+  style_color(box, LV_STYLE_BG_COLOR, c);
   text(title, doc["n"] | "");
   text(sub, doc["s"] | "");
   const char *k = doc["knopf"] | "";
@@ -601,7 +617,7 @@ inline void apply_energy(const std::string &s, lv_obj_t *pv, lv_obj_t *grid, lv_
   lv_obj_t *lines[4] = {l_pv, l_grid, l_bat, l_house};
   const char *keys[4] = {"pv", "netz", "akku", "haus"};
   for (int i = 0; i < 4; i++)
-    if (lines[i]) lv_obj_set_style_line_opa(lines[i], (f[keys[i]] | 0) != 0 ? LV_OPA_COVER : 60, 0);
+    style_num(lines[i], LV_STYLE_LINE_OPA, (f[keys[i]] | 0) != 0 ? LV_OPA_COVER : 60);
   lv_obj_t *kn[3] = {k0n, k1n, k2n}, *kv[3] = {k0v, k1v, k2v};
   JsonArray kpi = doc["kpi"].as<JsonArray>();
   for (int i = 0; i < 3; i++) {

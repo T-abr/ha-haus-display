@@ -94,6 +94,13 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
 - **Helligkeit**: Tag/Nacht aus den Einstellungen (Nacht im Hausmodus „Nacht“, 0 = aus). Berühren macht 30 s hell,
   eine neue Alarm-Meldung ebenfalls (abschaltbar).
 
+## Diagnose
+
+Jedes Display meldet in Home Assistant (Kategorie Diagnose, einmal pro Minute) **Speicher frei**,
+**Größter freier Block**, **PSRAM frei** und **Loop-Zeit**. Sinkt der größte freie Block deutlich oder steigt die
+Loop-Zeit dauerhaft über etwa 30 ms, wird das Display eng. Das Log steht auf INFO; zum Kalibrieren des Touch
+(Rohwerte) `logger: level: VERBOSE` setzen und neu bauen.
+
 ## Aufbau
 
 | Datei | Inhalt |

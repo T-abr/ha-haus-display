@@ -20,8 +20,11 @@ packages:
 
 # Die USB-Buchse des Guition hängt über einen USB-Seriell-Wandler an UART0 (GPIO19/20 sind mit I²C belegt);
 # dort laufen Log und Improv.
+# Stufe INFO statt DEBUG: spart Rechenzeit und Flash (DEBUG-Meldungen werden gar nicht erst eingebaut). Für die
+# Fehlersuche vorübergehend auf DEBUG stellen.
 logger:
   hardware_uart: UART0
+  level: INFO
 
 # Verschlüsselt, aber ohne eingebauten Schlüssel: Beim Übernehmen erzeugt Home Assistant einen eigenen Schlüssel
 # für dieses Gerät und speichert ihn dort (nur ein Zurücksetzen auf Werkszustand löscht ihn). Danach kann nur noch
