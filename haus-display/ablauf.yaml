@@ -1,0 +1,51 @@
+# Haus Display – Intervalle (Uhr, Klingelbild, Verbindung, Bildschirmschoner) und Wecken per Touch.
+# Teil von haus-display/basis.yaml (ESPHome-Paket).
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          hd::clock(id(haus_zeit).now(), hd::O(id(uhr)), hd::O(id(datum)));
+          if (hd::saver_on()) hd::clock(id(haus_zeit).now(), hd::O(id(sv_uhr)), hd::O(id(sv_datum)));
+          if (hd::bell_on()) hd::bell_tick((long) id(haus_zeit).now().timestamp);
+          hd::pending_tick();
+  - interval: 3s
+    then:
+      - if:
+          condition:
+            lambda: return hd::bell_on();
+          then:
+            - script.execute: haus_klingel_bild
+  - interval: 5s
+    then:
+      - script.execute: haus_protokoll_pruefen
+      # Verbindungsanzeige: Home Assistant zweimal hintereinander nicht verbunden → „Offline“ oben
+      - lambda: |-
+          static int n = 0;
+          n = api::global_api_server->is_connected() ? 0 : n + 1;
+          hd::show(hd::O(id(offline)), n >= 2);
+      # Bildschirmschoner nach der eingestellten Zeit ohne Berührung: zurück auf Start, Schoner zeigen, dimmen
+      - if:
+          condition:
+            lambda: return hd::saver_due();
+          then:
+            - lvgl.page.show: seite_start
+            - lambda: |-
+                hd::show(hd::ST_BOX, false);
+                hd::show(hd::SAVER, true);
+                hd::clock(id(haus_zeit).now(), hd::O(id(sv_uhr)), hd::O(id(sv_datum)));
+            - script.execute: haus_helligkeit
+
+touchscreen:
+  - id: !extend haus_touch
+    on_touch:
+      # Rohwerte im Log, falls die Ausrichtung an einem Gerät nicht passt. Stufe VERBOSE: im normalen Build
+      # (logger INFO) gar nicht enthalten; zum Kalibrieren logger auf VERBOSE stellen.
+      - logger.log:
+          level: VERBOSE
+          format: "Touch roh %d/%d -> %d/%d"
+          args: [touch.x_raw, touch.y_raw, touch.x, touch.y]
+      - if:
+          condition:
+            lambda: return !id(haus_licht).current_values.is_on() || id(haus_licht).current_values.get_brightness() < 0.25f;
+          then:
+            - script.execute: haus_wecken

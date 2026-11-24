@@ -39,7 +39,7 @@ Ohne WLAN oder solange das Gerät keinem Display zugeordnet ist, steht das mit d
 | Waveshare ESP32-S3-Touch-LCD-4 (480 × 480) | geplant (eigene Gerätedatei mit `mipi_rgb`-Modell `WAVESHARE-4-480X480`) |
 
 Eine Gerätedatei stellt `display: haus_tft`, `touchscreen: haus_touch` und `light: haus_licht` bereit; die Oberfläche
-(`haus-display/basis.yaml`) ist für alle 480 × 480-Geräte gleich.
+(`haus-display/basis.yaml` mit ihren Teilen) ist für alle 480 × 480-Geräte gleich.
 
 ## Einrichten
 
@@ -107,7 +107,15 @@ Loop-Zeit dauerhaft über etwa 30 ms, wird das Display eng. Das Log steht auf IN
 |---|---|
 | `haus-display.yaml` | Firmware für alle Displays (Name mit MAC-Endung, Improv, Hotspot, API mit Schlüssel von Home Assistant) |
 | `geraete/guition-4848s040.yaml` | Pins, Bildschirm, Touch, Hintergrundlicht |
-| `haus-display/basis.yaml` | Oberfläche (LVGL), API-Aktion `haus_daten`, Dienstaufruf, Helligkeit |
+| `haus-display/basis.yaml` | Oberfläche: bindet die Teile unten als ESPHome-Pakete ein (Reihenfolge = Reihenfolge der Seiten) |
+| `haus-display/grundlagen.yaml` | Start (Widgets an `haus_display.h` melden), Update über das Netz (`haus_update`), Uhrzeit |
+| `haus-display/api.yaml` | API-Aktionen `haus_daten`/`haus_update`, Verbindungsaufbau |
+| `haus-display/schriften.yaml` | Roboto-Größen und MDI-Symbole (Glyphen schreibt `tools/icons.py`) |
+| `haus-display/skripte.yaml` | Skripte: Tippen (Dienstaufruf), Helligkeit, Wecken, Seiten, Klingel, Protokollprüfung |
+| `haus-display/ablauf.yaml`, `diagnose.yaml` | Intervalle (Uhr, Verbindung, Schoner) und Wecken per Touch; Diagnose-Sensoren |
+| `haus-display/bilder.yaml` | Hintergrund und Klingel-Standbild |
+| `haus-display/oberflaeche/` | LVGL-Grundlage und Stile (`stile.yaml`), obere Ebene: `dock`, `schoner`, `klingel`, `einblendungen` (Regler, Offline, Meldung) |
+| `haus-display/seiten/` | Je Seite eine Datei: `start`, `gute_nacht`, `energie`, `klima`, `haus`, `eigen_0`–`eigen_2` |
 | `haus-display/haus_display.h` | Zeichnen: JSON aus den Attributen auf die Widgets, Icon-Tabelle, Protokollversion |
 | `tools/hintergrund.py`, `haus-display/hintergrund.png` | Hintergrund wie in der Visualisierung (Verlauf aus `stile.js`), auf RGB565 gerastert gegen Streifen |
 | `tools/icons.py`, `tools/icons.txt` | Symbolvorrat der Firmware aus der MDI-Schrift erzeugen |
@@ -115,7 +123,7 @@ Loop-Zeit dauerhaft über etwa 30 ms, wird das Display eng. Das Log steht auf IN
 | `haus-display/materialdesignicons-webfont.ttf` | Material Design Icons 7.4.47 (Lizenz: `materialdesignicons-LICENSE.txt`) |
 
 Neue Icons: Namen in `tools/icons.txt` eintragen, dann `pip install fonttools && python3 tools/icons.py` (schreibt
-`ICONS` in `haus_display.h` und die Glyphen beider MDI-Schriften in `basis.yaml`). Dieselbe Liste steht als
+`ICONS` in `haus_display.h` und die Glyphen beider MDI-Schriften in `schriften.yaml`). Dieselbe Liste steht als
 `DISPLAY_ICONS` in `display.py` der Integration, die nur diese Symbole schickt und zur Auswahl anbietet.
 
 ## Prüfen und veröffentlichen

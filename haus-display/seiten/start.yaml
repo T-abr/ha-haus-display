@@ -1,0 +1,565 @@
+# Haus Display – Seite Start.
+# Teil von haus-display/basis.yaml (ESPHome-Paket).
+lvgl:
+  pages:
+    # ---------- Start ----------
+    - id: seite_start
+      styles: seite
+      scrollable: false
+      # Wischen: nächste bzw. vorige Seite im Dock (ausgeblendete Seiten überspringt haus_seiten)
+      on_swipe_left:
+        - lvgl.page.next:
+            animation: MOVE_LEFT
+            time: 200ms
+      on_swipe_right:
+        - lvgl.page.previous:
+            animation: MOVE_RIGHT
+            time: 200ms
+      on_load:
+        - lambda: hd::dock(0);
+      widgets:
+        - label:
+            id: uhr
+            x: 18
+            y: 10
+            text_font: r300_64
+            text: "--:--"
+        - label:
+            id: datum
+            x: 20
+            y: 80
+            text_font: r400_15
+            text_color: 0xa3a9b4
+            text: ""
+        - obj:
+            id: w_chip
+            align: TOP_RIGHT
+            x: -14
+            y: 14
+            width: 168
+            height: 40
+            styles: chip
+            scrollable: false
+            widgets:
+              - label:
+                  id: w_icon
+                  x: 10
+                  align: LEFT_MID
+                  text_font: mdi_20
+                  text_color: 0xffc457
+                  text: "?"
+              - label:
+                  id: w_temp
+                  x: 40
+                  align: LEFT_MID
+                  text_font: r400_17
+                  text: ""
+              - label:
+                  id: w_more
+                  x: -12
+                  align: RIGHT_MID
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+        - button:
+            id: m_chip
+            align: TOP_RIGHT
+            x: -14
+            y: 64
+            width: 132
+            height: 40
+            styles: chip
+            scrollable: false
+            widgets:
+              - label:
+                  id: m_icon
+                  x: 10
+                  align: LEFT_MID
+                  text_font: mdi_20
+                  text_color: 0x4fd18b
+                  text: "?"
+              - label:
+                  id: m_name
+                  x: 40
+                  align: LEFT_MID
+                  text_font: r400_17
+                  text: ""
+            on_click:
+              - lvgl.page.show: seite_haus
+        - obj:
+            id: t0
+            x: 14
+            y: 112
+            width: 220
+            height: 106
+            styles: kachel
+            scrollable: false
+            pressed:
+              bg_opa: 14%
+            # Tipp: Kacheln mit eigener Seite öffnen sie, alle anderen meldet die Integration (schaltet entity:-Kacheln)
+            # langer Druck: Helligkeit bzw. Rollo-Position stellen (nur wenn die Integration w schickt)
+            on_long_press:
+              - lambda: hd::stell_open(hd::TILE_ACT[0], hd::TILES[0].name, "kachel:0");
+            on_click:
+              - if:
+                  condition:
+                    lambda: return !hd::take_long();
+                  then:
+                    - if:
+                        condition:
+                          lambda: return hd::tile_page(0, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 1;
+                        then:
+                          - lvgl.page.show: seite_energie
+                        else:
+                          - if:
+                              condition:
+                                lambda: return hd::tile_page(0, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 2;
+                              then:
+                                - lvgl.page.show: seite_klima
+                              else:
+                                - if:
+                                    condition:
+                                      lambda: return hd::tile_page(0, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 3;
+                                    then:
+                                      - lvgl.page.show: seite_haus
+                                    else:
+                                      - lambda: hd::tap_feedback(hd::TILES[0].value, hd::TILE_ACT[0]);
+                                      - script.execute:
+                                          id: haus_tippen
+                                          ziel: "kachel:0"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false  # Tipp gehört der Kachel
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: t0_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: t0_name
+                  x: 44
+                  y: 0
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: t0_value
+                  x: 44
+                  y: 15
+                  width: 150
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: t0_sub
+                  x: 0
+                  y: 38
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+              - bar:
+                  id: t0_bar
+                  clickable: false
+                  x: 0
+                  y: 58
+                  width: 196
+                  height: 5
+                  min_value: 0
+                  max_value: 100
+                  value: 0
+                  bg_color: 0xffffff
+                  bg_opa: 10%
+                  radius: 3
+                  indicator:
+                    radius: 3
+                    bg_color: 0x4fd18b
+              - label:
+                  id: t0_under
+                  x: 0
+                  y: 64
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: t1
+            x: 246
+            y: 112
+            width: 220
+            height: 106
+            styles: kachel
+            scrollable: false
+            pressed:
+              bg_opa: 14%
+            # Tipp: Kacheln mit eigener Seite öffnen sie, alle anderen meldet die Integration (schaltet entity:-Kacheln)
+            # langer Druck: Helligkeit bzw. Rollo-Position stellen (nur wenn die Integration w schickt)
+            on_long_press:
+              - lambda: hd::stell_open(hd::TILE_ACT[1], hd::TILES[1].name, "kachel:1");
+            on_click:
+              - if:
+                  condition:
+                    lambda: return !hd::take_long();
+                  then:
+                    - if:
+                        condition:
+                          lambda: return hd::tile_page(1, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 1;
+                        then:
+                          - lvgl.page.show: seite_energie
+                        else:
+                          - if:
+                              condition:
+                                lambda: return hd::tile_page(1, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 2;
+                              then:
+                                - lvgl.page.show: seite_klima
+                              else:
+                                - if:
+                                    condition:
+                                      lambda: return hd::tile_page(1, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 3;
+                                    then:
+                                      - lvgl.page.show: seite_haus
+                                    else:
+                                      - lambda: hd::tap_feedback(hd::TILES[1].value, hd::TILE_ACT[1]);
+                                      - script.execute:
+                                          id: haus_tippen
+                                          ziel: "kachel:1"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false  # Tipp gehört der Kachel
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: t1_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: t1_name
+                  x: 44
+                  y: 0
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: t1_value
+                  x: 44
+                  y: 15
+                  width: 150
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: t1_sub
+                  x: 0
+                  y: 38
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+              - bar:
+                  id: t1_bar
+                  clickable: false
+                  x: 0
+                  y: 58
+                  width: 196
+                  height: 5
+                  min_value: 0
+                  max_value: 100
+                  value: 0
+                  bg_color: 0xffffff
+                  bg_opa: 10%
+                  radius: 3
+                  indicator:
+                    radius: 3
+                    bg_color: 0x4fd18b
+              - label:
+                  id: t1_under
+                  x: 0
+                  y: 64
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: t2
+            x: 14
+            y: 228
+            width: 220
+            height: 106
+            styles: kachel
+            scrollable: false
+            pressed:
+              bg_opa: 14%
+            # Tipp: Kacheln mit eigener Seite öffnen sie, alle anderen meldet die Integration (schaltet entity:-Kacheln)
+            # langer Druck: Helligkeit bzw. Rollo-Position stellen (nur wenn die Integration w schickt)
+            on_long_press:
+              - lambda: hd::stell_open(hd::TILE_ACT[2], hd::TILES[2].name, "kachel:2");
+            on_click:
+              - if:
+                  condition:
+                    lambda: return !hd::take_long();
+                  then:
+                    - if:
+                        condition:
+                          lambda: return hd::tile_page(2, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 1;
+                        then:
+                          - lvgl.page.show: seite_energie
+                        else:
+                          - if:
+                              condition:
+                                lambda: return hd::tile_page(2, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 2;
+                              then:
+                                - lvgl.page.show: seite_klima
+                              else:
+                                - if:
+                                    condition:
+                                      lambda: return hd::tile_page(2, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 3;
+                                    then:
+                                      - lvgl.page.show: seite_haus
+                                    else:
+                                      - lambda: hd::tap_feedback(hd::TILES[2].value, hd::TILE_ACT[2]);
+                                      - script.execute:
+                                          id: haus_tippen
+                                          ziel: "kachel:2"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false  # Tipp gehört der Kachel
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: t2_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: t2_name
+                  x: 44
+                  y: 0
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: t2_value
+                  x: 44
+                  y: 15
+                  width: 150
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: t2_sub
+                  x: 0
+                  y: 38
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+              - bar:
+                  id: t2_bar
+                  clickable: false
+                  x: 0
+                  y: 58
+                  width: 196
+                  height: 5
+                  min_value: 0
+                  max_value: 100
+                  value: 0
+                  bg_color: 0xffffff
+                  bg_opa: 10%
+                  radius: 3
+                  indicator:
+                    radius: 3
+                    bg_color: 0x4fd18b
+              - label:
+                  id: t2_under
+                  x: 0
+                  y: 64
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: t3
+            x: 246
+            y: 228
+            width: 220
+            height: 106
+            styles: kachel
+            scrollable: false
+            pressed:
+              bg_opa: 14%
+            # Tipp: Kacheln mit eigener Seite öffnen sie, alle anderen meldet die Integration (schaltet entity:-Kacheln)
+            # langer Druck: Helligkeit bzw. Rollo-Position stellen (nur wenn die Integration w schickt)
+            on_long_press:
+              - lambda: hd::stell_open(hd::TILE_ACT[3], hd::TILES[3].name, "kachel:3");
+            on_click:
+              - if:
+                  condition:
+                    lambda: return !hd::take_long();
+                  then:
+                    - if:
+                        condition:
+                          lambda: return hd::tile_page(3, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 1;
+                        then:
+                          - lvgl.page.show: seite_energie
+                        else:
+                          - if:
+                              condition:
+                                lambda: return hd::tile_page(3, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 2;
+                              then:
+                                - lvgl.page.show: seite_klima
+                              else:
+                                - if:
+                                    condition:
+                                      lambda: return hd::tile_page(3, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 3;
+                                    then:
+                                      - lvgl.page.show: seite_haus
+                                    else:
+                                      - lambda: hd::tap_feedback(hd::TILES[3].value, hd::TILE_ACT[3]);
+                                      - script.execute:
+                                          id: haus_tippen
+                                          ziel: "kachel:3"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false  # Tipp gehört der Kachel
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: t3_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: t3_name
+                  x: 44
+                  y: 0
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: t3_value
+                  x: 44
+                  y: 15
+                  width: 150
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: t3_sub
+                  x: 0
+                  y: 38
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+              - bar:
+                  id: t3_bar
+                  clickable: false
+                  x: 0
+                  y: 58
+                  width: 196
+                  height: 5
+                  min_value: 0
+                  max_value: 100
+                  value: 0
+                  bg_color: 0xffffff
+                  bg_opa: 10%
+                  radius: 3
+                  indicator:
+                    radius: 3
+                    bg_color: 0x4fd18b
+              - label:
+                  id: t3_under
+                  x: 0
+                  y: 64
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: hint
+            x: 14
+            y: 344
+            width: 452
+            height: 56
+            hidden: true
+            bg_color: 0xffc457
+            bg_opa: 12%
+            border_color: 0xffc457
+            border_opa: 35%
+            border_width: 1
+            radius: 16
+            pad_all: 0
+            scrollable: false
+            widgets:
+              - label:
+                  id: hint_icon
+                  x: 14
+                  align: LEFT_MID
+                  text_font: mdi_24
+                  text: "?"
+              - label:
+                  id: hint_title
+                  x: 50
+                  y: 8
+                  width: 280
+                  long_mode: DOT
+                  text_font: r500_16
+                  text: ""
+              - label:
+                  id: hint_sub
+                  x: 50
+                  y: 29
+                  width: 280
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - button:
+                  id: hint_btn
+                  align: RIGHT_MID
+                  x: -10
+                  height: 36
+                  styles: knopf
+                  widgets:
+                    - label:
+                        id: hint_btn_label
+                        align: CENTER
+                        text_font: r400_14
+                        text: ""
+                  on_click:
+                    - lambda: |-
+                        if (hd::HINT_TARGET == "seite:gute_nacht") {
+                          hd::PENDING_MODE = "nacht";
+                          id(haus_gute_nacht_neu).execute();
+                        } else if (!hd::HINT_TARGET.empty()) id(haus_tippen).execute(hd::HINT_TARGET);
