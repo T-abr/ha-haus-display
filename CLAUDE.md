@@ -8,8 +8,10 @@ Antworten auf Deutsch. Firmware (ESPHome) für Wanddisplays der Haus Visualisier
 - Prüfen: `esphome config haus-display.yaml`; bauen macht die CI (Actions „Firmware bauen“), im Cloud-Container ist
   dl.espressif.com gesperrt. Die CI legt die fertige Firmware auf den Zweig `firmware`; neue Firmware-Version =
   diese Dateien nach `custom_components/haus_visualisierung/firmware/` im Haupt-Repository kopieren.
-- Welche Datei was enthält: Abschnitt „Aufbau“ in `README.md`. Neue Icons: `tools/icons.txt` + `tools/icons.py`,
-  dieselbe Liste als `DISPLAY_ICONS` in `display.py` der Integration.
+- Welche Datei was enthält: Abschnitt „Aufbau“ in `README.md`. Die Oberfläche ist nach Themen in ESPHome-Pakete
+  aufgeteilt (`haus-display/basis.yaml` bindet sie ein): nur die betroffene Datei lesen, z. B. `seiten/klima.yaml`.
+  Neue Teile dort in `packages:` eintragen; die Reihenfolge bestimmt die Reihenfolge der Seiten und Widgets.
+- Neue Icons: `tools/icons.txt` + `tools/icons.py` (schreibt `schriften.yaml` und `haus_display.h`), dieselbe Liste als `DISPLAY_ICONS` in `display.py` der Integration.
 - Speicher und Rechenleistung des Displays sind knapp: neue Widgets/Schriften sparsam, Stile nur bei Änderung setzen.
 - Entscheidungen bei Tobias erfragen. Firmware-Version und CI-Build nicht ungefragt: vorher fragen, ob jetzt oder
   später gebaut werden soll, damit sich Funktionen sammeln. Keine Screenshots, außer sie sind gewünscht.

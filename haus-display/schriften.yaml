@@ -1,0 +1,359 @@
+# Haus Display – Schriften: Roboto-Größen und MDI-Symbole (Glyphen von tools/icons.py erzeugt).
+# Teil von haus-display/basis.yaml (ESPHome-Paket).
+font:
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 300
+    id: r300_64
+    size: 64
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 200
+    id: r200_104
+    size: 104
+    bpp: 4
+    glyphs: ["0123456789:-"]
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 400
+    id: r400_12
+    size: 12
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 400
+    id: r400_13
+    size: 13
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 400
+    id: r400_14
+    size: 14
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 400
+    id: r400_15
+    size: 15
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 400
+    id: r400_16
+    size: 16
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 400
+    id: r400_17
+    size: 17
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 500
+    id: r500_16
+    size: 16
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 500
+    id: r500_19
+    size: 19
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 500
+    id: r500_22
+    size: 22
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
+  - file:
+      type: local
+      path: haus-display/materialdesignicons-webfont.ttf
+    id: mdi_20
+    size: 20
+    bpp: 4
+    glyphs:
+      - "\U000F001B"  # air-conditioner
+      - "\U000F001D"  # airplane
+      - "\U000F078F"  # alarm-light
+      - "\U000F0026"  # alert
+      - "\U000F0028"  # alert-circle
+      - "\U000F004D"  # arrow-left
+      - "\U000F0079"  # battery
+      - "\U000F0080"  # battery-70
+      - "\U000F02E3"  # bed
+      - "\U000F009A"  # bell
+      - "\U000F0D59"  # bell-alert
+      - "\U000F00A7"  # biohazard
+      - "\U000F00AC"  # blinds
+      - "\U000F1310"  # bottle-wine-outline
+      - "\U000F00ED"  # calendar
+      - "\U000F00F0"  # calendar-clock
+      - "\U000F010B"  # car
+      - "\U000F07AE"  # cctv
+      - "\U000F0769"  # ceiling-light
+      - "\U000F07AF"  # chart-donut
+      - "\U000F012C"  # check
+      - "\U000F05E1"  # check-circle-outline
+      - "\U000F0766"  # circle-outline
+      - "\U000F0156"  # close
+      - "\U000F0176"  # coffee
+      - "\U000F01AD"  # currency-eur
+      - "\U000F095F"  # desk-lamp
+      - "\U000F081A"  # door
+      - "\U000F081B"  # door-closed
+      - "\U000F081C"  # door-open
+      - "\U000F0869"  # doorbell-video
+      - "\U000F0208"  # eye
+      - "\U000F0210"  # fan
+      - "\U000F081D"  # fan-off
+      - "\U000F0238"  # fire
+      - "\U000F0241"  # flash
+      - "\U000F08DD"  # floor-lamp
+      - "\U000F024A"  # flower
+      - "\U000F06D9"  # garage
+      - "\U000F12D4"  # garage-open-variant
+      - "\U000F0299"  # gate
+      - "\U000F029A"  # gauge
+      - "\U000F12A8"  # gesture-tap-button
+      - "\U000F1A43"  # heat-pump
+      - "\U000F0625"  # help-circle-outline
+      - "\U000F02DC"  # home
+      - "\U000F0826"  # home-account
+      - "\U000F0F9B"  # home-export-outline
+      - "\U000F1903"  # home-lightning-bolt
+      - "\U000F0F54"  # home-thermometer
+      - "\U000F02DE"  # home-variant
+      - "\U000F06B5"  # lamp
+      - "\U000F0319"  # lan-disconnect
+      - "\U000F032A"  # leaf
+      - "\U000F1051"  # led-strip-variant
+      - "\U000F0335"  # lightbulb
+      - "\U000F1253"  # lightbulb-group
+      - "\U000F06E8"  # lightbulb-on
+      - "\U000F0336"  # lightbulb-outline
+      - "\U000F140B"  # lightning-bolt
+      - "\U000F033E"  # lock
+      - "\U000F08EE"  # lock-alert
+      - "\U000F033F"  # lock-open
+      - "\U000F0FC6"  # lock-open-variant
+      - "\U000F0D91"  # motion-sensor
+      - "\U000F075A"  # music
+      - "\U000F1004"  # newspaper-variant-outline
+      - "\U000F03D8"  # palette
+      - "\U000F0606"  # pool
+      - "\U000F0425"  # power
+      - "\U000F06A5"  # power-plug
+      - "\U000F1425"  # power-plug-outline
+      - "\U000F07E7"  # power-socket-eu
+      - "\U000F0438"  # radiator
+      - "\U000F044C"  # recycle
+      - "\U000F070D"  # robot-vacuum
+      - "\U000F0BC2"  # script-text
+      - "\U000F0565"  # shield-check
+      - "\U000F068A"  # shield-home
+      - "\U000F099D"  # shield-lock
+      - "\U000F09A0"  # shower
+      - "\U000F0A70"  # silverware-fork-knife
+      - "\U000F0717"  # snowflake
+      - "\U000F04B9"  # sofa
+      - "\U000F156D"  # sofa-outline
+      - "\U000F1A73"  # solar-power-variant
+      - "\U000F04C3"  # speaker
+      - "\U000F1B72"  # speaker-play
+      - "\U000F105F"  # sprinkler
+      - "\U000F04CE"  # star
+      - "\U000F12BA"  # string-lights
+      - "\U000F0502"  # television
+      - "\U000F050F"  # thermometer
+      - "\U000F0393"  # thermostat
+      - "\U000F0521"  # toggle-switch
+      - "\U000F0A19"  # toggle-switch-off-outline
+      - "\U000F0D3E"  # transmission-tower
+      - "\U000F0A7A"  # trash-can-outline
+      - "\U000F0E69"  # tree-outline
+      - "\U000F06B0"  # update
+      - "\U000F056E"  # view-dashboard
+      - "\U000F072A"  # washing-machine
+      - "\U000F058C"  # water
+      - "\U000F058E"  # water-percent
+      - "\U000F0590"  # weather-cloudy
+      - "\U000F0591"  # weather-fog
+      - "\U000F0592"  # weather-hail
+      - "\U000F0593"  # weather-lightning
+      - "\U000F067E"  # weather-lightning-rainy
+      - "\U000F0594"  # weather-night
+      - "\U000F0595"  # weather-partly-cloudy
+      - "\U000F0596"  # weather-pouring
+      - "\U000F0597"  # weather-rainy
+      - "\U000F0598"  # weather-snowy
+      - "\U000F067F"  # weather-snowy-rainy
+      - "\U000F0599"  # weather-sunny
+      - "\U000F059D"  # weather-windy
+      - "\U000F059E"  # weather-windy-variant
+      - "\U000F05AE"  # window-closed
+      - "\U000F11DC"  # window-open-variant
+      - "\U000F111C"  # window-shutter
+      - "\U000F111E"  # window-shutter-open
+  - file:
+      type: local
+      path: haus-display/materialdesignicons-webfont.ttf
+    id: mdi_24
+    size: 24
+    bpp: 4
+    glyphs:
+      - "\U000F001B"  # air-conditioner
+      - "\U000F001D"  # airplane
+      - "\U000F078F"  # alarm-light
+      - "\U000F0026"  # alert
+      - "\U000F0028"  # alert-circle
+      - "\U000F004D"  # arrow-left
+      - "\U000F0079"  # battery
+      - "\U000F0080"  # battery-70
+      - "\U000F02E3"  # bed
+      - "\U000F009A"  # bell
+      - "\U000F0D59"  # bell-alert
+      - "\U000F00A7"  # biohazard
+      - "\U000F00AC"  # blinds
+      - "\U000F1310"  # bottle-wine-outline
+      - "\U000F00ED"  # calendar
+      - "\U000F00F0"  # calendar-clock
+      - "\U000F010B"  # car
+      - "\U000F07AE"  # cctv
+      - "\U000F0769"  # ceiling-light
+      - "\U000F07AF"  # chart-donut
+      - "\U000F012C"  # check
+      - "\U000F05E1"  # check-circle-outline
+      - "\U000F0766"  # circle-outline
+      - "\U000F0156"  # close
+      - "\U000F0176"  # coffee
+      - "\U000F01AD"  # currency-eur
+      - "\U000F095F"  # desk-lamp
+      - "\U000F081A"  # door
+      - "\U000F081B"  # door-closed
+      - "\U000F081C"  # door-open
+      - "\U000F0869"  # doorbell-video
+      - "\U000F0208"  # eye
+      - "\U000F0210"  # fan
+      - "\U000F081D"  # fan-off
+      - "\U000F0238"  # fire
+      - "\U000F0241"  # flash
+      - "\U000F08DD"  # floor-lamp
+      - "\U000F024A"  # flower
+      - "\U000F06D9"  # garage
+      - "\U000F12D4"  # garage-open-variant
+      - "\U000F0299"  # gate
+      - "\U000F029A"  # gauge
+      - "\U000F12A8"  # gesture-tap-button
+      - "\U000F1A43"  # heat-pump
+      - "\U000F0625"  # help-circle-outline
+      - "\U000F02DC"  # home
+      - "\U000F0826"  # home-account
+      - "\U000F0F9B"  # home-export-outline
+      - "\U000F1903"  # home-lightning-bolt
+      - "\U000F0F54"  # home-thermometer
+      - "\U000F02DE"  # home-variant
+      - "\U000F06B5"  # lamp
+      - "\U000F0319"  # lan-disconnect
+      - "\U000F032A"  # leaf
+      - "\U000F1051"  # led-strip-variant
+      - "\U000F0335"  # lightbulb
+      - "\U000F1253"  # lightbulb-group
+      - "\U000F06E8"  # lightbulb-on
+      - "\U000F0336"  # lightbulb-outline
+      - "\U000F140B"  # lightning-bolt
+      - "\U000F033E"  # lock
+      - "\U000F08EE"  # lock-alert
+      - "\U000F033F"  # lock-open
+      - "\U000F0FC6"  # lock-open-variant
+      - "\U000F0D91"  # motion-sensor
+      - "\U000F075A"  # music
+      - "\U000F1004"  # newspaper-variant-outline
+      - "\U000F03D8"  # palette
+      - "\U000F0606"  # pool
+      - "\U000F0425"  # power
+      - "\U000F06A5"  # power-plug
+      - "\U000F1425"  # power-plug-outline
+      - "\U000F07E7"  # power-socket-eu
+      - "\U000F0438"  # radiator
+      - "\U000F044C"  # recycle
+      - "\U000F070D"  # robot-vacuum
+      - "\U000F0BC2"  # script-text
+      - "\U000F0565"  # shield-check
+      - "\U000F068A"  # shield-home
+      - "\U000F099D"  # shield-lock
+      - "\U000F09A0"  # shower
+      - "\U000F0A70"  # silverware-fork-knife
+      - "\U000F0717"  # snowflake
+      - "\U000F04B9"  # sofa
+      - "\U000F156D"  # sofa-outline
+      - "\U000F1A73"  # solar-power-variant
+      - "\U000F04C3"  # speaker
+      - "\U000F1B72"  # speaker-play
+      - "\U000F105F"  # sprinkler
+      - "\U000F04CE"  # star
+      - "\U000F12BA"  # string-lights
+      - "\U000F0502"  # television
+      - "\U000F050F"  # thermometer
+      - "\U000F0393"  # thermostat
+      - "\U000F0521"  # toggle-switch
+      - "\U000F0A19"  # toggle-switch-off-outline
+      - "\U000F0D3E"  # transmission-tower
+      - "\U000F0A7A"  # trash-can-outline
+      - "\U000F0E69"  # tree-outline
+      - "\U000F06B0"  # update
+      - "\U000F056E"  # view-dashboard
+      - "\U000F072A"  # washing-machine
+      - "\U000F058C"  # water
+      - "\U000F058E"  # water-percent
+      - "\U000F0590"  # weather-cloudy
+      - "\U000F0591"  # weather-fog
+      - "\U000F0592"  # weather-hail
+      - "\U000F0593"  # weather-lightning
+      - "\U000F067E"  # weather-lightning-rainy
+      - "\U000F0594"  # weather-night
+      - "\U000F0595"  # weather-partly-cloudy
+      - "\U000F0596"  # weather-pouring
+      - "\U000F0597"  # weather-rainy
+      - "\U000F0598"  # weather-snowy
+      - "\U000F067F"  # weather-snowy-rainy
+      - "\U000F0599"  # weather-sunny
+      - "\U000F059D"  # weather-windy
+      - "\U000F059E"  # weather-windy-variant
+      - "\U000F05AE"  # window-closed
+      - "\U000F11DC"  # window-open-variant
+      - "\U000F111C"  # window-shutter
+      - "\U000F111E"  # window-shutter-open

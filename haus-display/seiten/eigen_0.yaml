@@ -1,0 +1,419 @@
+# Haus Display – Eigene Seite 1 (Inhalt aus dem Bereich „eigene“, bis zu sechs Entitäten je Seite).
+# Teil von haus-display/basis.yaml (ESPHome-Paket).
+lvgl:
+  pages:
+    - id: seite_eigen_0
+      styles: seite
+      scrollable: false
+      # Wischen: nächste bzw. vorige Seite im Dock (ausgeblendete Seiten überspringt haus_seiten)
+      on_swipe_left:
+        - lvgl.page.next:
+            animation: MOVE_LEFT
+            time: 200ms
+      on_swipe_right:
+        - lvgl.page.previous:
+            animation: MOVE_RIGHT
+            time: 200ms
+      on_load:
+        - lambda: hd::dock(4);
+      widgets:
+        - label:
+            id: e0_icon
+            x: 18
+            y: 14
+            text_font: mdi_24
+            text_color: 0x5aa0ff
+            text: "\U000F056E"
+        - label:
+            id: e0_title
+            x: 48
+            y: 14
+            width: 410
+            long_mode: DOT
+            text_font: r500_22
+            text: ""
+        - label:
+            id: e0_keine
+            align: CENTER
+            hidden: true
+            text_font: r400_16
+            text_color: 0xa3a9b4
+            text: "Noch keine Entitäten auf dieser Seite"
+        - obj:
+            id: e0t0
+            x: 14
+            y: 56
+            width: 220
+            height: 108
+            styles: kachel
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 14%
+            on_long_press:
+              - lambda: hd::stell_open(hd::ET_ACT[0][0], hd::ET[0][0].name, "eigen:0:0");
+            on_click:
+              - if:
+                  condition:
+                    lambda: return !hd::take_long();
+                  then:
+                    - lambda: hd::tap_feedback(hd::ET[0][0].value, hd::ET_ACT[0][0]);
+                    - script.execute:
+                        id: haus_tippen
+                        ziel: "eigen:0:0"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: e0t0_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: e0t0_name
+                  x: 44
+                  y: 0
+                  width: 152
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: e0t0_value
+                  x: 44
+                  y: 15
+                  width: 152
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: e0t0_sub
+                  x: 0
+                  y: 52
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: e0t1
+            x: 246
+            y: 56
+            width: 220
+            height: 108
+            styles: kachel
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 14%
+            on_long_press:
+              - lambda: hd::stell_open(hd::ET_ACT[0][1], hd::ET[0][1].name, "eigen:0:1");
+            on_click:
+              - if:
+                  condition:
+                    lambda: return !hd::take_long();
+                  then:
+                    - lambda: hd::tap_feedback(hd::ET[0][1].value, hd::ET_ACT[0][1]);
+                    - script.execute:
+                        id: haus_tippen
+                        ziel: "eigen:0:1"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: e0t1_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: e0t1_name
+                  x: 44
+                  y: 0
+                  width: 152
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: e0t1_value
+                  x: 44
+                  y: 15
+                  width: 152
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: e0t1_sub
+                  x: 0
+                  y: 52
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: e0t2
+            x: 14
+            y: 172
+            width: 220
+            height: 108
+            styles: kachel
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 14%
+            on_long_press:
+              - lambda: hd::stell_open(hd::ET_ACT[0][2], hd::ET[0][2].name, "eigen:0:2");
+            on_click:
+              - if:
+                  condition:
+                    lambda: return !hd::take_long();
+                  then:
+                    - lambda: hd::tap_feedback(hd::ET[0][2].value, hd::ET_ACT[0][2]);
+                    - script.execute:
+                        id: haus_tippen
+                        ziel: "eigen:0:2"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: e0t2_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: e0t2_name
+                  x: 44
+                  y: 0
+                  width: 152
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: e0t2_value
+                  x: 44
+                  y: 15
+                  width: 152
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: e0t2_sub
+                  x: 0
+                  y: 52
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: e0t3
+            x: 246
+            y: 172
+            width: 220
+            height: 108
+            styles: kachel
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 14%
+            on_long_press:
+              - lambda: hd::stell_open(hd::ET_ACT[0][3], hd::ET[0][3].name, "eigen:0:3");
+            on_click:
+              - if:
+                  condition:
+                    lambda: return !hd::take_long();
+                  then:
+                    - lambda: hd::tap_feedback(hd::ET[0][3].value, hd::ET_ACT[0][3]);
+                    - script.execute:
+                        id: haus_tippen
+                        ziel: "eigen:0:3"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: e0t3_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: e0t3_name
+                  x: 44
+                  y: 0
+                  width: 152
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: e0t3_value
+                  x: 44
+                  y: 15
+                  width: 152
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: e0t3_sub
+                  x: 0
+                  y: 52
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: e0t4
+            x: 14
+            y: 288
+            width: 220
+            height: 108
+            styles: kachel
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 14%
+            on_long_press:
+              - lambda: hd::stell_open(hd::ET_ACT[0][4], hd::ET[0][4].name, "eigen:0:4");
+            on_click:
+              - if:
+                  condition:
+                    lambda: return !hd::take_long();
+                  then:
+                    - lambda: hd::tap_feedback(hd::ET[0][4].value, hd::ET_ACT[0][4]);
+                    - script.execute:
+                        id: haus_tippen
+                        ziel: "eigen:0:4"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: e0t4_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: e0t4_name
+                  x: 44
+                  y: 0
+                  width: 152
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: e0t4_value
+                  x: 44
+                  y: 15
+                  width: 152
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: e0t4_sub
+                  x: 0
+                  y: 52
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""
+        - obj:
+            id: e0t5
+            x: 246
+            y: 288
+            width: 220
+            height: 108
+            styles: kachel
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 14%
+            on_long_press:
+              - lambda: hd::stell_open(hd::ET_ACT[0][5], hd::ET[0][5].name, "eigen:0:5");
+            on_click:
+              - if:
+                  condition:
+                    lambda: return !hd::take_long();
+                  then:
+                    - lambda: hd::tap_feedback(hd::ET[0][5].value, hd::ET_ACT[0][5]);
+                    - script.execute:
+                        id: haus_tippen
+                        ziel: "eigen:0:5"
+            widgets:
+              - obj:
+                  x: 0
+                  y: 0
+                  width: 34
+                  height: 34
+                  styles: symbolfeld
+                  clickable: false
+                  scrollable: false
+                  widgets:
+                    - label:
+                        id: e0t5_icon
+                        align: CENTER
+                        text_font: mdi_20
+                        text: "?"
+              - label:
+                  id: e0t5_name
+                  x: 44
+                  y: 0
+                  width: 152
+                  long_mode: DOT
+                  text_font: r400_13
+                  text_color: 0xa3a9b4
+                  text: ""
+              - label:
+                  id: e0t5_value
+                  x: 44
+                  y: 15
+                  width: 152
+                  long_mode: DOT
+                  text_font: r500_19
+                  text: ""
+              - label:
+                  id: e0t5_sub
+                  x: 0
+                  y: 52
+                  width: 196
+                  long_mode: DOT
+                  text_font: r400_15
+                  text_color: 0xa3a9b4
+                  text: ""

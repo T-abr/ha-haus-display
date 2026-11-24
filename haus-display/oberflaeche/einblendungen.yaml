@@ -1,0 +1,142 @@
+# Haus Display – Obere Ebene: Stellen (Regler), Offline-Anzeige, Meldung.
+# Teil von haus-display/basis.yaml (ESPHome-Paket).
+lvgl:
+  top_layer:
+    widgets:
+      # ---------- Stellen: Helligkeit bzw. Rollo-Position (langer Druck auf eine Kachel) ----------
+      - obj:
+          id: stell
+          width: 480
+          height: 480
+          align: CENTER
+          hidden: true
+          bg_color: 0x05070c
+          bg_opa: 70%
+          border_width: 0
+          radius: 0
+          pad_all: 0
+          scrollable: false
+          on_click:
+            - lambda: hd::show(hd::ST_BOX, false);
+          widgets:
+            - obj:
+                align: CENTER
+                width: 420
+                height: 250
+                bg_color: 0x1c2233
+                bg_opa: COVER
+                border_color: 0xffffff
+                border_opa: 12%
+                border_width: 1
+                radius: 22
+                pad_all: 20
+                scrollable: false
+                widgets:
+                  - label:
+                      id: st_titel
+                      x: 0
+                      y: 0
+                      width: 300
+                      long_mode: DOT
+                      text_font: r500_19
+                      text: ""
+                  - label:
+                      id: st_wert
+                      align: TOP_RIGHT
+                      text_font: r500_22
+                      text_color: 0xffc457
+                      text: ""
+                  - slider:
+                      id: st_regler
+                      align: CENTER
+                      y: -4
+                      width: 340
+                      height: 22
+                      min_value: 0
+                      max_value: 100
+                      bg_color: 0xffffff
+                      bg_opa: 12%
+                      indicator:
+                        bg_color: 0xffc457
+                      knob:
+                        bg_color: 0xeef2f8
+                        pad_all: 6
+                      on_value:
+                        - lambda: hd::stell_value((int) x);
+                      # beim Loslassen an die Integration (nicht bei jedem Zwischenwert)
+                      on_release:
+                        - script.execute:
+                            id: haus_tippen
+                            ziel: !lambda return hd::stell_target();
+                  - button:
+                      align: BOTTOM_MID
+                      width: 200
+                      height: 52
+                      radius: 12
+                      bg_color: 0x5aa0ff
+                      bg_opa: COVER
+                      border_width: 0
+                      shadow_width: 0
+                      on_click:
+                        - lambda: hd::show(hd::ST_BOX, false);
+                      widgets:
+                        - label:
+                            align: CENTER
+                            text_font: r500_16
+                            text_color: 0x06142b
+                            text: "Fertig"
+      # ---------- Verbindungsanzeige: Home Assistant nicht erreichbar ----------
+      - obj:
+          id: offline
+          align: TOP_MID
+          y: 12
+          width: SIZE_CONTENT
+          height: 30
+          hidden: true
+          radius: 15
+          bg_color: 0xff6b5b
+          bg_opa: 22%
+          border_color: 0xff6b5b
+          border_opa: 60%
+          border_width: 1
+          pad_left: 10
+          pad_right: 12
+          pad_top: 0
+          pad_bottom: 0
+          clickable: false
+          scrollable: false
+          layout:
+            type: flex
+            flex_flow: ROW
+            flex_align_main: CENTER
+            flex_align_cross: CENTER
+            flex_align_track: CENTER
+            pad_column: 6
+          widgets:
+            - label:
+                text_font: mdi_20
+                text_color: 0xff6b5b
+                text: !lambda return std::string(hd::icon("lan-disconnect"));
+            - label:
+                text_font: r400_13
+                text: "Offline"
+      - obj:
+          id: meldung
+          align: CENTER
+          width: 420
+          height: 140
+          hidden: true
+          bg_color: 0x1c2233
+          bg_opa: COVER
+          border_color: 0xff6b5b
+          border_width: 2
+          radius: 18
+          widgets:
+            - label:
+                id: meldung_text
+                align: CENTER
+                width: 380
+                text_align: CENTER
+                long_mode: WRAP
+                text_font: r400_16
+                text: ""

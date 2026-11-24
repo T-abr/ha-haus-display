@@ -1,0 +1,121 @@
+# Haus Display – Skripte: Tippen, Hallo, Helligkeit, Wecken, Seiten, Klingel, Protokollprüfung.
+# Teil von haus-display/basis.yaml (ESPHome-Paket).
+script:
+  # Tipp an die Integration melden (Dienst haus_visualisierung.display_tap)
+  - id: haus_tippen
+    mode: queued
+    parameters:
+      ziel: string
+    then:
+      - homeassistant.action:
+          action: haus_visualisierung.display_tap
+          data:
+            display: !lambda return App.get_name();
+            ziel: !lambda return ziel;
+
+  # Nach dem Verbinden: Integration um alle Inhalte bitten (sie schickt sie auch von sich aus bei Änderungen)
+  - id: haus_hallo
+    mode: restart
+    then:
+      - delay: 5s
+      - if:
+          condition:
+            api.connected:
+          then:
+            - script.execute:
+                id: haus_tippen
+                ziel: hallo
+
+  - id: haus_gute_nacht_neu
+    then:
+      - lambda: hd::apply_goodnight(hd::get("gute_nacht"), hd::O(id(gn_sub)), hd::O(id(gn_more)), hd::O(id(gn_go_label)));
+      - lvgl.page.show: seite_gute_nacht
+
+  - id: haus_helligkeit
+    mode: restart
+    then:
+      - lambda: |-
+          int b = hd::apply_settings(hd::get("einstellungen"));
+          if (b < 0) return;
+          if (hd::SAVER_MIN <= 0) hd::show(hd::SAVER, false);
+          if (hd::saver_on()) b = std::min(b, hd::SAVER_BRIGHT);  // Schoner: die geringere Helligkeit
+          if (hd::bell_on()) b = std::max(b, std::max(hd::BRIGHT_DAY, 30));  // Klingel: hell, auch nachts
+          auto call = id(haus_licht).make_call();
+          if (b == 0) call.set_state(false);
+          else { call.set_state(true); call.set_brightness(b / 100.0f); }
+          call.perform();
+
+  # Berührung oder Alarm: hell für 30 s, dann wieder wie eingestellt
+  - id: haus_wecken
+    mode: restart
+    then:
+      - lambda: |-
+          hd::show(hd::SAVER, false);
+          auto call = id(haus_licht).make_call();
+          call.set_state(true);
+          call.set_brightness(std::max(hd::BRIGHT_DAY, 30) / 100.0f);
+          call.perform();
+      - delay: 30s
+      - script.execute: haus_helligkeit
+
+  # Wischen überspringt Seiten, die nicht im Dock stehen (Gute Nacht immer)
+  - id: haus_seiten
+    then:
+      - lambda: |-
+          auto off = [](int i) { return !hd::DOCK[i] || lv_obj_has_flag(hd::DOCK[i], LV_OBJ_FLAG_HIDDEN); };
+          id(seite_gute_nacht)->skip = true;
+          id(seite_energie)->skip = off(1);
+          id(seite_klima)->skip = off(2);
+          id(seite_haus)->skip = off(3);
+          id(seite_eigen_0)->skip = off(4);
+          id(seite_eigen_1)->skip = off(5);
+          id(seite_eigen_2)->skip = off(6);
+
+  # Klingel: Display wecken (auch aus dem Schoner) und das Kamerabild laden
+  - id: haus_klingel_neu
+    then:
+      - script.execute: haus_wecken
+      - script.execute: haus_klingel_bild
+
+  # Standbild der Kamera holen (Adresse mit Zugangsschlüssel von der Integration), solange das Overlay offen ist
+  - id: haus_klingel_bild
+    mode: single
+    then:
+      - if:
+          condition:
+            lambda: return hd::bell_on() && !hd::BELL_URL.empty();
+          then:
+            - online_image.set_url:
+                id: klingel_bild
+                url: !lambda return hd::BELL_URL;
+
+  # „Tür öffnen“ nach 4 s ohne zweiten Tipp wieder entschärfen
+  - id: haus_klingel_entschaerfen
+    mode: restart
+    then:
+      - delay: 4s
+      - lambda: hd::bell_disarm();
+
+  - id: haus_protokoll_pruefen
+    then:
+      - lambda: |-
+          if (hd::UPDATING) return;
+          const std::string &s = hd::get("protokoll");
+          char buf[200] = "";
+          if (!wifi::global_wifi_component->is_connected())
+            snprintf(buf, sizeof(buf), "Kein WLAN\n\nIn der Haus Visualisierung unter Einstellungen \xe2\x86\x92 Displays per USB einrichten oder mit dem Hotspot „%s“ verbinden", App.get_name().c_str());
+          else if (s.empty())
+            snprintf(buf, sizeof(buf), "Noch nicht zugeordnet\n\n%s\n\nIn der Haus Visualisierung unter Einstellungen \xe2\x86\x92 Displays „Übernehmen“", App.get_name().c_str());
+          else if (atoi(s.c_str()) != hd::PROTOKOLL)
+            snprintf(buf, sizeof(buf), "Protokoll %s statt %d:\n%s aktualisieren", s.c_str(), hd::PROTOKOLL,
+                     atoi(s.c_str()) > hd::PROTOKOLL ? "Firmware" : "Haus Visualisierung");
+          hd::text(hd::O(id(meldung_text)), buf);
+          hd::show(hd::O(id(meldung)), buf[0] != 0);
+
+  - id: haus_alles_zeichnen
+    then:
+      - script.execute: haus_protokoll_pruefen
+      - script.execute: haus_helligkeit
+
+# Diagnose in Home Assistant (Kategorie Diagnose, jede Minute): Speicher und Loop-Zeit, damit man sieht, ob neue
+# Funktionen das Display eng machen. Grundlage für weitere Optimierungen (Schriften, Puffer).

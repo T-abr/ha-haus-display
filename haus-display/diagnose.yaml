@@ -1,0 +1,17 @@
+# Haus Display – Diagnose-Sensoren (Speicher, Loop-Zeit).
+# Teil von haus-display/basis.yaml (ESPHome-Paket).
+# Diagnose in Home Assistant (Kategorie Diagnose, jede Minute): Speicher und Loop-Zeit, damit man sieht, ob neue
+# Funktionen das Display eng machen. Grundlage für weitere Optimierungen (Schriften, Puffer).
+debug:
+  update_interval: 60s
+
+sensor:
+  - platform: debug
+    free:
+      name: Speicher frei
+    block:
+      name: Größter freier Block
+    loop_time:
+      name: Loop-Zeit
+    psram:
+      name: PSRAM frei

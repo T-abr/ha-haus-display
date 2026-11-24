@@ -1,7 +1,7 @@
 """Symbole der Firmware erzeugen: Name → Codepoint aus der mitgelieferten MDI-Schrift.
 
 Schreibt die Tabelle ICONS in haus-display/haus_display.h und die Glyphenlisten der Schriften mdi_20/mdi_24 in
-haus-display/basis.yaml. Neue Symbole: Namen in tools/icons.txt eintragen, dann
+haus-display/schriften.yaml. Neue Symbole: Namen in tools/icons.txt eintragen, dann
     pip install fonttools && python3 tools/icons.py
 Die Integration bietet für eigene Seiten nur diese Namen an (DISPLAY_ICONS in display.py, gleiche Liste).
 """
@@ -31,7 +31,7 @@ table = ",\n".join(f'    {{"{n}", "{utf8(cmap[n])}"}}' for n in names)
 src = re.sub(r"(static const IconDef ICONS\[\] = \{\n).*?(\n\};)", lambda m: m.group(1) + table + m.group(2), h.read_text(), flags=re.S)
 h.write_text(src)
 
-y = ROOT / "haus-display/basis.yaml"
+y = ROOT / "haus-display/schriften.yaml"
 glyphs = "\n".join(f'      - "\\U{cmap[n]:08X}"  # {n}' for n in names)
 src = re.sub(r"(    id: mdi_(?:20|24)\n    size: \d+\n    bpp: 4\n    glyphs:\n)(?:      - .*\n)+", lambda m: m.group(1) + glyphs + "\n", y.read_text())
 y.write_text(src)

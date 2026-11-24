@@ -1,6 +1,6 @@
 // Haus Display – Darstellung der Inhalte, die die Haus Visualisierung schickt (API-Aktion haus_daten, Protokoll siehe
 // README / DISPLAY_PROTOKOLL.md im Repository ha-haus-visualisierung). Die Integration liefert fertige Texte, Farben und
-// Icons; hier wird nur gezeichnet. Eingebunden über esphome: includes; die Widgets meldet basis.yaml beim Start an (hd::reg_*).
+// Icons; hier wird nur gezeichnet. Eingebunden über esphome: includes; die Widgets meldet grundlagen.yaml beim Start an (hd::reg_*).
 #pragma once
 #include <string>
 #include <vector>

@@ -1,0 +1,80 @@
+# Haus Display – LVGL-Grundlage: Display, Touch, Puffer, Thema und gemeinsame Stile.
+# Teil von haus-display/basis.yaml (ESPHome-Paket).
+lvgl:
+  displays: haus_tft
+  touchscreens: haus_touch
+  buffer_size: 25%
+  theme:
+    label:
+      text_color: 0xeef2f8
+  style_definitions:
+    - id: seite
+      bg_color: 0x0f1524
+      bg_opa: COVER
+      # Verlauf der Visualisierung als fertig gerastertes Bild (tools/hintergrund.py), sonst Streifen auf RGB565
+      bg_image_src: hintergrund
+      pad_all: 0
+    - id: kachel
+      bg_color: 0xffffff
+      bg_opa: 6%
+      border_color: 0xffffff
+      border_opa: 9%
+      border_width: 1
+      radius: 16
+      pad_all: 12
+    - id: leer
+      bg_opa: TRANSP
+      border_width: 0
+      radius: 0
+      pad_all: 0
+    - id: symbolfeld
+      bg_color: 0xffffff
+      bg_opa: 10%
+      border_width: 0
+      radius: 11
+      pad_all: 0
+    - id: zeile
+      bg_color: 0xffffff
+      bg_opa: 6%
+      border_color: 0xffffff
+      border_opa: 9%
+      border_width: 1
+      radius: 13
+      pad_left: 12
+      pad_right: 8
+      pad_top: 0
+      pad_bottom: 0
+    - id: chip
+      bg_color: 0x101622
+      bg_opa: 60%
+      border_color: 0xffffff
+      border_opa: 9%
+      border_width: 1
+      radius: 20
+      pad_all: 0
+    - id: knopf
+      bg_color: 0xffffff
+      bg_opa: 10%
+      border_color: 0xffffff
+      border_opa: 9%
+      border_width: 1
+      radius: 12
+      shadow_width: 0
+      pad_left: 14
+      pad_right: 14
+      text_color: 0xeef2f8
+    - id: modusknopf
+      bg_color: 0xffffff
+      bg_opa: 6%
+      border_color: 0xffffff
+      border_opa: 9%
+      border_width: 1
+      radius: 16
+      shadow_width: 0
+      text_color: 0xeef2f8
+    - id: dockknopf
+      bg_opa: TRANSP
+      border_width: 0
+      shadow_width: 0
+      radius: 14
+      text_color: 0xa3a9b4

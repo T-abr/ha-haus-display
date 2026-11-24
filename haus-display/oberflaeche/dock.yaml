@@ -1,0 +1,166 @@
+# Haus Display – Obere Ebene: Dock (Seitenwahl unten, immer sichtbar).
+# Teil von haus-display/basis.yaml (ESPHome-Paket).
+lvgl:
+  top_layer:
+    widgets:
+      - obj:
+          id: dock
+          align: BOTTOM_MID
+          width: 480
+          height: 70
+          bg_color: 0x0a0e17
+          bg_opa: 85%
+          border_width: 1
+          border_side: TOP
+          border_color: 0xffffff
+          border_opa: 9%
+          radius: 0
+          pad_all: 6
+          scrollable: false
+          layout:
+            type: flex
+            flex_flow: ROW
+            flex_align_main: SPACE_EVENLY
+            flex_align_cross: CENTER
+          widgets:
+            - button:
+                id: dock_start
+                width: 92
+                height: 56
+                styles: dockknopf
+                hidden: false
+                widgets:
+                  - label:
+                      align: TOP_MID
+                      y: 2
+                      text_font: mdi_24
+                      text: "\U000F056E"
+                  - label:
+                      align: BOTTOM_MID
+                      text_font: r400_13
+                      text: "Start"
+                on_click:
+                  - lvgl.page.show: seite_start
+            - button:
+                id: dock_energie
+                width: 92
+                height: 56
+                styles: dockknopf
+                hidden: true
+                widgets:
+                  - label:
+                      align: TOP_MID
+                      y: 2
+                      text_font: mdi_24
+                      text: "\U000F0241"
+                  - label:
+                      align: BOTTOM_MID
+                      text_font: r400_13
+                      text: "Energie"
+                on_click:
+                  - lvgl.page.show: seite_energie
+            - button:
+                id: dock_klima
+                width: 92
+                height: 56
+                styles: dockknopf
+                hidden: true
+                widgets:
+                  - label:
+                      align: TOP_MID
+                      y: 2
+                      text_font: mdi_24
+                      text: "\U000F050F"
+                  - label:
+                      align: BOTTOM_MID
+                      text_font: r400_13
+                      text: "Klima"
+                on_click:
+                  - lvgl.page.show: seite_klima
+            - button:
+                id: dock_haus
+                width: 92
+                height: 56
+                styles: dockknopf
+                hidden: true
+                widgets:
+                  - label:
+                      align: TOP_MID
+                      y: 2
+                      text_font: mdi_24
+                      text: "\U000F068A"
+                  - label:
+                      align: BOTTOM_MID
+                      text_font: r400_13
+                      text: "Haus"
+                on_click:
+                  - lvgl.page.show: seite_haus
+            - button:
+                id: dock_e0
+                width: 92
+                height: 56
+                styles: dockknopf
+                hidden: true
+                widgets:
+                  - label:
+                      id: dock_e0_icon
+                      align: TOP_MID
+                      y: 2
+                      text_font: mdi_24
+                      text: "\U000F056E"
+                  - label:
+                      id: dock_e0_name
+                      align: BOTTOM_MID
+                      width: 84
+                      long_mode: DOT
+                      text_align: CENTER
+                      text_font: r400_13
+                      text: ""
+                on_click:
+                  - lvgl.page.show: seite_eigen_0
+            - button:
+                id: dock_e1
+                width: 92
+                height: 56
+                styles: dockknopf
+                hidden: true
+                widgets:
+                  - label:
+                      id: dock_e1_icon
+                      align: TOP_MID
+                      y: 2
+                      text_font: mdi_24
+                      text: "\U000F056E"
+                  - label:
+                      id: dock_e1_name
+                      align: BOTTOM_MID
+                      width: 84
+                      long_mode: DOT
+                      text_align: CENTER
+                      text_font: r400_13
+                      text: ""
+                on_click:
+                  - lvgl.page.show: seite_eigen_1
+            - button:
+                id: dock_e2
+                width: 92
+                height: 56
+                styles: dockknopf
+                hidden: true
+                widgets:
+                  - label:
+                      id: dock_e2_icon
+                      align: TOP_MID
+                      y: 2
+                      text_font: mdi_24
+                      text: "\U000F056E"
+                  - label:
+                      id: dock_e2_name
+                      align: BOTTOM_MID
+                      width: 84
+                      long_mode: DOT
+                      text_align: CENTER
+                      text_font: r400_13
+                      text: ""
+                on_click:
+                  - lvgl.page.show: seite_eigen_2

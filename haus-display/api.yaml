@@ -1,0 +1,56 @@
+# Haus Display – API: Aktionen haus_daten und haus_update, Verbindungsaufbau.
+# Teil von haus-display/basis.yaml (ESPHome-Paket).
+api:
+  reboot_timeout: 0s
+  on_client_connected:
+    - script.execute: haus_alles_zeichnen
+    - script.execute: haus_hallo
+  actions:
+    # Firmware-Update von der Haus Visualisierung (Update-Entität bzw. Reiter „Displays“): Adresse der
+    # OTA-Datei in Home Assistant (adresse), MD5 (pruefsumme); das Gerät startet danach neu
+    - action: haus_update
+      variables:
+        adresse: string
+        pruefsumme: string
+      then:
+        - ota.http_request.flash:
+            url: !lambda return adresse;
+            md5: !lambda return pruefsumme;
+    # Inhalte von der Haus Visualisierung: bereich = Name des Attributs aus DISPLAY_PROTOKOLL.md, daten = JSON-Text
+    - action: haus_daten
+      variables:
+        bereich: string
+        daten: string
+      then:
+        - lambda: |-
+            hd::DATA[bereich] = daten;
+            const std::string &x = daten;
+            if (bereich == "protokoll") {
+              id(haus_protokoll_pruefen).execute();
+            } else if (bereich == "einstellungen") {
+              id(haus_helligkeit).execute();
+              id(haus_seiten).execute();
+            } else if (bereich == "kopf") {
+              hd::apply_head(x, hd::O(id(w_icon)), hd::O(id(w_temp)), hd::O(id(w_more)), hd::O(id(w_chip)), hd::O(id(m_icon)), hd::O(id(m_name)));
+            } else if (bereich == "kacheln") {
+              hd::apply_tiles(x);
+            } else if (bereich == "hinweis") {
+              hd::apply_hint(x, hd::O(id(hint)), hd::O(id(hint_icon)), hd::O(id(hint_title)), hd::O(id(hint_sub)), hd::O(id(hint_btn)), hd::O(id(hint_btn_label)));
+            } else if (bereich == "energie") {
+              hd::apply_energy(x, hd::O(id(en_pv)), hd::O(id(en_netz)), hd::O(id(en_netz_n)), hd::O(id(en_akku)), hd::O(id(en_akku_n)),
+                hd::O(id(en_haus)), hd::O(id(el_pv)), hd::O(id(el_netz)), hd::O(id(el_akku)), hd::O(id(el_haus)),
+                hd::O(id(kpi0_n)), hd::O(id(kpi0_v)), hd::O(id(kpi1_n)), hd::O(id(kpi1_v)), hd::O(id(kpi2_n)), hd::O(id(kpi2_v)), hd::O(id(en_keine)));
+            } else if (bereich == "klima") {
+              hd::apply_rooms(x, hd::O(id(rm_keine)));
+            } else if (bereich == "gute_nacht") {
+              hd::apply_goodnight(x, hd::O(id(gn_sub)), hd::O(id(gn_more)), hd::O(id(gn_go_label)));
+            } else if (bereich == "schoner") {
+              hd::apply_saver(x);
+            } else if (bereich == "klingel") {
+              if (hd::apply_bell(x)) id(haus_klingel_neu).execute();
+            } else if (bereich == "eigene") {
+              hd::apply_custom(x);
+              id(haus_seiten).execute();
+            } else if (bereich == "haus") {
+              if (hd::apply_house(x, hd::O(id(al_keine)), hd::O(id(haus_geraete)))) id(haus_wecken).execute();
+            }

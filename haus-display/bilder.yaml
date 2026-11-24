@@ -1,0 +1,22 @@
+# Haus Display – Bilder: Hintergrund und Klingel-Standbild.
+# Teil von haus-display/basis.yaml (ESPHome-Paket).
+image:
+  # 480 × 480, schon auf RGB565 gerastert; liegt im Flash (≈ 460 kB)
+  - platform: file
+    file: haus-display/hintergrund.png
+    id: hintergrund
+    type: RGB565
+  # Klingel: Standbild der Kamera, von Home Assistant als JPEG geliefert (camera_proxy mit width/height),
+  # mit gleichem Seitenverhältnis in 432 × 243 eingepasst; Puffer im PSRAM
+  - platform: online_image
+    id: klingel_bild
+    url: http://127.0.0.1/leer.jpg
+    format: JPEG
+    type: RGB565
+    resize: 432x243
+    update_interval: never
+    on_download_finished:
+      - lvgl.image.update:
+          id: kl_bild
+          src: klingel_bild
+      - lambda: hd::bell_image_ready();
