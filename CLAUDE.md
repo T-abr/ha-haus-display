@@ -13,5 +13,7 @@ Antworten auf Deutsch. Firmware (ESPHome) für Wanddisplays der Haus Visualisier
   Neue Teile dort in `packages:` eintragen; die Reihenfolge bestimmt die Reihenfolge der Seiten und Widgets.
 - Neue Icons: `tools/icons.txt` + `tools/icons.py` (schreibt `schriften.yaml` und `haus_display.h`), dieselbe Liste als `DISPLAY_ICONS` in `display.py` der Integration.
 - Speicher und Rechenleistung des Displays sind knapp: neue Widgets/Schriften sparsam, Stile nur bei Änderung setzen.
+- Die Firmware-Version zählt der Workflow „Firmware bauen“ beim Start per Knopf hoch (Eingabe patch/minor/major);
+  Threads ändern `version:` nicht von Hand.
 - Entscheidungen bei Tobias erfragen. Firmware-Version und CI-Build nicht ungefragt: vorher fragen, ob jetzt oder
   später gebaut werden soll, damit sich Funktionen sammeln. Keine Screenshots, außer sie sind gewünscht.

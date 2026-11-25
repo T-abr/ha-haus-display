@@ -1,3 +1,7 @@
+# Firmware bauen. Bei jedem Push auf main und an Pull Requests mit der Version aus haus-display.yaml.
+# Per Knopf (Actions → „Firmware bauen“ → „Run workflow“, Branch main) mit „Versionssprung“: patch/minor/major
+# erhöht die Version mit tools/version.py, committet „Firmware X.Y.Z“ auf den Zweig und baut dann; „keiner“ baut
+# mit der vorhandenen Version.
 name: Firmware bauen
 
 on:
@@ -5,6 +9,12 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      sprung:
+        description: "Versionssprung (keiner = Version aus haus-display.yaml übernehmen)"
+        type: choice
+        options: [patch, minor, major, keiner]
+        default: patch
 
 permissions:
   contents: write
@@ -17,6 +27,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Version erhöhen und committen
+        if: github.event_name == 'workflow_dispatch' && inputs.sprung != 'keiner'
+        run: |
+          VERSION=$(python3 tools/version.py "${{ inputs.sprung }}")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Firmware $VERSION"
+          git push origin "HEAD:$GITHUB_REF_NAME"
       - name: ESPHome installieren
         run: pip install esphome
       - name: Konfiguration prüfen
@@ -47,5 +65,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add .
-          git commit -q -m "Firmware $(cat version.txt) aus ${GITHUB_SHA::7}"
+          git commit -q -m "Firmware $(cat version.txt) aus $(git -C .. rev-parse --short HEAD)"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" firmware
