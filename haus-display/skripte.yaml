@@ -39,7 +39,7 @@ script:
           if (b < 0) return;
           if (hd::SAVER_MIN <= 0) hd::show(hd::SAVER, false);
           if (hd::saver_on()) b = std::min(b, hd::SAVER_BRIGHT);  // Schoner: die geringere Helligkeit
-          if (hd::bell_on()) b = std::max(b, std::max(hd::BRIGHT_DAY, 30));  // Klingel: hell, auch nachts
+          if (hd::bell_on() || hd::pin_on()) b = std::max(b, std::max(hd::BRIGHT_DAY, 30));  // Klingel/PIN: hell, auch nachts
           auto call = id(haus_licht).make_call();
           if (b == 0) call.set_state(false);
           else { call.set_state(true); call.set_brightness(b / 100.0f); }
