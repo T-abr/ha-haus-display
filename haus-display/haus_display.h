@@ -6,6 +6,7 @@
 #include <vector>
 #include <map>
 #include <cstring>
+#include <algorithm>
 #include <type_traits>
 #include <ArduinoJson.h>
 
@@ -579,6 +580,71 @@ inline void bell_disarm() {
   if (!BELL_ARMED) return;
   BELL_ARMED = false;
   text(BELL_DOOR_LBL, "Tür öffnen");
+}
+
+// ---------- PIN-Tastenfeld (wie im Panel): Die Integration entscheidet, wann eine PIN nötig ist, und prüft sie ----------
+static lv_obj_t *PIN = nullptr, *PIN_TITLE = nullptr, *PIN_DOTS = nullptr, *PIN_MSG = nullptr;
+static int PIN_N = 0;               // n der Integration (neue Abfrage)
+static std::string PIN_KEY, PIN_VAL;  // Einmalschlüssel, bisherige Eingabe (höchstens 8 Ziffern)
+inline bool pin_on() { return PIN && !lv_obj_has_flag(PIN, LV_OBJ_FLAG_HIDDEN); }
+inline void pin_dots() {
+  std::string s;
+  size_t n = std::max<size_t>(4, PIN_VAL.size());
+  for (size_t i = 0; i < n; i++) {
+    if (i) s += "  ";
+    s += i < PIN_VAL.size() ? "•" : "·";
+  }
+  text(PIN_DOTS, s.c_str());
+}
+inline void pin_close() {
+  PIN_VAL.clear();
+  show(PIN, false);
+}
+/** pin: {n, t, k, f} | null. true = neue Abfrage (Display wecken). */
+inline bool apply_pin(const std::string &s) {
+  JsonDocument doc;
+  if (!parse(s, doc) || !doc.is<JsonObject>()) {
+    pin_close();
+    return false;
+  }
+  int n = doc["n"] | 0;
+  bool neu = n != PIN_N;
+  PIN_N = n;
+  PIN_KEY = doc["k"] | "";
+  PIN_VAL.clear();  // neuer Schlüssel = neuer Versuch
+  text(PIN_TITLE, doc["t"] | "Geschützte Aktion");
+  text(PIN_MSG, doc["f"] | "");
+  pin_dots();
+  if (neu) {
+    if (bell_on()) {  // „Tür wird geöffnet …“ zurücksetzen; nach richtiger PIN meldet die Klingel „Türöffner ausgelöst“
+      BELL_ARMED = false;
+      text(BELL_DOOR_LBL, "Tür öffnen");
+    }
+    show(PIN, true);
+  }
+  return neu;
+}
+/** Taste 0–9, 10 = Löschen, 11 = OK. Liefert das Ziel für die Integration (pin:<ziffern>) oder "". Jede Ziffer geht
+ *  verschleiert: (Ziffer + Schlüsselziffer) mod 10, damit die PIN nicht lesbar in Home Assistant aufgezeichnet wird. */
+inline std::string pin_key(int k) {
+  if (k == 11) {
+    if (PIN_VAL.size() < 4) return "";
+    std::string z = "pin:";
+    for (size_t i = 0; i < PIN_VAL.size(); i++)
+      z += char('0' + (PIN_VAL[i] - '0' + (i < PIN_KEY.size() ? PIN_KEY[i] - '0' : 0)) % 10);
+    PIN_VAL.clear();
+    pin_dots();
+    text(PIN_MSG, "Wird geprüft …");
+    return z;
+  }
+  if (k == 10) {
+    if (!PIN_VAL.empty()) PIN_VAL.pop_back();
+  } else if (k >= 0 && k <= 9 && PIN_VAL.size() < 8) {
+    PIN_VAL += char('0' + k);
+  }
+  text(PIN_MSG, "");
+  pin_dots();
+  return "";
 }
 
 inline void apply_hint(const std::string &s, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *title, lv_obj_t *sub, lv_obj_t *btn, lv_obj_t *bl) {

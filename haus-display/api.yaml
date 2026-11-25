@@ -48,6 +48,8 @@ api:
               hd::apply_saver(x);
             } else if (bereich == "klingel") {
               if (hd::apply_bell(x)) id(haus_klingel_neu).execute();
+            } else if (bereich == "pin") {
+              if (hd::apply_pin(x)) id(haus_wecken).execute();
             } else if (bereich == "eigene") {
               hd::apply_custom(x);
               id(haus_seiten).execute();
