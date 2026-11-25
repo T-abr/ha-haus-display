@@ -1,4 +1,4 @@
-# Haus Display 0.6.1
+# Haus Display 0.7.0
 
 ESPHome-Firmware für kleine Wanddisplays, die als **Client der [Haus Visualisierung](https://github.com/T-abr/ha-haus-visualisierung)**
 laufen. Das Display sieht aus wie die Visualisierung (Farben, Roboto, Material Design Icons, Glas-Kacheln) und zeigt
@@ -21,7 +21,7 @@ Integration; neu flashen ist nur bei neuen Bausteinen der Oberfläche nötig.
 
 | ha-haus-display | Protokoll | Haus Visualisierung |
 |---|---|---|
-| 0.7.x (noch nicht gebaut) | 1 (PIN-Tastenfeld) | ab 1.20.0 |
+| 0.7.x | 1 (PIN-Tastenfeld) | ab 1.20.0 |
 | 0.6.x | 1 (Stellen per langem Tippen, Rückmeldung, Wischen, Verbindungsanzeige; 0.6.1 Diagnose-Sensoren, schlanker) | ab 1.18.0 |
 | 0.5.x | 1 (Klingel-Overlay) | ab 1.16.0 |
 | 0.4.x | 1 (eigene Seiten, Bildschirmschoner, farbige Werte, Kacheln antippbar) | ab 1.15.0 |
