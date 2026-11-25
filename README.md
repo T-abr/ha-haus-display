@@ -134,7 +134,9 @@ Neue Icons: Namen in `tools/icons.txt` eintragen, dann `pip install fonttools &&
 ## Prüfen und veröffentlichen
 
 `esphome config haus-display.yaml` prüft die Konfiguration, `esphome compile haus-display.yaml` baut die Firmware ohne
-Gerät. Bei jedem Push auf `main` baut die CI und legt `haus-display.factory.bin`, `haus-display.ota.bin`,
+Gerät. Bei jedem Push auf `main` baut die CI mit der Version aus `haus-display.yaml`. Für eine neue Firmware-Version
+Actions → „Firmware bauen“ → „Run workflow“ mit Versionssprung patch/minor/major: der Workflow zählt die Version hoch
+(`tools/version.py`, auch die Überschrift hier), committet sie auf `main` und baut. Die CI legt `haus-display.factory.bin`, `haus-display.ota.bin`,
 `manifest.json` und `version.txt` auf den Zweig `firmware`. Von dort kommt die Firmware in die Integration
 (`custom_components/haus_visualisierung/firmware/` in ha-haus-visualisierung), damit das Flashen aus dem Browser
 ohne Zugriff auf dieses private Repository geht.
