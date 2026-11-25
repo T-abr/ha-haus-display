@@ -1,4 +1,4 @@
-# Haus Display 0.6.1
+# Haus Display 0.7.0
 
 ESPHome-Firmware für kleine Wanddisplays, die als **Client der [Haus Visualisierung](https://github.com/T-abr/ha-haus-visualisierung)**
 laufen. Das Display sieht aus wie die Visualisierung (Farben, Roboto, Material Design Icons, Glas-Kacheln) und zeigt
@@ -21,6 +21,7 @@ Integration; neu flashen ist nur bei neuen Bausteinen der Oberfläche nötig.
 
 | ha-haus-display | Protokoll | Haus Visualisierung |
 |---|---|---|
+| 0.7.x | 1 (PIN-Tastenfeld) | ab 1.20.0 |
 | 0.6.x | 1 (Stellen per langem Tippen, Rückmeldung, Wischen, Verbindungsanzeige; 0.6.1 Diagnose-Sensoren, schlanker) | ab 1.18.0 |
 | 0.5.x | 1 (Klingel-Overlay) | ab 1.16.0 |
 | 0.4.x | 1 (eigene Seiten, Bildschirmschoner, farbige Werte, Kacheln antippbar) | ab 1.15.0 |
@@ -91,6 +92,10 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
 - **Klingel** (wie das Overlay am Wandpanel, je Display abschaltbar): Kamerabild (Standbild alle 3 s, von Home
   Assistant verkleinert), Kamera und Uhrzeit, „Tür öffnen“ (zweimal tippen) und „schließt in … s“; weckt das Display
   hell, auch aus dem Schoner und nachts. Tipp daneben oder „Schließen“ schließt es an diesem Display.
+- **PIN** (wenn in der Haus Visualisierung unter Einstellungen → PIN eingerichtet): Geschützte Aktionen (Tür öffnen,
+  verriegeltes Schloss, Alarm aus, Abwesend/Urlaub) öffnen ein Tastenfeld über allem, auch über der Klingel. Die
+  Integration prüft die PIN und führt die Aktion dann aus; danach ist das Display 30 s entsperrt. Die Eingabe geht mit
+  einem Einmalschlüssel verschleiert an Home Assistant. Das X bricht ab.
 - **Helligkeit**: Tag/Nacht aus den Einstellungen (Nacht im Hausmodus „Nacht“, 0 = aus). Berühren macht 30 s hell,
   eine neue Alarm-Meldung ebenfalls (abschaltbar).
 
@@ -114,7 +119,7 @@ Loop-Zeit dauerhaft über etwa 30 ms, wird das Display eng. Das Log steht auf IN
 | `haus-display/skripte.yaml` | Skripte: Tippen (Dienstaufruf), Helligkeit, Wecken, Seiten, Klingel, Protokollprüfung |
 | `haus-display/ablauf.yaml`, `diagnose.yaml` | Intervalle (Uhr, Verbindung, Schoner) und Wecken per Touch; Diagnose-Sensoren |
 | `haus-display/bilder.yaml` | Hintergrund und Klingel-Standbild |
-| `haus-display/oberflaeche/` | LVGL-Grundlage und Stile (`stile.yaml`), obere Ebene: `dock`, `schoner`, `klingel`, `einblendungen` (Regler, Offline, Meldung) |
+| `haus-display/oberflaeche/` | LVGL-Grundlage und Stile (`stile.yaml`), obere Ebene: `dock`, `schoner`, `klingel`, `einblendungen` (Regler, Offline, Meldung), `pin` (Tastenfeld) |
 | `haus-display/seiten/` | Je Seite eine Datei: `start`, `gute_nacht`, `energie`, `klima`, `haus`, `eigen_0`–`eigen_2` |
 | `haus-display/haus_display.h` | Zeichnen: JSON aus den Attributen auf die Widgets, Icon-Tabelle, Protokollversion |
 | `tools/hintergrund.py`, `haus-display/hintergrund.png` | Hintergrund wie in der Visualisierung (Verlauf aus `stile.js`), auf RGB565 gerastert gegen Streifen |

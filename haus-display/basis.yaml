@@ -24,6 +24,7 @@ packages:
   schoner: !include oberflaeche/schoner.yaml
   klingel: !include oberflaeche/klingel.yaml
   einblendungen: !include oberflaeche/einblendungen.yaml
+  pin: !include oberflaeche/pin.yaml
   seite_start: !include seiten/start.yaml
   seite_gute_nacht: !include seiten/gute_nacht.yaml
   seite_energie: !include seiten/energie.yaml

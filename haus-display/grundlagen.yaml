@@ -79,6 +79,10 @@ esphome:
           hd::BELL_NONE = hd::O(id(kl_keine));
           hd::BELL_DOOR = hd::O(id(kl_tuer));
           hd::BELL_DOOR_LBL = hd::O(id(kl_tuer_text));
+          hd::PIN = hd::O(id(pin_feld));
+          hd::PIN_TITLE = hd::O(id(pin_titel));
+          hd::PIN_DOTS = hd::O(id(pin_punkte));
+          hd::PIN_MSG = hd::O(id(pin_text));
           hd::ST_BOX = hd::O(id(stell));
           hd::ST_TITLE = hd::O(id(st_titel));
           hd::ST_VAL = hd::O(id(st_wert));
