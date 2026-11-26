@@ -69,7 +69,7 @@ lvgl:
                 width: 440
                 long_mode: DOT
                 text_align: CENTER
-                text_font: r400_14
+                text_font: r400_15
                 text_color: 0xffb3aa
                 text: ""
             - button:
