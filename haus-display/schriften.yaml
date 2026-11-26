@@ -22,26 +22,8 @@ font:
       type: gfonts
       family: Roboto
       weight: 400
-    id: r400_12
-    size: 12
-    bpp: 4
-    glyphsets: [GF_Latin_Kernel]
-    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
-  - file:
-      type: gfonts
-      family: Roboto
-      weight: 400
     id: r400_13
     size: 13
-    bpp: 4
-    glyphsets: [GF_Latin_Kernel]
-    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
-  - file:
-      type: gfonts
-      family: Roboto
-      weight: 400
-    id: r400_14
-    size: 14
     bpp: 4
     glyphsets: [GF_Latin_Kernel]
     glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
@@ -60,15 +42,6 @@ font:
       weight: 400
     id: r400_16
     size: 16
-    bpp: 4
-    glyphsets: [GF_Latin_Kernel]
-    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
-  - file:
-      type: gfonts
-      family: Roboto
-      weight: 400
-    id: r400_17
-    size: 17
     bpp: 4
     glyphsets: [GF_Latin_Kernel]
     glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]

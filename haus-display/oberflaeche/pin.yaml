@@ -46,7 +46,7 @@ lvgl:
                       widgets:
                         - label:
                             align: CENTER
-                            text_font: mdi_24
+                            styles: symbol_24
                             text_color: 0xffc457
                             text: !lambda return std::string(hd::icon("lock"));
                   - label:
@@ -55,13 +55,12 @@ lvgl:
                       y: -1
                       width: 300
                       long_mode: DOT
-                      text_font: r500_22
+                      styles: wert_22
                       text: ""
                   - label:
                       x: 56
                       y: 27
-                      text_font: r400_14
-                      text_color: 0xa3a9b4
+                      styles: neben_15
                       text: "PIN eingeben"
                   - button:
                       align: TOP_RIGHT
@@ -77,13 +76,13 @@ lvgl:
                       widgets:
                         - label:
                             align: CENTER
-                            text_font: mdi_24
+                            styles: symbol_24
                             text: !lambda return std::string(hd::icon("close"));
                   - label:
                       id: pin_punkte
                       align: TOP_MID
                       y: 58
-                      text_font: r500_22
+                      styles: wert_22
                       text: ""
                   - label:
                       id: pin_text
@@ -92,7 +91,7 @@ lvgl:
                       width: 432
                       text_align: CENTER
                       long_mode: DOT
-                      text_font: r400_14
+                      styles: text_15
                       text_color: 0xff6b5b
                       text: ""
                   - buttonmatrix:

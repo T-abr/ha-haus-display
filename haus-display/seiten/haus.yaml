@@ -21,13 +21,13 @@ lvgl:
         - label:
             x: 18
             y: 14
-            text_font: mdi_24
+            styles: symbol_24
             text_color: 0x5aa0ff
             text: "\U000F068A"
         - label:
             x: 48
             y: 14
-            text_font: r500_22
+            styles: wert_22
             text: "Haus"
         - button:
             id: mode_zuhause
@@ -41,12 +41,12 @@ lvgl:
               - label:
                   x: 14
                   align: LEFT_MID
-                  text_font: mdi_24
+                  styles: symbol_24
                   text: "\U000F0826"
               - label:
                   x: 50
                   align: LEFT_MID
-                  text_font: r500_19
+                  styles: wert_19
                   text: "Zuhause"
             on_click:
               - lambda: |-
@@ -69,12 +69,12 @@ lvgl:
               - label:
                   x: 14
                   align: LEFT_MID
-                  text_font: mdi_24
+                  styles: symbol_24
                   text: "\U000F0594"
               - label:
                   x: 50
                   align: LEFT_MID
-                  text_font: r500_19
+                  styles: wert_19
                   text: "Nacht"
             on_click:
               - lambda: |-
@@ -97,12 +97,12 @@ lvgl:
               - label:
                   x: 14
                   align: LEFT_MID
-                  text_font: mdi_24
+                  styles: symbol_24
                   text: "\U000F0F9B"
               - label:
                   x: 50
                   align: LEFT_MID
-                  text_font: r500_19
+                  styles: wert_19
                   text: "Abwesend"
             on_click:
               - lambda: |-
@@ -125,12 +125,12 @@ lvgl:
               - label:
                   x: 14
                   align: LEFT_MID
-                  text_font: mdi_24
+                  styles: symbol_24
                   text: "\U000F001D"
               - label:
                   x: 50
                   align: LEFT_MID
-                  text_font: r500_19
+                  styles: wert_19
                   text: "Urlaub"
             on_click:
               - lambda: |-
@@ -145,7 +145,7 @@ lvgl:
             id: al_keine
             x: 14
             y: 200
-            text_font: r400_15
+            styles: text_15
             text_color: 0x4fd18b
             text: "Keine Meldungen"
         - label:
@@ -154,7 +154,7 @@ lvgl:
             y: 200
             width: 452
             long_mode: DOT
-            text_font: r400_15
+            styles: text_15
             hidden: true
             text: ""
         - label:
@@ -163,7 +163,7 @@ lvgl:
             y: 230
             width: 452
             long_mode: DOT
-            text_font: r400_15
+            styles: text_15
             hidden: true
             text: ""
         - label:
@@ -172,7 +172,7 @@ lvgl:
             y: 260
             width: 452
             long_mode: DOT
-            text_font: r400_15
+            styles: text_15
             hidden: true
             text: ""
         - label:
@@ -181,7 +181,7 @@ lvgl:
             y: 290
             width: 452
             long_mode: DOT
-            text_font: r400_15
+            styles: text_15
             hidden: true
             text: ""
         - label:
@@ -190,6 +190,6 @@ lvgl:
             y: 326
             width: 452
             long_mode: DOT
-            text_font: r400_15
+            styles: text_15
             text_color: 0x4fd18b
             text: ""

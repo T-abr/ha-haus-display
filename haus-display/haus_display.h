@@ -582,6 +582,38 @@ inline void bell_disarm() {
   text(BELL_DOOR_LBL, "Tür öffnen");
 }
 
+// ---------- Alarm-Vollbild: offener Alarm füllt den Bildschirm, Quittieren und 1 h stumm am Gerät ----------
+static lv_obj_t *ALARM = nullptr, *AL_ICON = nullptr, *AL_TITLE = nullptr, *AL_SUB = nullptr, *AL_MORE = nullptr;
+static std::string ALARM_KEY;  // Schlüssel der gezeigten Meldung (k)
+inline bool alarm_on() { return ALARM && !lv_obj_has_flag(ALARM, LV_OBJ_FLAG_HIDDEN); }
+/** alarm: {k, t, s, i, mehr} | null. true = neue Meldung (Display wecken). */
+inline bool apply_alarm(const std::string &s) {
+  JsonDocument doc;
+  if (!parse(s, doc) || !doc.is<JsonObject>()) {
+    show(ALARM, false);
+    ALARM_KEY.clear();
+    return false;
+  }
+  std::string k = doc["k"] | "";
+  bool neu = k != ALARM_KEY;
+  ALARM_KEY = k;
+  text(AL_ICON, icon(doc["i"] | "alarm-light"));
+  text(AL_TITLE, doc["t"] | "Alarm");
+  text(AL_SUB, doc["s"] | "");
+  int mehr = doc["mehr"] | 0;
+  char buf[40] = "";
+  if (mehr == 1) snprintf(buf, sizeof(buf), "+ 1 weiterer Alarm");
+  else if (mehr > 1) snprintf(buf, sizeof(buf), "+ %d weitere Alarme", mehr);
+  text(AL_MORE, buf);
+  show(ALARM, true);
+  return neu;
+}
+/** Ziel für „Quittieren“ (ok) bzw. „1 h stumm“ (stumm); Rückmeldung, bis die Integration den neuen Stand schickt. */
+inline std::string alarm_tap(const char *act) {
+  text(AL_MORE, "\xe2\x80\xa6");
+  return std::string("alarm:") + act + ":" + ALARM_KEY;
+}
+
 // ---------- PIN-Tastenfeld (wie im Panel): Die Integration entscheidet, wann eine PIN nötig ist, und prüft sie ----------
 static lv_obj_t *PIN = nullptr, *PIN_TITLE = nullptr, *PIN_DOTS = nullptr, *PIN_MSG = nullptr;
 static int PIN_N = 0;               // n der Integration (neue Abfrage)

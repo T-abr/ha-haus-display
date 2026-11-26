@@ -40,8 +40,7 @@ lvgl:
                       text: "--:--"
                   - label:
                       id: sv_datum
-                      text_font: r400_17
-                      text_color: 0xa3a9b4
+                      styles: neben_16
                       text: ""
                   - obj:
                       width: 460
@@ -74,12 +73,11 @@ lvgl:
                           widgets:
                             - label:
                                 id: sv_z0_i
-                                text_font: mdi_20
-                                text_color: 0xa3a9b4
+                                styles: symbol_20_grau
                                 text: "?"
                             - label:
                                 id: sv_z0_t
-                                text_font: r400_17
+                                styles: text_16
                                 text_color: 0xeef2f8
                                 text: ""
                       - obj:
@@ -98,12 +96,11 @@ lvgl:
                           widgets:
                             - label:
                                 id: sv_z1_i
-                                text_font: mdi_20
-                                text_color: 0xa3a9b4
+                                styles: symbol_20_grau
                                 text: "?"
                             - label:
                                 id: sv_z1_t
-                                text_font: r400_17
+                                styles: text_16
                                 text_color: 0xeef2f8
                                 text: ""
                       - obj:
@@ -122,12 +119,11 @@ lvgl:
                           widgets:
                             - label:
                                 id: sv_z2_i
-                                text_font: mdi_20
-                                text_color: 0xa3a9b4
+                                styles: symbol_20_grau
                                 text: "?"
                             - label:
                                 id: sv_z2_t
-                                text_font: r400_17
+                                styles: text_16
                                 text_color: 0xeef2f8
                                 text: ""
                       - obj:
@@ -146,12 +142,11 @@ lvgl:
                           widgets:
                             - label:
                                 id: sv_z3_i
-                                text_font: mdi_20
-                                text_color: 0xa3a9b4
+                                styles: symbol_20_grau
                                 text: "?"
                             - label:
                                 id: sv_z3_t
-                                text_font: r400_17
+                                styles: text_16
                                 text_color: 0xeef2f8
                                 text: ""
                   - obj:
@@ -184,12 +179,11 @@ lvgl:
                           widgets:
                             - label:
                                 id: sv_t0_i
-                                text_font: mdi_20
-                                text_color: 0xa3a9b4
+                                styles: symbol_20_grau
                                 text: "?"
                             - label:
                                 id: sv_t0_t
-                                text_font: r400_16
+                                styles: text_16
                                 text_color: 0xeef2f8
                                 text: ""
                       - obj:
@@ -208,12 +202,11 @@ lvgl:
                           widgets:
                             - label:
                                 id: sv_t1_i
-                                text_font: mdi_20
-                                text_color: 0xa3a9b4
+                                styles: symbol_20_grau
                                 text: "?"
                             - label:
                                 id: sv_t1_t
-                                text_font: r400_16
+                                styles: text_16
                                 text_color: 0xeef2f8
                                 text: ""
                       - obj:
@@ -232,12 +225,11 @@ lvgl:
                           widgets:
                             - label:
                                 id: sv_t2_i
-                                text_font: mdi_20
-                                text_color: 0xa3a9b4
+                                styles: symbol_20_grau
                                 text: "?"
                             - label:
                                 id: sv_t2_t
-                                text_font: r400_16
+                                styles: text_16
                                 text_color: 0xeef2f8
                                 text: ""
                   - obj:
@@ -256,13 +248,11 @@ lvgl:
                       widgets:
                         - label:
                             id: sv_h_i
-                            text_font: mdi_20
-                            text_color: 0xa3a9b4
+                            styles: symbol_20_grau
                             text: "?"
                         - label:
                             id: sv_h_t
-                            text_font: r400_15
-                            text_color: 0xa3a9b4
+                            styles: neben_15
                             text: ""
                   - obj:
                       id: sv_s
@@ -280,11 +270,9 @@ lvgl:
                       widgets:
                         - label:
                             id: sv_s_i
-                            text_font: mdi_20
-                            text_color: 0xa3a9b4
+                            styles: symbol_20_grau
                             text: "?"
                         - label:
                             id: sv_s_t
-                            text_font: r400_15
-                            text_color: 0xa3a9b4
+                            styles: neben_15
                             text: ""

@@ -21,7 +21,7 @@ lvgl:
             id: e0_icon
             x: 18
             y: 14
-            text_font: mdi_24
+            styles: symbol_24
             text_color: 0x5aa0ff
             text: "\U000F056E"
         - label:
@@ -30,14 +30,13 @@ lvgl:
             y: 14
             width: 410
             long_mode: DOT
-            text_font: r500_22
+            styles: wert_22
             text: ""
         - label:
             id: e0_keine
             align: CENTER
             hidden: true
-            text_font: r400_16
-            text_color: 0xa3a9b4
+            styles: neben_16
             text: "Noch keine Entitäten auf dieser Seite"
         - obj:
             id: e0t0
@@ -74,7 +73,7 @@ lvgl:
                     - label:
                         id: e0t0_icon
                         align: CENTER
-                        text_font: mdi_20
+                        styles: symbol_20
                         text: "?"
               - label:
                   id: e0t0_name
@@ -82,8 +81,7 @@ lvgl:
                   y: 0
                   width: 152
                   long_mode: DOT
-                  text_font: r400_13
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: ""
               - label:
                   id: e0t0_value
@@ -91,7 +89,7 @@ lvgl:
                   y: 15
                   width: 152
                   long_mode: DOT
-                  text_font: r500_19
+                  styles: wert_19
                   text: ""
               - label:
                   id: e0t0_sub
@@ -99,8 +97,7 @@ lvgl:
                   y: 52
                   width: 196
                   long_mode: DOT
-                  text_font: r400_15
-                  text_color: 0xa3a9b4
+                  styles: neben_15
                   text: ""
         - obj:
             id: e0t1
@@ -137,7 +134,7 @@ lvgl:
                     - label:
                         id: e0t1_icon
                         align: CENTER
-                        text_font: mdi_20
+                        styles: symbol_20
                         text: "?"
               - label:
                   id: e0t1_name
@@ -145,8 +142,7 @@ lvgl:
                   y: 0
                   width: 152
                   long_mode: DOT
-                  text_font: r400_13
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: ""
               - label:
                   id: e0t1_value
@@ -154,7 +150,7 @@ lvgl:
                   y: 15
                   width: 152
                   long_mode: DOT
-                  text_font: r500_19
+                  styles: wert_19
                   text: ""
               - label:
                   id: e0t1_sub
@@ -162,8 +158,7 @@ lvgl:
                   y: 52
                   width: 196
                   long_mode: DOT
-                  text_font: r400_15
-                  text_color: 0xa3a9b4
+                  styles: neben_15
                   text: ""
         - obj:
             id: e0t2
@@ -200,7 +195,7 @@ lvgl:
                     - label:
                         id: e0t2_icon
                         align: CENTER
-                        text_font: mdi_20
+                        styles: symbol_20
                         text: "?"
               - label:
                   id: e0t2_name
@@ -208,8 +203,7 @@ lvgl:
                   y: 0
                   width: 152
                   long_mode: DOT
-                  text_font: r400_13
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: ""
               - label:
                   id: e0t2_value
@@ -217,7 +211,7 @@ lvgl:
                   y: 15
                   width: 152
                   long_mode: DOT
-                  text_font: r500_19
+                  styles: wert_19
                   text: ""
               - label:
                   id: e0t2_sub
@@ -225,8 +219,7 @@ lvgl:
                   y: 52
                   width: 196
                   long_mode: DOT
-                  text_font: r400_15
-                  text_color: 0xa3a9b4
+                  styles: neben_15
                   text: ""
         - obj:
             id: e0t3
@@ -263,7 +256,7 @@ lvgl:
                     - label:
                         id: e0t3_icon
                         align: CENTER
-                        text_font: mdi_20
+                        styles: symbol_20
                         text: "?"
               - label:
                   id: e0t3_name
@@ -271,8 +264,7 @@ lvgl:
                   y: 0
                   width: 152
                   long_mode: DOT
-                  text_font: r400_13
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: ""
               - label:
                   id: e0t3_value
@@ -280,7 +272,7 @@ lvgl:
                   y: 15
                   width: 152
                   long_mode: DOT
-                  text_font: r500_19
+                  styles: wert_19
                   text: ""
               - label:
                   id: e0t3_sub
@@ -288,8 +280,7 @@ lvgl:
                   y: 52
                   width: 196
                   long_mode: DOT
-                  text_font: r400_15
-                  text_color: 0xa3a9b4
+                  styles: neben_15
                   text: ""
         - obj:
             id: e0t4
@@ -326,7 +317,7 @@ lvgl:
                     - label:
                         id: e0t4_icon
                         align: CENTER
-                        text_font: mdi_20
+                        styles: symbol_20
                         text: "?"
               - label:
                   id: e0t4_name
@@ -334,8 +325,7 @@ lvgl:
                   y: 0
                   width: 152
                   long_mode: DOT
-                  text_font: r400_13
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: ""
               - label:
                   id: e0t4_value
@@ -343,7 +333,7 @@ lvgl:
                   y: 15
                   width: 152
                   long_mode: DOT
-                  text_font: r500_19
+                  styles: wert_19
                   text: ""
               - label:
                   id: e0t4_sub
@@ -351,8 +341,7 @@ lvgl:
                   y: 52
                   width: 196
                   long_mode: DOT
-                  text_font: r400_15
-                  text_color: 0xa3a9b4
+                  styles: neben_15
                   text: ""
         - obj:
             id: e0t5
@@ -389,7 +378,7 @@ lvgl:
                     - label:
                         id: e0t5_icon
                         align: CENTER
-                        text_font: mdi_20
+                        styles: symbol_20
                         text: "?"
               - label:
                   id: e0t5_name
@@ -397,8 +386,7 @@ lvgl:
                   y: 0
                   width: 152
                   long_mode: DOT
-                  text_font: r400_13
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: ""
               - label:
                   id: e0t5_value
@@ -406,7 +394,7 @@ lvgl:
                   y: 15
                   width: 152
                   long_mode: DOT
-                  text_font: r500_19
+                  styles: wert_19
                   text: ""
               - label:
                   id: e0t5_sub
@@ -414,6 +402,5 @@ lvgl:
                   y: 52
                   width: 196
                   long_mode: DOT
-                  text_font: r400_15
-                  text_color: 0xa3a9b4
+                  styles: neben_15
                   text: ""

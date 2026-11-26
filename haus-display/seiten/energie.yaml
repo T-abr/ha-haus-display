@@ -21,13 +21,13 @@ lvgl:
         - label:
             x: 18
             y: 14
-            text_font: mdi_24
+            styles: symbol_24
             text_color: 0xffc457
             text: "\U000F0241"
         - label:
             x: 48
             y: 14
-            text_font: r500_22
+            styles: wert_22
             text: "Energie"
         - obj:
             x: 14
@@ -76,8 +76,7 @@ lvgl:
             id: en_keine
             align: CENTER
             hidden: true
-            text_font: r400_16
-            text_color: 0xa3a9b4
+            styles: neben_16
             text: "Keine Energiedaten eingerichtet"
         - obj:
             x: 194
@@ -95,21 +94,20 @@ lvgl:
               - label:
                   align: TOP_MID
                   y: 10
-                  text_font: mdi_24
+                  styles: symbol_24
                   text_color: 0xffc457
                   text: "\U000F1A73"
               - label:
                   id: en_pv
                   align: CENTER
                   y: 6
-                  text_font: r500_16
+                  styles: wert_16
                   text: "–"
               - label:
                   id: en_pv_n
                   align: BOTTOM_MID
                   y: -12
-                  text_font: r400_12
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: "PV"
         - obj:
             x: 26
@@ -127,21 +125,20 @@ lvgl:
               - label:
                   align: TOP_MID
                   y: 10
-                  text_font: mdi_24
+                  styles: symbol_24
                   text_color: 0xb39cff
                   text: "\U000F0D3E"
               - label:
                   id: en_netz
                   align: CENTER
                   y: 6
-                  text_font: r500_16
+                  styles: wert_16
                   text: "–"
               - label:
                   id: en_netz_n
                   align: BOTTOM_MID
                   y: -12
-                  text_font: r400_12
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: "Netz"
         - obj:
             x: 362
@@ -159,21 +156,20 @@ lvgl:
               - label:
                   align: TOP_MID
                   y: 10
-                  text_font: mdi_24
+                  styles: symbol_24
                   text_color: 0x4fd18b
                   text: "\U000F0080"
               - label:
                   id: en_akku
                   align: CENTER
                   y: 6
-                  text_font: r500_16
+                  styles: wert_16
                   text: "–"
               - label:
                   id: en_akku_n
                   align: BOTTOM_MID
                   y: -12
-                  text_font: r400_12
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: "Akku"
         - obj:
             x: 194
@@ -191,21 +187,20 @@ lvgl:
               - label:
                   align: TOP_MID
                   y: 10
-                  text_font: mdi_24
+                  styles: symbol_24
                   text_color: 0x63c7ff
                   text: "\U000F02DC"
               - label:
                   id: en_haus
                   align: CENTER
                   y: 6
-                  text_font: r500_16
+                  styles: wert_16
                   text: "–"
               - label:
                   id: en_haus_n
                   align: BOTTOM_MID
                   y: -12
-                  text_font: r400_12
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: "Haus"
         - obj:
             x: 14
@@ -219,14 +214,13 @@ lvgl:
                   id: kpi0_n
                   x: 0
                   y: -2
-                  text_font: r400_13
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: ""
               - label:
                   id: kpi0_v
                   x: 0
                   y: 16
-                  text_font: r500_19
+                  styles: wert_19
                   text: ""
         - obj:
             x: 166
@@ -240,14 +234,13 @@ lvgl:
                   id: kpi1_n
                   x: 0
                   y: -2
-                  text_font: r400_13
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: ""
               - label:
                   id: kpi1_v
                   x: 0
                   y: 16
-                  text_font: r500_19
+                  styles: wert_19
                   text: ""
         - obj:
             x: 318
@@ -261,12 +254,11 @@ lvgl:
                   id: kpi2_n
                   x: 0
                   y: -2
-                  text_font: r400_13
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: ""
               - label:
                   id: kpi2_v
                   x: 0
                   y: 16
-                  text_font: r500_19
+                  styles: wert_19
                   text: ""
