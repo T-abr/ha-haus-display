@@ -28,8 +28,7 @@ lvgl:
             id: datum
             x: 20
             y: 80
-            text_font: r400_15
-            text_color: 0xa3a9b4
+            styles: neben_15
             text: ""
         - obj:
             id: w_chip
@@ -45,21 +44,20 @@ lvgl:
                   id: w_icon
                   x: 10
                   align: LEFT_MID
-                  text_font: mdi_20
+                  styles: symbol_20
                   text_color: 0xffc457
                   text: "?"
               - label:
                   id: w_temp
                   x: 40
                   align: LEFT_MID
-                  text_font: r400_17
+                  styles: text_16
                   text: ""
               - label:
                   id: w_more
                   x: -12
                   align: RIGHT_MID
-                  text_font: r400_13
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: ""
         - button:
             id: m_chip
@@ -75,14 +73,14 @@ lvgl:
                   id: m_icon
                   x: 10
                   align: LEFT_MID
-                  text_font: mdi_20
+                  styles: symbol_20
                   text_color: 0x4fd18b
                   text: "?"
               - label:
                   id: m_name
                   x: 40
                   align: LEFT_MID
-                  text_font: r400_17
+                  styles: text_16
                   text: ""
             on_click:
               - lvgl.page.show: seite_haus
@@ -140,14 +138,13 @@ lvgl:
                     - label:
                         id: t0_icon
                         align: CENTER
-                        text_font: mdi_20
+                        styles: symbol_20
                         text: "?"
               - label:
                   id: t0_name
                   x: 44
                   y: 0
-                  text_font: r400_13
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: ""
               - label:
                   id: t0_value
@@ -155,7 +152,7 @@ lvgl:
                   y: 15
                   width: 150
                   long_mode: DOT
-                  text_font: r500_19
+                  styles: wert_19
                   text: ""
               - label:
                   id: t0_sub
@@ -163,8 +160,7 @@ lvgl:
                   y: 38
                   width: 196
                   long_mode: DOT
-                  text_font: r400_15
-                  text_color: 0xa3a9b4
+                  styles: neben_15
                   text: ""
               - bar:
                   id: t0_bar
@@ -188,8 +184,7 @@ lvgl:
                   y: 64
                   width: 196
                   long_mode: DOT
-                  text_font: r400_13
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: ""
         - obj:
             id: t1
@@ -245,14 +240,13 @@ lvgl:
                     - label:
                         id: t1_icon
                         align: CENTER
-                        text_font: mdi_20
+                        styles: symbol_20
                         text: "?"
               - label:
                   id: t1_name
                   x: 44
                   y: 0
-                  text_font: r400_13
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: ""
               - label:
                   id: t1_value
@@ -260,7 +254,7 @@ lvgl:
                   y: 15
                   width: 150
                   long_mode: DOT
-                  text_font: r500_19
+                  styles: wert_19
                   text: ""
               - label:
                   id: t1_sub
@@ -268,8 +262,7 @@ lvgl:
                   y: 38
                   width: 196
                   long_mode: DOT
-                  text_font: r400_15
-                  text_color: 0xa3a9b4
+                  styles: neben_15
                   text: ""
               - bar:
                   id: t1_bar
@@ -293,8 +286,7 @@ lvgl:
                   y: 64
                   width: 196
                   long_mode: DOT
-                  text_font: r400_13
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: ""
         - obj:
             id: t2
@@ -350,14 +342,13 @@ lvgl:
                     - label:
                         id: t2_icon
                         align: CENTER
-                        text_font: mdi_20
+                        styles: symbol_20
                         text: "?"
               - label:
                   id: t2_name
                   x: 44
                   y: 0
-                  text_font: r400_13
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: ""
               - label:
                   id: t2_value
@@ -365,7 +356,7 @@ lvgl:
                   y: 15
                   width: 150
                   long_mode: DOT
-                  text_font: r500_19
+                  styles: wert_19
                   text: ""
               - label:
                   id: t2_sub
@@ -373,8 +364,7 @@ lvgl:
                   y: 38
                   width: 196
                   long_mode: DOT
-                  text_font: r400_15
-                  text_color: 0xa3a9b4
+                  styles: neben_15
                   text: ""
               - bar:
                   id: t2_bar
@@ -398,8 +388,7 @@ lvgl:
                   y: 64
                   width: 196
                   long_mode: DOT
-                  text_font: r400_13
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: ""
         - obj:
             id: t3
@@ -455,14 +444,13 @@ lvgl:
                     - label:
                         id: t3_icon
                         align: CENTER
-                        text_font: mdi_20
+                        styles: symbol_20
                         text: "?"
               - label:
                   id: t3_name
                   x: 44
                   y: 0
-                  text_font: r400_13
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: ""
               - label:
                   id: t3_value
@@ -470,7 +458,7 @@ lvgl:
                   y: 15
                   width: 150
                   long_mode: DOT
-                  text_font: r500_19
+                  styles: wert_19
                   text: ""
               - label:
                   id: t3_sub
@@ -478,8 +466,7 @@ lvgl:
                   y: 38
                   width: 196
                   long_mode: DOT
-                  text_font: r400_15
-                  text_color: 0xa3a9b4
+                  styles: neben_15
                   text: ""
               - bar:
                   id: t3_bar
@@ -503,8 +490,7 @@ lvgl:
                   y: 64
                   width: 196
                   long_mode: DOT
-                  text_font: r400_13
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: ""
         - obj:
             id: hint
@@ -526,7 +512,7 @@ lvgl:
                   id: hint_icon
                   x: 14
                   align: LEFT_MID
-                  text_font: mdi_24
+                  styles: symbol_24
                   text: "?"
               - label:
                   id: hint_title
@@ -534,7 +520,7 @@ lvgl:
                   y: 8
                   width: 280
                   long_mode: DOT
-                  text_font: r500_16
+                  styles: wert_16
                   text: ""
               - label:
                   id: hint_sub
@@ -542,8 +528,7 @@ lvgl:
                   y: 29
                   width: 280
                   long_mode: DOT
-                  text_font: r400_13
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: ""
               - button:
                   id: hint_btn
@@ -555,7 +540,7 @@ lvgl:
                     - label:
                         id: hint_btn_label
                         align: CENTER
-                        text_font: r400_14
+                        styles: text_15
                         text: ""
                   on_click:
                     - lambda: |-

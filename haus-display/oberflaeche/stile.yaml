@@ -78,3 +78,34 @@ lvgl:
       shadow_width: 0
       radius: 14
       text_color: 0xa3a9b4
+    # Schriftstile für Labels: Schrift (und Nebentext-Grau) einmal als gemeinsamer Stil statt je Widget.
+    # text_* normaler Text, neben_* grauer Nebentext, wert_* Werte (Roboto 500), symbol_* MDI-Symbole.
+    # Abweichende Farben stehen weiter am Label; haus_display.h färbt zur Laufzeit lokal darüber.
+    - id: text_13
+      text_font: r400_13
+    - id: text_15
+      text_font: r400_15
+    - id: text_16
+      text_font: r400_16
+    - id: neben_13
+      text_font: r400_13
+      text_color: 0xa3a9b4
+    - id: neben_15
+      text_font: r400_15
+      text_color: 0xa3a9b4
+    - id: neben_16
+      text_font: r400_16
+      text_color: 0xa3a9b4
+    - id: wert_16
+      text_font: r500_16
+    - id: wert_19
+      text_font: r500_19
+    - id: wert_22
+      text_font: r500_22
+    - id: symbol_20
+      text_font: mdi_20
+    - id: symbol_20_grau
+      text_font: mdi_20
+      text_color: 0xa3a9b4
+    - id: symbol_24
+      text_font: mdi_24

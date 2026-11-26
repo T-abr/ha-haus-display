@@ -33,11 +33,11 @@ lvgl:
                   - label:
                       align: TOP_MID
                       y: 2
-                      text_font: mdi_24
+                      styles: symbol_24
                       text: "\U000F056E"
                   - label:
                       align: BOTTOM_MID
-                      text_font: r400_13
+                      styles: text_13
                       text: "Start"
                 on_click:
                   - lvgl.page.show: seite_start
@@ -51,11 +51,11 @@ lvgl:
                   - label:
                       align: TOP_MID
                       y: 2
-                      text_font: mdi_24
+                      styles: symbol_24
                       text: "\U000F0241"
                   - label:
                       align: BOTTOM_MID
-                      text_font: r400_13
+                      styles: text_13
                       text: "Energie"
                 on_click:
                   - lvgl.page.show: seite_energie
@@ -69,11 +69,11 @@ lvgl:
                   - label:
                       align: TOP_MID
                       y: 2
-                      text_font: mdi_24
+                      styles: symbol_24
                       text: "\U000F050F"
                   - label:
                       align: BOTTOM_MID
-                      text_font: r400_13
+                      styles: text_13
                       text: "Klima"
                 on_click:
                   - lvgl.page.show: seite_klima
@@ -87,11 +87,11 @@ lvgl:
                   - label:
                       align: TOP_MID
                       y: 2
-                      text_font: mdi_24
+                      styles: symbol_24
                       text: "\U000F068A"
                   - label:
                       align: BOTTOM_MID
-                      text_font: r400_13
+                      styles: text_13
                       text: "Haus"
                 on_click:
                   - lvgl.page.show: seite_haus
@@ -106,7 +106,7 @@ lvgl:
                       id: dock_e0_icon
                       align: TOP_MID
                       y: 2
-                      text_font: mdi_24
+                      styles: symbol_24
                       text: "\U000F056E"
                   - label:
                       id: dock_e0_name
@@ -114,7 +114,7 @@ lvgl:
                       width: 84
                       long_mode: DOT
                       text_align: CENTER
-                      text_font: r400_13
+                      styles: text_13
                       text: ""
                 on_click:
                   - lvgl.page.show: seite_eigen_0
@@ -129,7 +129,7 @@ lvgl:
                       id: dock_e1_icon
                       align: TOP_MID
                       y: 2
-                      text_font: mdi_24
+                      styles: symbol_24
                       text: "\U000F056E"
                   - label:
                       id: dock_e1_name
@@ -137,7 +137,7 @@ lvgl:
                       width: 84
                       long_mode: DOT
                       text_align: CENTER
-                      text_font: r400_13
+                      styles: text_13
                       text: ""
                 on_click:
                   - lvgl.page.show: seite_eigen_1
@@ -152,7 +152,7 @@ lvgl:
                       id: dock_e2_icon
                       align: TOP_MID
                       y: 2
-                      text_font: mdi_24
+                      styles: symbol_24
                       text: "\U000F056E"
                   - label:
                       id: dock_e2_name
@@ -160,7 +160,7 @@ lvgl:
                       width: 84
                       long_mode: DOT
                       text_align: CENTER
-                      text_font: r400_13
+                      styles: text_13
                       text: ""
                 on_click:
                   - lvgl.page.show: seite_eigen_2

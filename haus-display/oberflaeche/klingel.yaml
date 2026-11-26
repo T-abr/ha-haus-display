@@ -48,7 +48,7 @@ lvgl:
                         - label:
                             id: kl_icon
                             align: CENTER
-                            text_font: mdi_24
+                            styles: symbol_24
                             text_color: 0x5aa0ff
                             text: ""
                   - label:
@@ -57,7 +57,7 @@ lvgl:
                       y: -1
                       width: 300
                       long_mode: DOT
-                      text_font: r500_22
+                      styles: wert_22
                       text: "Es klingelt"
                   - label:
                       id: kl_sub
@@ -65,8 +65,7 @@ lvgl:
                       y: 27
                       width: 300
                       long_mode: DOT
-                      text_font: r400_14
-                      text_color: 0xa3a9b4
+                      styles: neben_15
                       text: ""
                   - button:
                       align: TOP_RIGHT
@@ -79,7 +78,7 @@ lvgl:
                       widgets:
                         - label:
                             align: CENTER
-                            text_font: mdi_24
+                            styles: symbol_24
                             text: !lambda return std::string(hd::icon("close"));
                   - obj:
                       x: 0
@@ -98,8 +97,7 @@ lvgl:
                         - label:
                             id: kl_keine
                             align: CENTER
-                            text_font: r400_15
-                            text_color: 0xa3a9b4
+                            styles: neben_15
                             text: ""
                         - image:
                             id: kl_bild
@@ -110,8 +108,7 @@ lvgl:
                       id: kl_zeit
                       align: TOP_RIGHT
                       y: 310
-                      text_font: r400_13
-                      text_color: 0xa3a9b4
+                      styles: neben_13
                       text: ""
                   - button:
                       id: kl_tuer
@@ -131,7 +128,7 @@ lvgl:
                             width: 190
                             text_align: CENTER
                             long_mode: WRAP
-                            text_font: r500_16
+                            styles: wert_16
                             text: "Tür öffnen"
                   - button:
                       align: BOTTOM_RIGHT
@@ -147,6 +144,6 @@ lvgl:
                       widgets:
                         - label:
                             align: CENTER
-                            text_font: r500_16
+                            styles: wert_16
                             text_color: 0x06142b
                             text: "Schließen"

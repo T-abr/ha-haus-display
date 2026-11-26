@@ -19,20 +19,19 @@ lvgl:
             widgets:
               - label:
                   align: CENTER
-                  text_font: mdi_24
+                  styles: symbol_24
                   text_color: 0xffc457
                   text: "\U000F0594"
         - label:
             x: 72
             y: 12
-            text_font: r500_22
+            styles: wert_22
             text: "Gute Nacht"
         - label:
             id: gn_sub
             x: 72
             y: 40
-            text_font: r400_14
-            text_color: 0xa3a9b4
+            styles: neben_15
             text: ""
         - obj:
             id: gn0
@@ -48,7 +47,7 @@ lvgl:
                   id: gn0_icon
                   x: 0
                   align: LEFT_MID
-                  text_font: mdi_20
+                  styles: symbol_20
                   text_color: 0xffc457
                   text: "?"
               - label:
@@ -57,7 +56,7 @@ lvgl:
                   y: -1
                   width: 290
                   long_mode: DOT
-                  text_font: r400_16
+                  styles: text_16
                   text: ""
               - label:
                   id: gn0_sub
@@ -65,8 +64,7 @@ lvgl:
                   y: 19
                   width: 290
                   long_mode: DOT
-                  text_font: r400_13
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: ""
               - button:
                   id: gn0_btn
@@ -77,7 +75,7 @@ lvgl:
                     - label:
                         id: gn0_btn_label
                         align: CENTER
-                        text_font: r400_14
+                        styles: text_15
                         text: ""
                   on_click:
                     - lambda: if (!hd::GN_TARGET[0].empty()) id(haus_tippen).execute(hd::GN_TARGET[0]);
@@ -95,7 +93,7 @@ lvgl:
                   id: gn1_icon
                   x: 0
                   align: LEFT_MID
-                  text_font: mdi_20
+                  styles: symbol_20
                   text_color: 0xffc457
                   text: "?"
               - label:
@@ -104,7 +102,7 @@ lvgl:
                   y: -1
                   width: 290
                   long_mode: DOT
-                  text_font: r400_16
+                  styles: text_16
                   text: ""
               - label:
                   id: gn1_sub
@@ -112,8 +110,7 @@ lvgl:
                   y: 19
                   width: 290
                   long_mode: DOT
-                  text_font: r400_13
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: ""
               - button:
                   id: gn1_btn
@@ -124,7 +121,7 @@ lvgl:
                     - label:
                         id: gn1_btn_label
                         align: CENTER
-                        text_font: r400_14
+                        styles: text_15
                         text: ""
                   on_click:
                     - lambda: if (!hd::GN_TARGET[1].empty()) id(haus_tippen).execute(hd::GN_TARGET[1]);
@@ -142,7 +139,7 @@ lvgl:
                   id: gn2_icon
                   x: 0
                   align: LEFT_MID
-                  text_font: mdi_20
+                  styles: symbol_20
                   text_color: 0xffc457
                   text: "?"
               - label:
@@ -151,7 +148,7 @@ lvgl:
                   y: -1
                   width: 290
                   long_mode: DOT
-                  text_font: r400_16
+                  styles: text_16
                   text: ""
               - label:
                   id: gn2_sub
@@ -159,8 +156,7 @@ lvgl:
                   y: 19
                   width: 290
                   long_mode: DOT
-                  text_font: r400_13
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: ""
               - button:
                   id: gn2_btn
@@ -171,7 +167,7 @@ lvgl:
                     - label:
                         id: gn2_btn_label
                         align: CENTER
-                        text_font: r400_14
+                        styles: text_15
                         text: ""
                   on_click:
                     - lambda: if (!hd::GN_TARGET[2].empty()) id(haus_tippen).execute(hd::GN_TARGET[2]);
@@ -189,7 +185,7 @@ lvgl:
                   id: gn3_icon
                   x: 0
                   align: LEFT_MID
-                  text_font: mdi_20
+                  styles: symbol_20
                   text_color: 0xffc457
                   text: "?"
               - label:
@@ -198,7 +194,7 @@ lvgl:
                   y: -1
                   width: 290
                   long_mode: DOT
-                  text_font: r400_16
+                  styles: text_16
                   text: ""
               - label:
                   id: gn3_sub
@@ -206,8 +202,7 @@ lvgl:
                   y: 19
                   width: 290
                   long_mode: DOT
-                  text_font: r400_13
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: ""
               - button:
                   id: gn3_btn
@@ -218,7 +213,7 @@ lvgl:
                     - label:
                         id: gn3_btn_label
                         align: CENTER
-                        text_font: r400_14
+                        styles: text_15
                         text: ""
                   on_click:
                     - lambda: if (!hd::GN_TARGET[3].empty()) id(haus_tippen).execute(hd::GN_TARGET[3]);
@@ -236,7 +231,7 @@ lvgl:
                   id: gn4_icon
                   x: 0
                   align: LEFT_MID
-                  text_font: mdi_20
+                  styles: symbol_20
                   text_color: 0xffc457
                   text: "?"
               - label:
@@ -245,7 +240,7 @@ lvgl:
                   y: -1
                   width: 290
                   long_mode: DOT
-                  text_font: r400_16
+                  styles: text_16
                   text: ""
               - label:
                   id: gn4_sub
@@ -253,8 +248,7 @@ lvgl:
                   y: 19
                   width: 290
                   long_mode: DOT
-                  text_font: r400_13
-                  text_color: 0xa3a9b4
+                  styles: neben_13
                   text: ""
               - button:
                   id: gn4_btn
@@ -265,7 +259,7 @@ lvgl:
                     - label:
                         id: gn4_btn_label
                         align: CENTER
-                        text_font: r400_14
+                        styles: text_15
                         text: ""
                   on_click:
                     - lambda: if (!hd::GN_TARGET[4].empty()) id(haus_tippen).execute(hd::GN_TARGET[4]);
@@ -273,8 +267,7 @@ lvgl:
             id: gn_more
             x: 16
             y: 336
-            text_font: r400_12
-            text_color: 0xa3a9b4
+            styles: neben_13
             text: ""
         - button:
             x: 14
@@ -285,7 +278,7 @@ lvgl:
             widgets:
               - label:
                   align: CENTER
-                  text_font: r400_15
+                  styles: text_15
                   text: "Abbrechen"
             on_click:
               - lambda: hd::PENDING_MODE.clear();
@@ -299,7 +292,7 @@ lvgl:
             widgets:
               - label:
                   align: CENTER
-                  text_font: r400_15
+                  styles: text_15
                   text: "Alles schließen"
             on_click:
               - script.execute:
@@ -318,7 +311,7 @@ lvgl:
               - label:
                   id: gn_go_label
                   align: CENTER
-                  text_font: r500_16
+                  styles: wert_16
                   text_color: 0x06142b
                   text: "Nacht einschalten"
             on_click:
