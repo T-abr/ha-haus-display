@@ -1,0 +1,107 @@
+# Haus Display – Obere Ebene: Alarm-Vollbild (Bereich `alarm`).
+# Teil von haus-display/basis.yaml (ESPHome-Paket). Liegt über Seiten und Schoner, unter Klingel und PIN-Tastenfeld.
+# Schließt nur über „Quittieren“ oder „1 h stumm“: die Integration schickt danach den nächsten Alarm oder null.
+lvgl:
+  top_layer:
+    widgets:
+      - obj:
+          id: alarm_feld
+          width: 480
+          height: 480
+          align: CENTER
+          hidden: true
+          bg_color: 0x5c1410
+          bg_opa: COVER
+          border_width: 0
+          radius: 0
+          pad_all: 0
+          scrollable: false
+          widgets:
+            - obj:
+                align: TOP_MID
+                y: 44
+                width: 76
+                height: 76
+                radius: 38
+                bg_color: 0xffffff
+                bg_opa: 16%
+                border_width: 0
+                pad_all: 0
+                clickable: false
+                scrollable: false
+                widgets:
+                  - label:
+                      id: al_icon
+                      align: CENTER
+                      text_font: mdi_24
+                      text: ""
+            - label:
+                align: TOP_MID
+                y: 136
+                text_font: r500_16
+                text_color: 0xffb3aa
+                text: "ALARM"
+            - label:
+                id: al_titel
+                align: TOP_MID
+                y: 166
+                width: 440
+                height: 58
+                long_mode: DOT
+                text_align: CENTER
+                text_font: r500_22
+                text: ""
+            - label:
+                id: al_sub
+                align: TOP_MID
+                y: 232
+                width: 440
+                height: 42
+                long_mode: DOT
+                text_align: CENTER
+                text_font: r400_16
+                text_color: 0xffd6d0
+                text: ""
+            - label:
+                id: al_mehr
+                align: TOP_MID
+                y: 288
+                width: 440
+                long_mode: DOT
+                text_align: CENTER
+                text_font: r400_15
+                text_color: 0xffb3aa
+                text: ""
+            - button:
+                align: BOTTOM_LEFT
+                x: 16
+                y: -16
+                width: 216
+                height: 72
+                styles: knopf
+                on_click:
+                  - lambda: id(haus_tippen).execute(hd::alarm_tap("stumm"));
+                widgets:
+                  - label:
+                      align: CENTER
+                      text_font: r500_16
+                      text: "1 h stumm"
+            - button:
+                align: BOTTOM_RIGHT
+                x: -16
+                y: -16
+                width: 216
+                height: 72
+                radius: 12
+                bg_color: 0xffffff
+                bg_opa: COVER
+                border_width: 0
+                shadow_width: 0
+                on_click:
+                  - lambda: id(haus_tippen).execute(hd::alarm_tap("ok"));
+                widgets:
+                  - label:
+                      align: CENTER
+                      text_font: r500_16
+                      text_color: 0x8a1d16
+                      text: "Quittieren"

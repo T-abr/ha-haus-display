@@ -22,6 +22,7 @@ packages:
   stile: !include oberflaeche/stile.yaml
   dock: !include oberflaeche/dock.yaml
   schoner: !include oberflaeche/schoner.yaml
+  alarm: !include oberflaeche/alarm.yaml
   klingel: !include oberflaeche/klingel.yaml
   einblendungen: !include oberflaeche/einblendungen.yaml
   pin: !include oberflaeche/pin.yaml
