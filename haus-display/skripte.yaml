@@ -1,4 +1,4 @@
-# Haus Display – Skripte: Tippen, Hallo, Helligkeit, Wecken, Seiten, Klingel, Protokollprüfung.
+# Haus Display – Skripte: Tippen, Hallo, Helligkeit, Wecken (Berührung, Alarm, Bewegung), Seiten, Klingel, Protokollprüfung.
 # Teil von haus-display/basis.yaml (ESPHome-Paket).
 script:
   # Tipp an die Integration melden (Dienst haus_visualisierung.display_tap)
@@ -56,6 +56,24 @@ script:
           call.set_brightness(std::max(hd::BRIGHT_DAY, 30) / 100.0f);
           call.perform();
       - delay: 30s
+      - script.execute: haus_helligkeit
+
+  # Bewegungsmelder (Bereich wecken): Schoner aus, Helligkeit h für s Sekunden, zählt wie eine Berührung
+  - id: haus_bewegung
+    mode: restart
+    parameters:
+      h: int
+      s: int
+    then:
+      - lambda: |-
+          lv_display_trig_activity(nullptr);
+          hd::show(hd::SAVER, false);
+          if (hd::bell_on() || hd::pin_on() || hd::alarm_on()) return;  // die sind ohnehin hell
+          auto call = id(haus_licht).make_call();
+          call.set_state(true);
+          call.set_brightness(std::max(h, 10) / 100.0f);
+          call.perform();
+      - delay: !lambda return std::max(s, 5) * 1000;
       - script.execute: haus_helligkeit
 
   # Wischen überspringt Seiten, die nicht im Dock stehen (Gute Nacht immer)

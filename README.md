@@ -21,6 +21,7 @@ Integration; neu flashen ist nur bei neuen Bausteinen der Oberfläche nötig.
 
 | ha-haus-display | Protokoll | Haus Visualisierung |
 |---|---|---|
+| 0.9.x | 1 (Wecken über Bewegungsmelder, Popups für kurze Meldungen) | ab 2.4.0 |
 | 0.8.x | 1 (Alarm-Vollbild mit Quittieren und 1 h stumm) | ab 1.22.0 |
 | 0.7.x | 1 (PIN-Tastenfeld) | ab 1.20.0 |
 | 0.6.x | 1 (Stellen per langem Tippen, Rückmeldung, Wischen, Verbindungsanzeige; 0.6.1 Diagnose-Sensoren, schlanker) | ab 1.18.0 |
@@ -85,6 +86,11 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
 - **Haus**: Hausmodus umschalten (vor Nacht/Abwesend erst der Gute-Nacht-Check), Meldungen, fertige Geräte.
 - **Eigene Seiten**: bis zu drei, je bis zu sechs Entitäten mit Name und Symbol (in der Haus Visualisierung unter
   Einstellungen → Displays); Tipp schaltet bzw. löst aus. Das Dock teilt sich die Breite, wenn mehr als vier Seiten an sind.
+  Hat das Display einen Raum, ist die erste davon die Raumseite (Temperatur, Feuchte, Licht, Rollos), von der
+  Integration zusammengestellt.
+- **Popups** (ab 0.9.0, je Display abschaltbar): kurze Meldungen wie „Waschmaschine fertig“ oder neue Warnungen als
+  kleine Karte über dem Dock mit „OK“; weitere warten dahinter. Liegt über Seiten und Schoner, unter Alarm, Klingel
+  und PIN, und weckt das Display (außer im Hausmodus „Nacht“).
 - **Bildschirmschoner** (in den Einstellungen einschaltbar): nach der eingestellten Zeit ohne Berührung große Uhr,
   Wetter, PV, Hausmodus, Müll und Termine, fertige Geräte und Meldungen, gedimmt; Tippen weckt.
 - **Bedienung**: Tipp auf eine schaltbare Kachel zeigt sofort „…“, bis der neue Zustand kommt. Langer Druck auf ein
@@ -98,7 +104,8 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
   Integration prüft die PIN und führt die Aktion dann aus; danach ist das Display 30 s entsperrt. Die Eingabe geht mit
   einem Einmalschlüssel verschleiert an Home Assistant. Das X bricht ab.
 - **Helligkeit**: Tag/Nacht aus den Einstellungen (Nacht im Hausmodus „Nacht“, 0 = aus). Berühren macht 30 s hell,
-  eine neue Alarm-Meldung ebenfalls (abschaltbar).
+  eine neue Alarm-Meldung ebenfalls (abschaltbar). Mit Bewegungsmelder (ab 0.9.0, in der Integration je Display
+  gewählt) wird das Display hell und verlässt den Schoner, sobald jemand in den Raum kommt.
 
 ## Diagnose
 
@@ -120,7 +127,7 @@ Loop-Zeit dauerhaft über etwa 30 ms, wird das Display eng. Das Log steht auf IN
 | `haus-display/skripte.yaml` | Skripte: Tippen (Dienstaufruf), Helligkeit, Wecken, Seiten, Klingel, Protokollprüfung |
 | `haus-display/ablauf.yaml`, `diagnose.yaml` | Intervalle (Uhr, Verbindung, Schoner) und Wecken per Touch; Diagnose-Sensoren |
 | `haus-display/bilder.yaml` | Hintergrund und Klingel-Standbild |
-| `haus-display/oberflaeche/` | LVGL-Grundlage und Stile (`stile.yaml`, auch die Schriftstile `text_*`, `neben_*`, `wert_*`, `symbol_*` für Labels), obere Ebene: `dock`, `schoner`, `alarm` (Vollbild), `klingel`, `einblendungen` (Regler, Offline, Meldung), `pin` (Tastenfeld) |
+| `haus-display/oberflaeche/` | LVGL-Grundlage und Stile (`stile.yaml`, auch die Schriftstile `text_*`, `neben_*`, `wert_*`, `symbol_*` für Labels), obere Ebene: `dock`, `schoner`, `popup` (kurze Meldungen), `alarm` (Vollbild), `klingel`, `einblendungen` (Regler, Offline, Meldung), `pin` (Tastenfeld) |
 | `haus-display/seiten/` | Je Seite eine Datei: `start`, `gute_nacht`, `energie`, `klima`, `haus`, `eigen_0`–`eigen_2` |
 | `haus-display/haus_display.h` | Zeichnen: JSON aus den Attributen auf die Widgets, Icon-Tabelle, Protokollversion |
 | `tools/hintergrund.py`, `haus-display/hintergrund.png` | Hintergrund wie in der Visualisierung (Verlauf aus `stile.js`), auf RGB565 gerastert gegen Streifen |

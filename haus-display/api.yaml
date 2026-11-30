@@ -51,6 +51,11 @@ api:
             } else if (bereich == "alarm") {
               if (hd::apply_alarm(x)) id(haus_wecken).execute();
               else id(haus_helligkeit).execute();
+            } else if (bereich == "wecken") {
+              int h = 0, s = 0;
+              if (hd::apply_wake(x, h, s)) id(haus_bewegung).execute(h, s);
+            } else if (bereich == "popup") {
+              if (hd::apply_popup(x)) id(haus_wecken).execute();
             } else if (bereich == "pin") {
               if (hd::apply_pin(x)) id(haus_wecken).execute();
             } else if (bereich == "eigene") {

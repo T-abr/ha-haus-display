@@ -614,6 +614,51 @@ inline std::string alarm_tap(const char *act) {
   return std::string("alarm:") + act + ":" + ALARM_KEY;
 }
 
+// ---------- Wecken über Bewegungsmelder: Die Integration schickt {n, h, s}, solange der Melder an ist ----------
+static int WAKE_N = 0;  // zuletzt gesehenes n
+/** wecken: {n, h, s} | null. true = neues n (Display mit Helligkeit h für s Sekunden wecken). */
+inline bool apply_wake(const std::string &s, int &h, int &secs) {
+  JsonDocument doc;
+  if (!parse(s, doc) || !doc.is<JsonObject>()) return false;
+  int n = doc["n"] | 0;
+  if (n == WAKE_N) return false;
+  WAKE_N = n;
+  h = doc["h"] | BRIGHT_DAY;
+  secs = doc["s"] | 60;
+  return true;
+}
+
+// ---------- Popup: kurze Meldung mit „OK“ über dem Dock ----------
+static lv_obj_t *POPUP = nullptr, *PU_ICON = nullptr, *PU_TITLE = nullptr, *PU_SUB = nullptr, *PU_MORE = nullptr;
+static int POPUP_N = 0;  // n des gezeigten Popups
+/** popup: {n, i, f, t, s, mehr, wecken} | null. true = neues Popup, das wecken soll. */
+inline bool apply_popup(const std::string &s) {
+  JsonDocument doc;
+  if (!parse(s, doc) || !doc.is<JsonObject>()) {
+    show(POPUP, false);
+    return false;
+  }
+  int n = doc["n"] | 0;
+  bool neu = n != POPUP_N;
+  POPUP_N = n;
+  text(PU_ICON, icon(doc["i"] | "bell-alert"));
+  fg(PU_ICON, color(doc["f"], C_WARM));
+  text(PU_TITLE, doc["t"] | "");
+  text(PU_SUB, doc["s"] | "");
+  int mehr = doc["mehr"] | 0;
+  char buf[32] = "";
+  if (mehr == 1) snprintf(buf, sizeof(buf), "+ 1 weitere Meldung");
+  else if (mehr > 1) snprintf(buf, sizeof(buf), "+ %d weitere Meldungen", mehr);
+  text(PU_MORE, buf);
+  show(POPUP, true);
+  return neu && (doc["wecken"] | false);
+}
+/** „OK“: sofort ausblenden (das nächste kommt von der Integration) und das Ziel popup:ok:<n> liefern. */
+inline std::string popup_ok() {
+  show(POPUP, false);
+  return "popup:ok:" + std::to_string(POPUP_N);
+}
+
 // ---------- PIN-Tastenfeld (wie im Panel): Die Integration entscheidet, wann eine PIN nötig ist, und prüft sie ----------
 static lv_obj_t *PIN = nullptr, *PIN_TITLE = nullptr, *PIN_DOTS = nullptr, *PIN_MSG = nullptr;
 static int PIN_N = 0;               // n der Integration (neue Abfrage)
