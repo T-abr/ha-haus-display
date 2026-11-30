@@ -1,0 +1,73 @@
+# Haus Display – Obere Ebene: Popup für kurze Meldungen (Bereich `popup`, z. B. „Waschmaschine fertig“).
+# Teil von haus-display/basis.yaml (ESPHome-Paket). Liegt über Seiten und Schoner, unter Alarm, Klingel und PIN.
+# Nur die Karte über dem Dock, der Rest des Bildschirms bleibt bedienbar. „OK“ blendet sofort aus und meldet
+# popup:ok:<n>; die Integration schickt danach das nächste Popup oder null.
+lvgl:
+  top_layer:
+    widgets:
+      - obj:
+          id: popup_feld
+          align: BOTTOM_MID
+          y: -80
+          width: 448
+          height: 100
+          hidden: true
+          bg_color: 0x1c2233
+          bg_opa: COVER
+          border_color: 0xffffff
+          border_opa: 12%
+          border_width: 1
+          radius: 18
+          pad_all: 12
+          scrollable: false
+          widgets:
+            - obj:
+                id: pu_feld
+                align: LEFT_MID
+                width: 48
+                height: 48
+                styles: symbolfeld
+                clickable: false
+                scrollable: false
+                widgets:
+                  - label:
+                      id: pu_icon
+                      align: CENTER
+                      styles: symbol_24
+                      text: ""
+            - label:
+                id: pu_titel
+                x: 62
+                y: 4
+                width: 250
+                long_mode: DOT
+                styles: wert_16
+                text: ""
+            - label:
+                id: pu_sub
+                x: 62
+                y: 30
+                width: 250
+                long_mode: DOT
+                styles: neben_13
+                text: ""
+            - label:
+                id: pu_mehr
+                x: 62
+                y: 52
+                width: 250
+                long_mode: DOT
+                styles: neben_13
+                text: ""
+            - button:
+                align: RIGHT_MID
+                width: 96
+                height: 60
+                styles: knopf
+                on_click:
+                  - lambda: id(haus_tippen).execute(hd::popup_ok());
+                widgets:
+                  - label:
+                      align: CENTER
+                      styles: wert_16
+                      text: "OK"
