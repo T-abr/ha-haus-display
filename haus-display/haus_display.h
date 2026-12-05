@@ -171,8 +171,17 @@ inline lv_color_t color(const char *hex, lv_color_t fallback) {
 const lv_color_t C_TEXT = lv_color_hex(0xeef2f8), C_DIM = lv_color_hex(0xa3a9b4), C_WARM = lv_color_hex(0xffc457),
                  C_ACCENT = lv_color_hex(0x5aa0ff), C_OK = lv_color_hex(0x4fd18b), C_ALERT = lv_color_hex(0xff6b5b);
 
+// LVGL kürzt mit long_mode DOT nur, wenn die Höhe feststeht; bei Höhe „Inhalt“ bricht der Text um und läuft
+// über das Label darunter (z. B. langer Termin über die zweite Zeile der Kachel). Daher einzeilig festlegen.
+inline void one_line(lv_obj_t *o) {
+  if (lv_label_get_long_mode(o) != LV_LABEL_LONG_DOT) return;
+  lv_style_value_t v;
+  if (lv_obj_get_local_style_prop(o, LV_STYLE_HEIGHT, &v, 0) == LV_STYLE_RES_FOUND && v.num != LV_SIZE_CONTENT) return;
+  lv_obj_set_height(o, lv_font_get_line_height(lv_obj_get_style_text_font(o, LV_PART_MAIN)));
+}
 inline void text(lv_obj_t *o, const char *s) {
   if (o == nullptr) return;
+  one_line(o);
   const char *cur = lv_label_get_text(o);
   if (cur == nullptr || std::strcmp(cur, s ? s : "") != 0) lv_label_set_text(o, s ? s : "");
 }
