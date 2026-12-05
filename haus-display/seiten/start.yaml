@@ -105,26 +105,16 @@ lvgl:
                   then:
                     - if:
                         condition:
-                          lambda: return hd::tile_page(0, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 1;
+                          lambda: return hd::tile_page(0, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) > 0;
                         then:
-                          - lvgl.page.show: seite_energie
+                          - script.execute:
+                              id: haus_seite_zeigen
+                              seite: !lambda return hd::tile_page(0, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus)));
                         else:
-                          - if:
-                              condition:
-                                lambda: return hd::tile_page(0, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 2;
-                              then:
-                                - lvgl.page.show: seite_klima
-                              else:
-                                - if:
-                                    condition:
-                                      lambda: return hd::tile_page(0, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 3;
-                                    then:
-                                      - lvgl.page.show: seite_haus
-                                    else:
-                                      - lambda: hd::tap_feedback(hd::TILES[0].value, hd::TILE_ACT[0]);
-                                      - script.execute:
-                                          id: haus_tippen
-                                          ziel: "kachel:0"
+                          - lambda: hd::tap_feedback(hd::TILES[0].value, hd::TILE_ACT[0]);
+                          - script.execute:
+                              id: haus_tippen
+                              ziel: "kachel:0"
             widgets:
               - obj:
                   x: 0
@@ -207,26 +197,16 @@ lvgl:
                   then:
                     - if:
                         condition:
-                          lambda: return hd::tile_page(1, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 1;
+                          lambda: return hd::tile_page(1, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) > 0;
                         then:
-                          - lvgl.page.show: seite_energie
+                          - script.execute:
+                              id: haus_seite_zeigen
+                              seite: !lambda return hd::tile_page(1, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus)));
                         else:
-                          - if:
-                              condition:
-                                lambda: return hd::tile_page(1, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 2;
-                              then:
-                                - lvgl.page.show: seite_klima
-                              else:
-                                - if:
-                                    condition:
-                                      lambda: return hd::tile_page(1, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 3;
-                                    then:
-                                      - lvgl.page.show: seite_haus
-                                    else:
-                                      - lambda: hd::tap_feedback(hd::TILES[1].value, hd::TILE_ACT[1]);
-                                      - script.execute:
-                                          id: haus_tippen
-                                          ziel: "kachel:1"
+                          - lambda: hd::tap_feedback(hd::TILES[1].value, hd::TILE_ACT[1]);
+                          - script.execute:
+                              id: haus_tippen
+                              ziel: "kachel:1"
             widgets:
               - obj:
                   x: 0
@@ -309,26 +289,16 @@ lvgl:
                   then:
                     - if:
                         condition:
-                          lambda: return hd::tile_page(2, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 1;
+                          lambda: return hd::tile_page(2, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) > 0;
                         then:
-                          - lvgl.page.show: seite_energie
+                          - script.execute:
+                              id: haus_seite_zeigen
+                              seite: !lambda return hd::tile_page(2, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus)));
                         else:
-                          - if:
-                              condition:
-                                lambda: return hd::tile_page(2, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 2;
-                              then:
-                                - lvgl.page.show: seite_klima
-                              else:
-                                - if:
-                                    condition:
-                                      lambda: return hd::tile_page(2, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 3;
-                                    then:
-                                      - lvgl.page.show: seite_haus
-                                    else:
-                                      - lambda: hd::tap_feedback(hd::TILES[2].value, hd::TILE_ACT[2]);
-                                      - script.execute:
-                                          id: haus_tippen
-                                          ziel: "kachel:2"
+                          - lambda: hd::tap_feedback(hd::TILES[2].value, hd::TILE_ACT[2]);
+                          - script.execute:
+                              id: haus_tippen
+                              ziel: "kachel:2"
             widgets:
               - obj:
                   x: 0
@@ -411,26 +381,16 @@ lvgl:
                   then:
                     - if:
                         condition:
-                          lambda: return hd::tile_page(3, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 1;
+                          lambda: return hd::tile_page(3, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) > 0;
                         then:
-                          - lvgl.page.show: seite_energie
+                          - script.execute:
+                              id: haus_seite_zeigen
+                              seite: !lambda return hd::tile_page(3, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus)));
                         else:
-                          - if:
-                              condition:
-                                lambda: return hd::tile_page(3, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 2;
-                              then:
-                                - lvgl.page.show: seite_klima
-                              else:
-                                - if:
-                                    condition:
-                                      lambda: return hd::tile_page(3, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) == 3;
-                                    then:
-                                      - lvgl.page.show: seite_haus
-                                    else:
-                                      - lambda: hd::tap_feedback(hd::TILES[3].value, hd::TILE_ACT[3]);
-                                      - script.execute:
-                                          id: haus_tippen
-                                          ziel: "kachel:3"
+                          - lambda: hd::tap_feedback(hd::TILES[3].value, hd::TILE_ACT[3]);
+                          - script.execute:
+                              id: haus_tippen
+                              ziel: "kachel:3"
             widgets:
               - obj:
                   x: 0

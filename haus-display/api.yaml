@@ -40,6 +40,8 @@ api:
               hd::apply_energy(x, hd::O(id(en_pv)), hd::O(id(en_netz)), hd::O(id(en_netz_n)), hd::O(id(en_akku)), hd::O(id(en_akku_n)),
                 hd::O(id(en_haus)), hd::O(id(el_pv)), hd::O(id(el_netz)), hd::O(id(el_akku)), hd::O(id(el_haus)),
                 hd::O(id(kpi0_n)), hd::O(id(kpi0_v)), hd::O(id(kpi1_n)), hd::O(id(kpi1_v)), hd::O(id(kpi2_n)), hd::O(id(kpi2_v)), hd::O(id(en_keine)));
+            } else if (bereich == "termine") {
+              hd::apply_termine(x, hd::O(id(tm_keine)));
             } else if (bereich == "klima") {
               hd::apply_rooms(x, hd::O(id(rm_keine)));
             } else if (bereich == "gute_nacht") {
