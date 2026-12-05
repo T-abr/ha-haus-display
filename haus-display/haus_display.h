@@ -214,6 +214,8 @@ struct Row { lv_obj_t *box, *icon, *name, *sub, *btn, *btn_label; };
 struct Room { lv_obj_t *box, *name, *temp, *hum; };
 struct ETile { lv_obj_t *box, *icon, *name, *value, *sub; };
 struct EPage { lv_obj_t *icon, *title, *empty; };
+struct TRow { lv_obj_t *box, *strich, *zeit, *titel, *kal; };
+static TRow TROWS[8];
 
 static Tile TILES[4];
 static std::string TILE_KEY[4];   // Art der Kachel ("k"), entscheidet, was ein Tipp tut
@@ -221,7 +223,7 @@ static Row GN[5];
 static Room ROOMS[8];
 static ETile ET[3][6];             // eigene Seiten: je bis zu sechs Kacheln
 static EPage EP[3];
-static lv_obj_t *DOCK[7];          // start, energie, klima, haus, eigene Seiten 1–3
+static lv_obj_t *DOCK[8];          // start, energie, klima, haus, eigene Seiten 1–3, termine (im Dock nach haus)
 static lv_obj_t *MODE_BTN[4];      // zuhause, nacht, abwesend, urlaub
 static lv_obj_t *ALERT_LBL[4];
 
@@ -315,6 +317,7 @@ inline void reg_row(int i, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *name, lv_obj_t
   GN[i] = {box, ic, name, sub, btn, bl};
 }
 inline void reg_room(int i, lv_obj_t *box, lv_obj_t *name, lv_obj_t *temp, lv_obj_t *hum) { ROOMS[i] = {box, name, temp, hum}; }
+inline void reg_trow(int i, lv_obj_t *box, lv_obj_t *strich, lv_obj_t *zeit, lv_obj_t *titel, lv_obj_t *kal) { TROWS[i] = {box, strich, zeit, titel, kal}; }
 inline void reg_page(int p, lv_obj_t *ic, lv_obj_t *title, lv_obj_t *empty) { EP[p] = {ic, title, empty}; }
 inline void reg_etile(int p, int k, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *name, lv_obj_t *value, lv_obj_t *sub) { ET[p][k] = {box, ic, name, value, sub}; }
 
@@ -346,7 +349,7 @@ inline void dock_layout() {
 /** einstellungen: Seiten im Dock, Helligkeit, Hinweis. Liefert die gewünschte Helligkeit in %. */
 // Dock: aktive Seite hervorheben (Fläche hell, Symbol blau, Text weiß), die anderen grau
 inline void dock(int active) {
-  for (int k = 0; k < 7; k++) {
+  for (int k = 0; k < 8; k++) {
     lv_obj_t *b = DOCK[k];
     if (b == nullptr) continue;
     bool on = k == active;
@@ -368,6 +371,10 @@ inline int apply_settings(const std::string &s) {
       if (std::strcmp(p.as<const char *>() ? p.as<const char *>() : "", KEYS[k]) == 0) on = true;
     show(DOCK[k], on);
   }
+  bool tm = false;  // Seite „Termine“ (ab 0.10.0) steht im Dock nach „Haus“
+  for (JsonVariant p : pages)
+    if (std::strcmp(p.as<const char *>() ? p.as<const char *>() : "", "termine") == 0) tm = true;
+  show(DOCK[7], tm);
   dock_layout();
   BRIGHT_DAY = doc["hell_tag"] | 80;
   BRIGHT_NIGHT = doc["hell_nacht"] | 10;
@@ -411,6 +418,7 @@ inline int tile_page(int k, lv_obj_t *dock_en, lv_obj_t *dock_kl, lv_obj_t *dock
   if ((key == "pv_jetzt" || key == "energie_heute" || key == "strompreis") && on(dock_en)) return 1;
   if (key == "klima_mittel" && on(dock_kl)) return 2;
   if ((key == "meldungen" || key == "geraete") && on(dock_haus)) return 3;
+  if (key == "morgen" && on(DOCK[7])) return 4;
   return 0;
 }
 
@@ -793,6 +801,29 @@ inline void apply_rooms(const std::string &s, lv_obj_t *none) {
     text(r.temp, o["t"] | "");
     text(r.hum, o["h"] | "");
     fg(r.hum, w ? C_WARM : C_DIM);
+  }
+}
+
+/** termine: [{k: 1, t} | {z, t, s, f}] – Überschrift „Heute“/„Morgen“ bzw. Termin (Uhrzeit, Titel, Kalender, Farbe) */
+inline void apply_termine(const std::string &s, lv_obj_t *none) {
+  JsonDocument doc;
+  if (!parse(s, doc)) return;
+  JsonArray arr = doc.as<JsonArray>();
+  show(none, arr.size() == 0);
+  for (int i = 0; i < 8; i++) {
+    TRow &r = TROWS[i];
+    if (i >= (int) arr.size()) { show(r.box, false); continue; }
+    JsonObject o = arr[i];
+    bool head = (o["k"] | 0) == 1;
+    show(r.box, true);
+    style_num(r.box, LV_STYLE_BG_OPA, head ? LV_OPA_TRANSP : 15);
+    style_num(r.box, LV_STYLE_BORDER_OPA, head ? LV_OPA_TRANSP : 23);
+    show(r.strich, !head);
+    if (!head) style_color(r.strich, LV_STYLE_BG_COLOR, color(o["f"], C_ACCENT));
+    text(r.zeit, head ? "" : (o["z"] | ""));
+    text(r.titel, o["t"] | "");
+    fg(r.titel, head ? C_ACCENT : C_TEXT);
+    text(r.kal, head ? "" : (o["s"] | ""));
   }
 }
 

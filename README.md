@@ -21,6 +21,7 @@ Integration; neu flashen ist nur bei neuen Bausteinen der Oberfläche nötig.
 
 | ha-haus-display | Protokoll | Haus Visualisierung |
 |---|---|---|
+| 0.10.x | 1 (Seite „Termine“, Tipp auf die Termin-Kachel öffnet sie; einzeilige Texte kürzen statt umbrechen) | ab 2.9.0 |
 | 0.9.x | 1 (Wecken über Bewegungsmelder, Popups für kurze Meldungen) | ab 2.4.0 |
 | 0.8.x | 1 (Alarm-Vollbild mit Quittieren und 1 h stumm) | ab 1.22.0 |
 | 0.7.x | 1 (PIN-Tastenfeld) | ab 1.20.0 |
@@ -83,10 +84,13 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
 - **Gute Nacht**: offene Punkte mit Knopf je Punkt, „Alles schließen“, „Nacht einschalten“ bzw. „Trotzdem Nacht“.
 - **Energie**: Fluss PV, Netz, Akku, Haus; Autarkie und Eigenverbrauch heute, Preis jetzt.
 - **Klima**: bis zu acht Räume mit Temperatur und Feuchte (gelb bei Schimmelrisiko).
+- **Termine** (ab 0.10.0, in den Einstellungen als Seite einschaltbar): heute und morgen mit Uhrzeit bzw. „ganztags“,
+  Titel und Kalender, je Kalender in seiner Farbe; Müllabfuhr in der Farbe der Tonne. Die Kachel „Müll und Termine“
+  öffnet die Seite. Im Dock steht sie nach „Haus“.
 - **Haus**: Hausmodus umschalten (vor Nacht/Abwesend erst der Gute-Nacht-Check), Meldungen, fertige Geräte.
 - **Eigene Seiten**: bis zu drei, je bis zu sechs Entitäten mit Name und Symbol (in der Haus Visualisierung unter
   Einstellungen → Displays); Tipp schaltet bzw. löst aus. Das Dock teilt sich die Breite, wenn mehr als vier Seiten an sind.
-  Hat das Display einen Raum, ist die erste davon die Raumseite (Temperatur, Feuchte, Licht, Rollos), von der
+  Hat das Display einen Raum, ist die erste davon die Raumseite (Raumklima, Hausmodus, Szenen, Licht, Rollos), von der
   Integration zusammengestellt.
 - **Popups** (ab 0.9.0, je Display abschaltbar): kurze Meldungen wie „Waschmaschine fertig“ oder neue Warnungen als
   kleine Karte über dem Dock mit „OK“; weitere warten dahinter. Liegt über Seiten und Schoner, unter Alarm, Klingel
@@ -128,7 +132,7 @@ Loop-Zeit dauerhaft über etwa 30 ms, wird das Display eng. Das Log steht auf IN
 | `haus-display/ablauf.yaml`, `diagnose.yaml` | Intervalle (Uhr, Verbindung, Schoner) und Wecken per Touch; Diagnose-Sensoren |
 | `haus-display/bilder.yaml` | Hintergrund und Klingel-Standbild |
 | `haus-display/oberflaeche/` | LVGL-Grundlage und Stile (`stile.yaml`, auch die Schriftstile `text_*`, `neben_*`, `wert_*`, `symbol_*` für Labels), obere Ebene: `dock`, `schoner`, `popup` (kurze Meldungen), `alarm` (Vollbild), `klingel`, `einblendungen` (Regler, Offline, Meldung), `pin` (Tastenfeld) |
-| `haus-display/seiten/` | Je Seite eine Datei: `start`, `gute_nacht`, `energie`, `klima`, `haus`, `eigen_0`–`eigen_2` |
+| `haus-display/seiten/` | Je Seite eine Datei: `start`, `gute_nacht`, `energie`, `klima`, `haus`, `termine`, `eigen_0`–`eigen_2` |
 | `haus-display/haus_display.h` | Zeichnen: JSON aus den Attributen auf die Widgets, Icon-Tabelle, Protokollversion |
 | `tools/hintergrund.py`, `haus-display/hintergrund.png` | Hintergrund wie in der Visualisierung (Verlauf aus `stile.js`), auf RGB565 gerastert gegen Streifen |
 | `tools/icons.py`, `tools/icons.txt` | Symbolvorrat der Firmware aus der MDI-Schrift erzeugen |

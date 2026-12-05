@@ -28,6 +28,15 @@ esphome:
           hd::DOCK[1] = hd::O(id(dock_energie));
           hd::DOCK[2] = hd::O(id(dock_klima));
           hd::DOCK[3] = hd::O(id(dock_haus));
+          hd::DOCK[7] = hd::O(id(dock_termine));
+          hd::reg_trow(0, hd::O(id(tm0)), hd::O(id(tm0_strich)), hd::O(id(tm0_zeit)), hd::O(id(tm0_titel)), hd::O(id(tm0_kal)));
+          hd::reg_trow(1, hd::O(id(tm1)), hd::O(id(tm1_strich)), hd::O(id(tm1_zeit)), hd::O(id(tm1_titel)), hd::O(id(tm1_kal)));
+          hd::reg_trow(2, hd::O(id(tm2)), hd::O(id(tm2_strich)), hd::O(id(tm2_zeit)), hd::O(id(tm2_titel)), hd::O(id(tm2_kal)));
+          hd::reg_trow(3, hd::O(id(tm3)), hd::O(id(tm3_strich)), hd::O(id(tm3_zeit)), hd::O(id(tm3_titel)), hd::O(id(tm3_kal)));
+          hd::reg_trow(4, hd::O(id(tm4)), hd::O(id(tm4_strich)), hd::O(id(tm4_zeit)), hd::O(id(tm4_titel)), hd::O(id(tm4_kal)));
+          hd::reg_trow(5, hd::O(id(tm5)), hd::O(id(tm5_strich)), hd::O(id(tm5_zeit)), hd::O(id(tm5_titel)), hd::O(id(tm5_kal)));
+          hd::reg_trow(6, hd::O(id(tm6)), hd::O(id(tm6_strich)), hd::O(id(tm6_zeit)), hd::O(id(tm6_titel)), hd::O(id(tm6_kal)));
+          hd::reg_trow(7, hd::O(id(tm7)), hd::O(id(tm7_strich)), hd::O(id(tm7_zeit)), hd::O(id(tm7_titel)), hd::O(id(tm7_kal)));
           hd::DOCK[4] = hd::O(id(dock_e0));
           hd::reg_page(0, hd::O(id(e0_icon)), hd::O(id(e0_title)), hd::O(id(e0_keine)));
           hd::reg_etile(0, 0, hd::O(id(e0t0)), hd::O(id(e0t0_icon)), hd::O(id(e0t0_name)), hd::O(id(e0t0_value)), hd::O(id(e0t0_sub)));
