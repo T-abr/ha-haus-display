@@ -150,10 +150,14 @@ Neue Icons: Namen in `tools/icons.txt` eintragen, dann `pip install fonttools &&
 `esphome config haus-display.yaml` prüft die Konfiguration, `esphome compile haus-display.yaml` baut die Firmware ohne
 Gerät. Bei jedem Push auf `main` und an Pull Requests baut die CI nur (Prüfung, Artefakt zum Herunterladen). Für eine
 neue Firmware-Version Actions → „Firmware bauen“ → „Run workflow“ mit Versionssprung patch/minor/major: der Workflow
-zählt die Version hoch (`tools/version.py`, auch die Überschrift hier), committet sie auf `main`, baut und
+zählt die Version hoch (`tools/version.py`, auch die Überschrift hier), bringt sie per eigenem Pull Request auf `main`, baut und
 veröffentlicht das Release `vX.Y.Z` mit `haus-display.factory.bin`, `haus-display.ota.bin`, `manifest.json`,
 `version.txt` und `firmware.json` (Version, Protokoll aus `hd::PROTOKOLL`, Größe und SHA-256 je Datei). „keiner“
 veröffentlicht die vorhandene Version, falls es sie noch nicht als Release gibt.
+
+`main` ist per Ruleset geschützt (nur Pull Requests, 0 Freigaben, Bypass Repository admin). Damit der Workflow seinen
+Versions-PR anlegen und mergen darf: Settings → Actions → General → Workflow permissions „Read and write“ und
+„Allow GitHub Actions to create and approve pull requests“.
 
 Die Haus Visualisierung (ab 3.0.0) fragt die Releases regelmäßig und per Knopf ab, ohne Token (dieses Repository ist
 öffentlich), nimmt das neueste Release mit passendem Protokoll, prüft die Prüfsummen und hält die Datei zwischen. Bis
