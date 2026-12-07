@@ -2,6 +2,9 @@
 # Per Knopf (Actions → „Firmware bauen“ → „Run workflow“, Branch main) mit „Versionssprung“: patch/minor/major
 # erhöht die Version mit tools/version.py, committet „Firmware X.Y.Z“ auf den Zweig und baut dann; „keiner“ baut
 # mit der vorhandenen Version.
+# Veröffentlicht wird nur beim Start per Knopf, als GitHub-Release „vX.Y.Z“ (und nur, wenn es die Version noch nicht
+# gibt): Abbild, OTA-Datei, manifest.json (ESP Web Tools) und firmware.json (Protokoll, Prüfsummen). Die Haus
+# Visualisierung (ab 3.0.0) lädt von dort. Push auf main und Pull Requests bauen nur (Prüfung, Artefakt).
 name: Firmware bauen
 
 on:
@@ -51,19 +54,24 @@ jobs:
           cp "$FACTORY" out/haus-display.factory.bin
           cp "$OTA" out/haus-display.ota.bin
           printf '%s\n' "$VERSION" > out/version.txt
-          python3 tools/manifest.py "$VERSION" out
+          COMMIT=$(git rev-parse --short HEAD) python3 tools/manifest.py "$VERSION" out
           ls -l out
       - uses: actions/upload-artifact@v4
         with:
           name: haus-display-firmware
           path: out/
-      - name: Auf den Zweig „firmware“ legen
-        if: github.event_name != 'pull_request'
+      - name: Als GitHub-Release veröffentlichen
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cd out
-          git init -q -b firmware
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .
-          git commit -q -m "Firmware $(cat version.txt) aus $(git -C .. rev-parse --short HEAD)"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" firmware
+          VERSION=$(cat out/version.txt)
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "Release v$VERSION gibt es schon – nur gebaut, nichts veröffentlicht"
+            exit 0
+          fi
+          PROTOKOLL=$(python3 -c "import json; print(json.load(open('out/firmware.json'))['protokoll'])")
+          gh release create "v$VERSION" out/haus-display.factory.bin out/haus-display.ota.bin out/manifest.json \
+            out/firmware.json out/version.txt --target "$(git rev-parse HEAD)" --title "Firmware $VERSION" \
+            --notes "Protokoll $PROTOKOLL. Die Haus Visualisierung lädt diese Firmware selbst (Einstellungen → Displays)." \
+            --generate-notes

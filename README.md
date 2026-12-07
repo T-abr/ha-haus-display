@@ -2,7 +2,8 @@
 
 ESPHome-Firmware für kleine Wanddisplays, die als **Client der [Haus Visualisierung](https://github.com/T-abr/ha-haus-visualisierung)**
 laufen. Das Display sieht aus wie die Visualisierung (Farben, Roboto, Material Design Icons, Glas-Kacheln) und zeigt
-Uhr, Wetter, Hausmodus, Energie, Raumklima, Müll und Termine, Meldungen und den Gute-Nacht-Check.
+Uhr, Wetter mit Stundenverlauf und PV-Prognose, Hausmodus, Energie, Raumklima, Müll und Termine, Meldungen, „Was war
+los?“ und den Gute-Nacht-Check.
 
 **Was wo liegt**
 
@@ -10,7 +11,7 @@ Uhr, Wetter, Hausmodus, Energie, Raumklima, Müll und Termine, Meldungen und den
 |---|---|
 | Einrichten (Flashen aus dem Browser, WLAN, Übernehmen, Zuordnen) und Einstellungen (Seiten, Kacheln, Helligkeit) im Panel unter Einstellungen → Displays | ha-haus-visualisierung |
 | Inhalte rechnen und ans Gerät schicken (API-Aktion `haus_daten`), Tipps ausführen (`haus_visualisierung.display_tap`) | ha-haus-visualisierung |
-| Fertige Firmware zum Flashen (Zweig `firmware`, baut die CI), in der Integration mitgeliefert | ha-haus-display |
+| Fertige Firmware zum Flashen als GitHub-Release (baut die CI); die Integration lädt sie selbst von dort | ha-haus-display |
 | Schnittstelle: [DISPLAY_PROTOKOLL.md](https://github.com/T-abr/ha-haus-visualisierung/blob/main/DISPLAY_PROTOKOLL.md) | ha-haus-visualisierung |
 | Anzeige und Bedienung auf dem Gerät (dieses Repository) | ha-haus-display |
 
@@ -21,6 +22,7 @@ Integration; neu flashen ist nur bei neuen Bausteinen der Oberfläche nötig.
 
 | ha-haus-display | Protokoll | Haus Visualisierung |
 |---|---|---|
+| 0.11.x | 1 (Seite „Wetter“ mit Temperatur, Regen und PV-Prognose, „Was war los?“ auf der Seite Haus; als GitHub-Release, lädt die Integration selbst) | ab 3.0.0 |
 | 0.10.x | 1 (Seite „Termine“, Tipp auf die Termin-Kachel öffnet sie; einzeilige Texte kürzen statt umbrechen) | ab 2.9.0 |
 | 0.9.x | 1 (Wecken über Bewegungsmelder, Popups für kurze Meldungen) | ab 2.4.0 |
 | 0.8.x | 1 (Alarm-Vollbild mit Quittieren und 1 h stumm) | ab 1.22.0 |
@@ -132,11 +134,11 @@ Loop-Zeit dauerhaft über etwa 30 ms, wird das Display eng. Das Log steht auf IN
 | `haus-display/ablauf.yaml`, `diagnose.yaml` | Intervalle (Uhr, Verbindung, Schoner) und Wecken per Touch; Diagnose-Sensoren |
 | `haus-display/bilder.yaml` | Hintergrund und Klingel-Standbild |
 | `haus-display/oberflaeche/` | LVGL-Grundlage und Stile (`stile.yaml`, auch die Schriftstile `text_*`, `neben_*`, `wert_*`, `symbol_*` für Labels), obere Ebene: `dock`, `schoner`, `popup` (kurze Meldungen), `alarm` (Vollbild), `klingel`, `einblendungen` (Regler, Offline, Meldung), `pin` (Tastenfeld) |
-| `haus-display/seiten/` | Je Seite eine Datei: `start`, `gute_nacht`, `energie`, `klima`, `haus`, `termine`, `eigen_0`–`eigen_2` |
+| `haus-display/seiten/` | Je Seite eine Datei: `start`, `gute_nacht`, `energie`, `wetter`, `klima`, `haus`, `termine`, `eigen_0`–`eigen_2` |
 | `haus-display/haus_display.h` | Zeichnen: JSON aus den Attributen auf die Widgets, Icon-Tabelle, Protokollversion |
 | `tools/hintergrund.py`, `haus-display/hintergrund.png` | Hintergrund wie in der Visualisierung (Verlauf aus `stile.js`), auf RGB565 gerastert gegen Streifen |
 | `tools/icons.py`, `tools/icons.txt` | Symbolvorrat der Firmware aus der MDI-Schrift erzeugen |
-| `tools/manifest.py`, `.github/workflows/build.yml` | CI baut die Firmware und legt sie mit Manifest für ESP Web Tools auf den Zweig `firmware` |
+| `tools/manifest.py`, `.github/workflows/build.yml` | CI baut die Firmware; per Knopf als GitHub-Release mit `manifest.json` (ESP Web Tools) und `firmware.json` (Protokoll, Prüfsummen) |
 | `haus-display/materialdesignicons-webfont.ttf` | Material Design Icons 7.4.47 (Lizenz: `materialdesignicons-LICENSE.txt`) |
 
 Neue Icons: Namen in `tools/icons.txt` eintragen, dann `pip install fonttools && python3 tools/icons.py` (schreibt
@@ -146,9 +148,13 @@ Neue Icons: Namen in `tools/icons.txt` eintragen, dann `pip install fonttools &&
 ## Prüfen und veröffentlichen
 
 `esphome config haus-display.yaml` prüft die Konfiguration, `esphome compile haus-display.yaml` baut die Firmware ohne
-Gerät. Bei jedem Push auf `main` baut die CI mit der Version aus `haus-display.yaml`. Für eine neue Firmware-Version
-Actions → „Firmware bauen“ → „Run workflow“ mit Versionssprung patch/minor/major: der Workflow zählt die Version hoch
-(`tools/version.py`, auch die Überschrift hier), committet sie auf `main` und baut. Die CI legt `haus-display.factory.bin`, `haus-display.ota.bin`,
-`manifest.json` und `version.txt` auf den Zweig `firmware`. Von dort kommt die Firmware in die Integration
-(`custom_components/haus_visualisierung/firmware/` in ha-haus-visualisierung), damit das Flashen aus dem Browser
-ohne Zugriff auf dieses private Repository geht.
+Gerät. Bei jedem Push auf `main` und an Pull Requests baut die CI nur (Prüfung, Artefakt zum Herunterladen). Für eine
+neue Firmware-Version Actions → „Firmware bauen“ → „Run workflow“ mit Versionssprung patch/minor/major: der Workflow
+zählt die Version hoch (`tools/version.py`, auch die Überschrift hier), committet sie auf `main`, baut und
+veröffentlicht das Release `vX.Y.Z` mit `haus-display.factory.bin`, `haus-display.ota.bin`, `manifest.json`,
+`version.txt` und `firmware.json` (Version, Protokoll aus `hd::PROTOKOLL`, Größe und SHA-256 je Datei). „keiner“
+veröffentlicht die vorhandene Version, falls es sie noch nicht als Release gibt.
+
+Die Haus Visualisierung (ab 3.0.0) fragt die Releases regelmäßig und per Knopf ab, ohne Token (dieses Repository ist
+öffentlich), nimmt das neueste Release mit passendem Protokoll, prüft die Prüfsummen und hält die Datei zwischen. Bis
+Firmware 0.10.0 lag sie der Integration bei (Zweig `firmware`, entfällt).

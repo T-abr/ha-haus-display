@@ -39,6 +39,13 @@ lvgl:
             height: 40
             styles: chip
             scrollable: false
+            # Tipp aufs Wetter öffnet die Seite Wetter (wenn sie im Dock steht)
+            on_click:
+              - if:
+                  condition:
+                    lambda: return hd::DOCK[8] && !lv_obj_has_flag(hd::DOCK[8], LV_OBJ_FLAG_HIDDEN);
+                  then:
+                    - lvgl.page.show: seite_wetter
             widgets:
               - label:
                   id: w_icon

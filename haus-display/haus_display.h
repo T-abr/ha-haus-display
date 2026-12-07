@@ -223,9 +223,13 @@ static Row GN[5];
 static Room ROOMS[8];
 static ETile ET[3][6];             // eigene Seiten: je bis zu sechs Kacheln
 static EPage EP[3];
-static lv_obj_t *DOCK[8];          // start, energie, klima, haus, eigene Seiten 1–3, termine (im Dock nach haus)
+static lv_obj_t *DOCK[9];          // start, energie, klima, haus, eigene Seiten 1–3, termine (im Dock nach haus), wetter (nach energie)
 static lv_obj_t *MODE_BTN[4];      // zuhause, nacht, abwesend, urlaub
 static lv_obj_t *ALERT_LBL[4];
+// „Was war los?“ auf der Seite Haus (ab 0.11.0): Überschrift und bis zu vier Zeilen (Uhrzeit, Symbol, Text)
+struct LosRow { lv_obj_t *box, *zeit, *icon, *text; };
+static lv_obj_t *LOS_HEAD = nullptr;
+static LosRow LOS[4];
 
 // Zustand, den die Tipp-Aktionen brauchen
 static std::string GN_TARGET[5];
@@ -318,6 +322,7 @@ inline void reg_row(int i, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *name, lv_obj_t
 }
 inline void reg_room(int i, lv_obj_t *box, lv_obj_t *name, lv_obj_t *temp, lv_obj_t *hum) { ROOMS[i] = {box, name, temp, hum}; }
 inline void reg_trow(int i, lv_obj_t *box, lv_obj_t *strich, lv_obj_t *zeit, lv_obj_t *titel, lv_obj_t *kal) { TROWS[i] = {box, strich, zeit, titel, kal}; }
+inline void reg_los(int i, lv_obj_t *box, lv_obj_t *zeit, lv_obj_t *ic, lv_obj_t *txt) { LOS[i] = {box, zeit, ic, txt}; }
 inline void reg_page(int p, lv_obj_t *ic, lv_obj_t *title, lv_obj_t *empty) { EP[p] = {ic, title, empty}; }
 inline void reg_etile(int p, int k, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *name, lv_obj_t *value, lv_obj_t *sub) { ET[p][k] = {box, ic, name, value, sub}; }
 
@@ -349,7 +354,7 @@ inline void dock_layout() {
 /** einstellungen: Seiten im Dock, Helligkeit, Hinweis. Liefert die gewünschte Helligkeit in %. */
 // Dock: aktive Seite hervorheben (Fläche hell, Symbol blau, Text weiß), die anderen grau
 inline void dock(int active) {
-  for (int k = 0; k < 8; k++) {
+  for (int k = 0; k < 9; k++) {
     lv_obj_t *b = DOCK[k];
     if (b == nullptr) continue;
     bool on = k == active;
@@ -371,10 +376,14 @@ inline int apply_settings(const std::string &s) {
       if (std::strcmp(p.as<const char *>() ? p.as<const char *>() : "", KEYS[k]) == 0) on = true;
     show(DOCK[k], on);
   }
-  bool tm = false;  // Seite „Termine“ (ab 0.10.0) steht im Dock nach „Haus“
-  for (JsonVariant p : pages)
-    if (std::strcmp(p.as<const char *>() ? p.as<const char *>() : "", "termine") == 0) tm = true;
+  bool tm = false, wx = false;  // Seite „Termine“ (ab 0.10.0) steht im Dock nach „Haus“, „Wetter“ (ab 0.11.0) nach „Energie“
+  for (JsonVariant p : pages) {
+    const char *k = p.as<const char *>() ? p.as<const char *>() : "";
+    if (std::strcmp(k, "termine") == 0) tm = true;
+    if (std::strcmp(k, "wetter") == 0) wx = true;
+  }
   show(DOCK[7], tm);
+  show(DOCK[8], wx);
   dock_layout();
   BRIGHT_DAY = doc["hell_tag"] | 80;
   BRIGHT_NIGHT = doc["hell_nacht"] | 10;
@@ -411,7 +420,7 @@ inline void apply_head(const std::string &s, lv_obj_t *w_icon, lv_obj_t *w_temp,
   }
 }
 
-// Tipp auf Kachel k: 1/2/3 = Seite Energie/Klima/Haus öffnen (nur wenn im Dock eingeschaltet), 0 = an die Integration melden
+// Tipp auf Kachel k: 1/2/3/4/5 = Seite Energie/Klima/Haus/Termine/Wetter öffnen (nur wenn im Dock eingeschaltet), 0 = an die Integration melden
 inline int tile_page(int k, lv_obj_t *dock_en, lv_obj_t *dock_kl, lv_obj_t *dock_haus) {
   const std::string &key = TILE_KEY[k];
   auto on = [](lv_obj_t *b) { return b && !lv_obj_has_flag(b, LV_OBJ_FLAG_HIDDEN); };
@@ -419,6 +428,7 @@ inline int tile_page(int k, lv_obj_t *dock_en, lv_obj_t *dock_kl, lv_obj_t *dock
   if (key == "klima_mittel" && on(dock_kl)) return 2;
   if ((key == "meldungen" || key == "geraete") && on(dock_haus)) return 3;
   if (key == "morgen" && on(DOCK[7])) return 4;
+  if (key == "wetter" && on(DOCK[8])) return 5;
   return 0;
 }
 
@@ -859,7 +869,7 @@ inline void apply_goodnight(const std::string &s, lv_obj_t *sub, lv_obj_t *more,
   text(go_label, buf);
 }
 
-/** haus: Meldungen; liefert true, wenn eine neue Alarm-Meldung dazukam (Display aufwecken). */
+/** haus: Meldungen, fertige Geräte, „Was war los?“; liefert true, wenn eine neue Alarm-Meldung dazukam (Display aufwecken). */
 inline bool apply_house(const std::string &s, lv_obj_t *none, lv_obj_t *appl) {
   JsonDocument doc;
   if (!parse(s, doc)) return false;
@@ -881,9 +891,90 @@ inline bool apply_house(const std::string &s, lv_obj_t *none, lv_obj_t *appl) {
     ap += g.as<const char *>() ? g.as<const char *>() : "";
   }
   text(appl, ap.c_str());
+  show(appl, !ap.empty());
+  // „Was war los?“ steht in derselben Spalte darunter: insgesamt passen 7 Zeilen über das Dock (Meldungen bzw.
+  // „Keine Meldungen“, Geräte, Überschrift, Ereignisse), also so viele Ereignisse, wie noch Platz ist
+  JsonArray los = doc["los"].as<JsonArray>();
+  int used = std::max(1, std::min((int) m.size(), 4)) + (ap.empty() ? 0 : 1) + 1;
+  int n = std::min({(int) los.size(), 7 - used, 4});
+  show(LOS_HEAD, n > 0);
+  for (int i = 0; i < 4; i++) {
+    LosRow &r = LOS[i];
+    if (i >= n) { show(r.box, false); continue; }
+    JsonObject o = los[i];
+    show(r.box, true);
+    text(r.zeit, o["z"] | "");
+    text(r.icon, icon(o["i"]));
+    fg(r.icon, color(o["f"], C_DIM));
+    text(r.text, o["t"] | "");
+  }
   bool wake = WAKE && alarms > ALARMS_SEEN;
   ALARMS_SEEN = alarms;
   return wake;
+}
+
+// ---------- Seite „Wetter“ (ab 0.11.0): Kurven der nächsten 12 Stunden ----------
+// Die Integration schickt die Werte schon auf 0–100 skaliert (-1 = fehlt); hier wird nur gezeichnet.
+// Die zwölf Säulen je Kurve entstehen beim Start in C++ statt als 24 Widgets in YAML.
+static const int WX_N = 12;
+struct Bars { lv_obj_t *box = nullptr; int w = 0, h = 0; lv_obj_t *bar[WX_N] = {}; };
+static Bars WX_R, WX_P;
+static lv_obj_t *WX_LINE = nullptr;
+static int WX_LW = 0, WX_LH = 0;
+static lv_point_precise_t WX_PTS[WX_N];
+static lv_obj_t *WX_HOUR[6];  // Stunden unter den Kurven, jede zweite
+inline void reg_bars(Bars &b, lv_obj_t *box, int w, int h, uint32_t rgb) {
+  b.box = box; b.w = w; b.h = h;
+  for (int i = 0; i < WX_N; i++) {
+    lv_obj_t *o = lv_obj_create(box);
+    lv_obj_remove_style_all(o);
+    lv_obj_remove_flag(o, (lv_obj_flag_t) (LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE));
+    lv_obj_set_style_bg_color(o, lv_color_hex(rgb), 0);
+    lv_obj_set_style_bg_opa(o, LV_OPA_80, 0);
+    lv_obj_set_style_radius(o, 3, 0);
+    lv_obj_add_flag(o, LV_OBJ_FLAG_HIDDEN);
+    b.bar[i] = o;
+  }
+}
+inline void reg_wx_line(lv_obj_t *line, int w, int h) { WX_LINE = line; WX_LW = w; WX_LH = h; }
+inline void wx_bars(Bars &b, JsonArray v) {
+  int slot = b.w / WX_N;
+  for (int i = 0; i < WX_N; i++) {
+    int p = i < (int) v.size() ? (v[i] | -1) : -1;
+    int bh = p < 0 ? 0 : std::max(p > 0 ? 2 : 0, p * (b.h - 2) / 100);
+    if (bh == 0) { show(b.bar[i], false); continue; }
+    lv_obj_set_size(b.bar[i], slot - 8, bh);
+    lv_obj_set_pos(b.bar[i], i * slot + 4, b.h - bh);
+    show(b.bar[i], true);
+  }
+}
+inline void wx_line(JsonArray v) {
+  if (WX_LINE == nullptr) return;
+  int slot = WX_LW / WX_N, n = 0;
+  for (int i = 0; i < WX_N && i < (int) v.size(); i++) {
+    int p = v[i] | -1;
+    if (p < 0) continue;
+    WX_PTS[n].x = i * slot + slot / 2;
+    WX_PTS[n].y = WX_LH - 3 - p * (WX_LH - 6) / 100;
+    n++;
+  }
+  show(WX_LINE, n > 1);
+  if (n > 1) lv_line_set_points(WX_LINE, WX_PTS, n);
+}
+inline void apply_wetter(const std::string &s, lv_obj_t *ic, lv_obj_t *now, lv_obj_t *t_v, lv_obj_t *r_v, lv_obj_t *p_v, lv_obj_t *none) {
+  JsonDocument doc;
+  if (!parse(s, doc)) return;
+  text(ic, icon(doc["i"] | "weather-partly-cloudy"));
+  text(now, doc["jetzt"] | "");
+  JsonArray h = doc["h"].as<JsonArray>();
+  show(none, h.size() == 0);
+  for (int k = 0; k < 6; k++) text(WX_HOUR[k], 2 * k < (int) h.size() ? (h[2 * k] | "") : "");
+  wx_line(doc["t"].as<JsonArray>());
+  wx_bars(WX_R, doc["r"].as<JsonArray>());
+  wx_bars(WX_P, doc["p"].as<JsonArray>());
+  text(t_v, doc["t_v"] | "");
+  text(r_v, doc["r_v"] | "");
+  text(p_v, doc["p_v"] | "");
 }
 
 // Uhr und Datum (deutsch)

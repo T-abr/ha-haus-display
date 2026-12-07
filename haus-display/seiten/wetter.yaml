@@ -1,0 +1,177 @@
+# Haus Display – Seite Wetter (ab 0.11.0): Temperatur, Regen und PV-Prognose der nächsten 12 Stunden als kleine Kurven.
+# Teil von haus-display/basis.yaml (ESPHome-Paket). Inhalte: Bereich „wetter“ (DISPLAY_PROTOKOLL.md), gezeichnet von
+# hd::apply_wetter; die Säulen legt hd::reg_bars beim Start an (grundlagen.yaml).
+lvgl:
+  pages:
+    # ---------- Wetter ----------
+    - id: seite_wetter
+      styles: seite
+      scrollable: false
+      # Wischen: nächste bzw. vorige Seite im Dock (ausgeblendete Seiten überspringt haus_seiten)
+      on_swipe_left:
+        - lvgl.page.next:
+            animation: MOVE_LEFT
+            time: 200ms
+      on_swipe_right:
+        - lvgl.page.previous:
+            animation: MOVE_RIGHT
+            time: 200ms
+      on_load:
+        - lambda: hd::dock(8);
+      widgets:
+        - label:
+            id: wx_icon
+            x: 18
+            y: 14
+            styles: symbol_24
+            text_color: 0xffc457
+            text: "\U000F0595"
+        - label:
+            x: 48
+            y: 14
+            styles: wert_22
+            text: "Wetter"
+        - label:
+            id: wx_jetzt
+            align: TOP_RIGHT
+            x: -16
+            y: 18
+            width: 240
+            long_mode: DOT
+            text_align: RIGHT
+            styles: text_16
+            text: ""
+        - label:
+            id: wx_keine
+            x: 14
+            y: 180
+            styles: neben_15
+            hidden: true
+            text: "Keine stündliche Vorhersage"
+        # Temperatur (Linie)
+        - label:
+            x: 14
+            y: 60
+            styles: neben_13
+            text: "Temperatur"
+        - label:
+            id: wx_t_v
+            align: TOP_RIGHT
+            x: -14
+            y: 58
+            styles: text_15
+            text: ""
+        - obj:
+            id: wx_t_box
+            x: 14
+            y: 80
+            width: 452
+            height: 76
+            styles: kurve
+            clickable: false
+            scrollable: false
+            widgets:
+              - line:
+                  id: wx_t_line
+                  x: 0
+                  y: 0
+                  hidden: true
+                  line_width: 3
+                  line_color: 0xff8a3d
+                  line_rounded: true
+                  points:
+                    - 0, 0
+                    - 1, 0
+        # Regen (Säulen)
+        - label:
+            x: 14
+            y: 170
+            styles: neben_13
+            text: "Regen"
+        - label:
+            id: wx_r_v
+            align: TOP_RIGHT
+            x: -14
+            y: 168
+            styles: text_15
+            text: ""
+        - obj:
+            id: wx_r_box
+            x: 14
+            y: 192
+            width: 452
+            height: 52
+            styles: kurve
+            clickable: false
+            scrollable: false
+        # PV-Prognose (Säulen)
+        - label:
+            x: 14
+            y: 258
+            styles: neben_13
+            text: "PV-Prognose"
+        - label:
+            id: wx_p_v
+            align: TOP_RIGHT
+            x: -14
+            y: 256
+            styles: text_15
+            text: ""
+        - obj:
+            id: wx_p_box
+            x: 14
+            y: 280
+            width: 452
+            height: 76
+            styles: kurve
+            clickable: false
+            scrollable: false
+        # Stunden (jede zweite), mittig unter ihrer Säule: Breite 452 / 12 = 37 je Stunde
+        - label:
+            id: wx_h0
+            x: 18
+            y: 362
+            width: 30
+            text_align: CENTER
+            styles: neben_13
+            text: ""
+        - label:
+            id: wx_h1
+            x: 92
+            y: 362
+            width: 30
+            text_align: CENTER
+            styles: neben_13
+            text: ""
+        - label:
+            id: wx_h2
+            x: 166
+            y: 362
+            width: 30
+            text_align: CENTER
+            styles: neben_13
+            text: ""
+        - label:
+            id: wx_h3
+            x: 240
+            y: 362
+            width: 30
+            text_align: CENTER
+            styles: neben_13
+            text: ""
+        - label:
+            id: wx_h4
+            x: 314
+            y: 362
+            width: 30
+            text_align: CENTER
+            styles: neben_13
+            text: ""
+        - label:
+            id: wx_h5
+            x: 388
+            y: 362
+            width: 30
+            text_align: CENTER
+            styles: neben_13
+            text: ""
