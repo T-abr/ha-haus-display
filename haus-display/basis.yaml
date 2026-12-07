@@ -3,8 +3,8 @@
 # Die Firmware kennt kein bestimmtes Display: Die Integration Haus Visualisierung (ab 1.13.0) ordnet das Gerät über
 # seinen Namen zu und schickt die fertigen Inhalte mit der API-Aktion haus_daten. Tippen geht an
 # haus_visualisierung.display_tap (display = Gerätename); „hallo“ nach dem Verbinden fordert alles neu an.
-# Updates über das Netz: Die Integration ruft die API-Aktion haus_update mit der Adresse der mitgelieferten Firmware
-# (Home Assistant, /haus_visualisierung_static/firmware/…) und deren MD5 auf; das Gerät lädt sie selbst.
+# Updates über das Netz: Die Integration ruft die API-Aktion haus_update mit der Adresse der aus den GitHub-Releases
+# geladenen Firmware (Home Assistant, /haus_visualisierung_firmware/…) und deren MD5 auf; das Gerät lädt sie selbst.
 #
 # Aufgeteilt nach Themen in ESPHome-Pakete (eine Datei je Thema, Pfade relativ zu dieser Datei). Die Reihenfolge
 # zählt: Listen (Schriften, Widgets der oberen Ebene, Seiten) werden in dieser Reihenfolge zusammengefügt, die erste
@@ -30,6 +30,7 @@ packages:
   seite_start: !include seiten/start.yaml
   seite_gute_nacht: !include seiten/gute_nacht.yaml
   seite_energie: !include seiten/energie.yaml
+  seite_wetter: !include seiten/wetter.yaml
   seite_klima: !include seiten/klima.yaml
   seite_haus: !include seiten/haus.yaml
   seite_termine: !include seiten/termine.yaml

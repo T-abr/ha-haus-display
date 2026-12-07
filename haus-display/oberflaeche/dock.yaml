@@ -60,6 +60,24 @@ lvgl:
                 on_click:
                   - lvgl.page.show: seite_energie
             - button:
+                id: dock_wetter
+                width: 92
+                height: 56
+                styles: dockknopf
+                hidden: true
+                widgets:
+                  - label:
+                      align: TOP_MID
+                      y: 2
+                      styles: symbol_24
+                      text: "\U000F0595"
+                  - label:
+                      align: BOTTOM_MID
+                      styles: text_13
+                      text: "Wetter"
+                on_click:
+                  - lvgl.page.show: seite_wetter
+            - button:
                 id: dock_klima
                 width: 92
                 height: 56

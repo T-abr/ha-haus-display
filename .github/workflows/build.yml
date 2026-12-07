@@ -1,7 +1,10 @@
 # Firmware bauen. Bei jedem Push auf main und an Pull Requests mit der Version aus haus-display.yaml.
 # Per Knopf (Actions → „Firmware bauen“ → „Run workflow“, Branch main) mit „Versionssprung“: patch/minor/major
-# erhöht die Version mit tools/version.py, committet „Firmware X.Y.Z“ auf den Zweig und baut dann; „keiner“ baut
-# mit der vorhandenen Version.
+# erhöht die Version mit tools/version.py, bringt „Firmware X.Y.Z“ per eigenem Pull Request auf main (Ruleset) und
+# baut dann; „keiner“ baut mit der vorhandenen Version.
+# Veröffentlicht wird nur beim Start per Knopf, als GitHub-Release „vX.Y.Z“ (und nur, wenn es die Version noch nicht
+# gibt): Abbild, OTA-Datei, manifest.json (ESP Web Tools) und firmware.json (Protokoll, Prüfsummen). Die Haus
+# Visualisierung (ab 3.0.0) lädt von dort. Push auf main und Pull Requests bauen nur (Prüfung, Artefakt).
 name: Firmware bauen
 
 on:
@@ -18,6 +21,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   build:
@@ -27,14 +31,44 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Version erhöhen und committen
+      # main nimmt per Ruleset nur Pull Requests an: der Versionssprung kommt als eigener PR, den der Workflow
+      # sofort squash-merged (0 Freigaben). Dafür unter Settings → Actions → General → Workflow permissions
+      # „Allow GitHub Actions to create and approve pull requests“ anhaken. Gebaut wird danach der Merge-Commit.
+      - name: Version per Pull Request erhöhen
         if: github.event_name == 'workflow_dispatch' && inputs.sprung != 'keiner'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SPRUNG: ${{ inputs.sprung }}
         run: |
-          VERSION=$(python3 tools/version.py "${{ inputs.sprung }}")
+          set -euo pipefail
+          if [ "$GITHUB_REF_NAME" != "main" ]; then
+            echo "::error::Versionssprung nur vom Branch main starten."
+            exit 1
+          fi
+          NEU=$(python3 tools/version.py "$SPRUNG")
+          if git ls-remote --exit-code --tags origin "refs/tags/v$NEU" > /dev/null; then
+            echo "::error::Release v$NEU gibt es schon."
+            exit 1
+          fi
+          ZWEIG="firmware/v$NEU"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Firmware $VERSION"
-          git push origin "HEAD:$GITHUB_REF_NAME"
+          git checkout -b "$ZWEIG"
+          git commit -am "Firmware $NEU"
+          git push origin "$ZWEIG"
+          PR=$(gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="Firmware $NEU" -f head="$ZWEIG" -f base=main \
+            -f body="Automatisch vom Workflow „Firmware bauen“ (Sprung: $SPRUNG)." --jq .number)
+          if ! SHA=$(gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/merge" -f merge_method=squash \
+              -f commit_title="Firmware $NEU (#$PR)" -f sha="$(git rev-parse HEAD)" --jq .sha); then
+            echo "::error::Pull Request #$PR ließ sich nicht mergen (neuer Commit auf main oder Ruleset). Bitte neu starten."
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$PR" -f state=closed > /dev/null || true
+            git push origin --delete "$ZWEIG" || true
+            exit 1
+          fi
+          git push origin --delete "$ZWEIG" || true
+          git fetch origin main
+          git checkout --detach "$SHA"
+          echo "Firmware $NEU über Pull Request #$PR auf main ($SHA)."
       - name: ESPHome installieren
         run: pip install esphome
       - name: Konfiguration prüfen
@@ -51,19 +85,24 @@ jobs:
           cp "$FACTORY" out/haus-display.factory.bin
           cp "$OTA" out/haus-display.ota.bin
           printf '%s\n' "$VERSION" > out/version.txt
-          python3 tools/manifest.py "$VERSION" out
+          COMMIT=$(git rev-parse --short HEAD) python3 tools/manifest.py "$VERSION" out
           ls -l out
       - uses: actions/upload-artifact@v4
         with:
           name: haus-display-firmware
           path: out/
-      - name: Auf den Zweig „firmware“ legen
-        if: github.event_name != 'pull_request'
+      - name: Als GitHub-Release veröffentlichen
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cd out
-          git init -q -b firmware
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .
-          git commit -q -m "Firmware $(cat version.txt) aus $(git -C .. rev-parse --short HEAD)"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" firmware
+          VERSION=$(cat out/version.txt)
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "Release v$VERSION gibt es schon – nur gebaut, nichts veröffentlicht"
+            exit 0
+          fi
+          PROTOKOLL=$(python3 -c "import json; print(json.load(open('out/firmware.json'))['protokoll'])")
+          gh release create "v$VERSION" out/haus-display.factory.bin out/haus-display.ota.bin out/manifest.json \
+            out/firmware.json out/version.txt --target "$(git rev-parse HEAD)" --title "Firmware $VERSION" \
+            --notes "Protokoll $PROTOKOLL. Die Haus Visualisierung lädt diese Firmware selbst (Einstellungen → Displays)." \
+            --generate-notes

@@ -5,9 +5,9 @@ Antworten auf Deutsch. Firmware (ESPHome) für Wanddisplays der Haus Visualisier
   Repositories anpassen (`hd::PROTOKOLL` in `haus-display/haus_display.h`, `PROTOCOL` in `display.py`) und die
   Kompatibilitätstabellen in beiden READMEs nachziehen.
 - Die Firmware rechnet nichts selbst; neue Inhalte gehören in die Integration.
-- Prüfen: `esphome config haus-display.yaml`; bauen macht die CI (Actions „Firmware bauen“), im Cloud-Container ist
-  dl.espressif.com gesperrt. Die CI legt die fertige Firmware auf den Zweig `firmware`; neue Firmware-Version =
-  diese Dateien nach `custom_components/haus_visualisierung/firmware/` im Haupt-Repository kopieren.
+- Prüfen: `esphome config haus-display.yaml`; bauen macht die CI (Actions „Firmware bauen“, an Pull Requests nur bauen),
+  im Cloud-Container ist dl.espressif.com gesperrt. Veröffentlicht wird nur per Knopf als GitHub-Release `vX.Y.Z`
+  (mit `firmware.json`); die Integration lädt es selbst (`firmware.py`), nichts mehr ins Haupt-Repository kopieren.
 - Welche Datei was enthält: Abschnitt „Aufbau“ in `README.md`. Die Oberfläche ist nach Themen in ESPHome-Pakete
   aufgeteilt (`haus-display/basis.yaml` bindet sie ein): nur die betroffene Datei lesen, z. B. `seiten/klima.yaml`.
   Neue Teile dort in `packages:` eintragen; die Reihenfolge bestimmt die Reihenfolge der Seiten und Widgets.

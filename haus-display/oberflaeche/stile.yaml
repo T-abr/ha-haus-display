@@ -72,6 +72,15 @@ lvgl:
       radius: 16
       shadow_width: 0
       text_color: 0xeef2f8
+    # Fläche einer Kurve auf der Seite Wetter: durchsichtig, nur eine feine Grundlinie
+    - id: kurve
+      bg_opa: TRANSP
+      border_color: 0xffffff
+      border_opa: 12%
+      border_width: 1
+      border_side: BOTTOM
+      radius: 0
+      pad_all: 0
     - id: dockknopf
       bg_opa: TRANSP
       border_width: 0

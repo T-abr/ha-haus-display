@@ -86,11 +86,12 @@ script:
           id(seite_klima)->skip = off(2);
           id(seite_haus)->skip = off(3);
           id(seite_termine)->skip = off(7);
+          id(seite_wetter)->skip = off(8);
           id(seite_eigen_0)->skip = off(4);
           id(seite_eigen_1)->skip = off(5);
           id(seite_eigen_2)->skip = off(6);
 
-  # Kachel der Startseite öffnet ihre Seite (hd::tile_page: 1 Energie, 2 Klima, 3 Haus, 4 Termine)
+  # Kachel der Startseite öffnet ihre Seite (hd::tile_page: 1 Energie, 2 Klima, 3 Haus, 4 Termine, 5 Wetter)
   - id: haus_seite_zeigen
     parameters:
       seite: int
@@ -115,6 +116,11 @@ script:
             lambda: return seite == 4;
           then:
             - lvgl.page.show: seite_termine
+      - if:
+          condition:
+            lambda: return seite == 5;
+          then:
+            - lvgl.page.show: seite_wetter
 
   # Klingel: Display wecken (auch aus dem Schoner) und das Kamerabild laden
   - id: haus_klingel_neu

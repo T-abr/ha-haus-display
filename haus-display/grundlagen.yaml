@@ -29,6 +29,16 @@ esphome:
           hd::DOCK[2] = hd::O(id(dock_klima));
           hd::DOCK[3] = hd::O(id(dock_haus));
           hd::DOCK[7] = hd::O(id(dock_termine));
+          hd::DOCK[8] = hd::O(id(dock_wetter));
+          hd::reg_wx_line(hd::O(id(wx_t_line)), 452, 76);
+          hd::reg_bars(hd::WX_R, hd::O(id(wx_r_box)), 452, 52, 0x63c7ff);
+          hd::reg_bars(hd::WX_P, hd::O(id(wx_p_box)), 452, 76, 0xffc457);
+          hd::WX_HOUR[0] = hd::O(id(wx_h0));
+          hd::WX_HOUR[1] = hd::O(id(wx_h1));
+          hd::WX_HOUR[2] = hd::O(id(wx_h2));
+          hd::WX_HOUR[3] = hd::O(id(wx_h3));
+          hd::WX_HOUR[4] = hd::O(id(wx_h4));
+          hd::WX_HOUR[5] = hd::O(id(wx_h5));
           hd::reg_trow(0, hd::O(id(tm0)), hd::O(id(tm0_strich)), hd::O(id(tm0_zeit)), hd::O(id(tm0_titel)), hd::O(id(tm0_kal)));
           hd::reg_trow(1, hd::O(id(tm1)), hd::O(id(tm1_strich)), hd::O(id(tm1_zeit)), hd::O(id(tm1_titel)), hd::O(id(tm1_kal)));
           hd::reg_trow(2, hd::O(id(tm2)), hd::O(id(tm2_strich)), hd::O(id(tm2_zeit)), hd::O(id(tm2_titel)), hd::O(id(tm2_kal)));
@@ -69,6 +79,11 @@ esphome:
           hd::ALERT_LBL[1] = hd::O(id(al1));
           hd::ALERT_LBL[2] = hd::O(id(al2));
           hd::ALERT_LBL[3] = hd::O(id(al3));
+          hd::LOS_HEAD = hd::O(id(los_kopf));
+          hd::reg_los(0, hd::O(id(los0)), hd::O(id(los0_zeit)), hd::O(id(los0_icon)), hd::O(id(los0_text)));
+          hd::reg_los(1, hd::O(id(los1)), hd::O(id(los1_zeit)), hd::O(id(los1_icon)), hd::O(id(los1_text)));
+          hd::reg_los(2, hd::O(id(los2)), hd::O(id(los2_zeit)), hd::O(id(los2_icon)), hd::O(id(los2_text)));
+          hd::reg_los(3, hd::O(id(los3)), hd::O(id(los3_zeit)), hd::O(id(los3_icon)), hd::O(id(los3_text)));
           hd::SAVER = hd::O(id(schoner));
           hd::SV_Z[0] = {hd::O(id(sv_z0)), hd::O(id(sv_z0_i)), hd::O(id(sv_z0_t))};
           hd::SV_Z[1] = {hd::O(id(sv_z1)), hd::O(id(sv_z1_i)), hd::O(id(sv_z1_t))};
