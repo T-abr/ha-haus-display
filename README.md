@@ -158,3 +158,9 @@ veröffentlicht die vorhandene Version, falls es sie noch nicht als Release gibt
 Die Haus Visualisierung (ab 3.0.0) fragt die Releases regelmäßig und per Knopf ab, ohne Token (dieses Repository ist
 öffentlich), nimmt das neueste Release mit passendem Protokoll, prüft die Prüfsummen und hält die Datei zwischen. Bis
 Firmware 0.10.0 lag sie der Integration bei (Zweig `firmware`, entfällt).
+
+## Lizenz
+
+Der Code dieses Repositorys steht unter der [MIT-Lizenz](LICENSE). Die gebaute Firmware enthält außerdem
+[ESPHome](https://github.com/esphome/esphome) (C++-Teil unter GPLv3, Quellcode öffentlich), LVGL (MIT) und die Material
+Design Icons (Lizenz in `haus-display/materialdesignicons-LICENSE.txt`).
