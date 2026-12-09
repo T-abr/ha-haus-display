@@ -223,7 +223,7 @@ static Row GN[5];
 static Room ROOMS[8];
 static ETile ET[3][6];             // eigene Seiten: je bis zu sechs Kacheln
 static EPage EP[3];
-static lv_obj_t *DOCK[9];          // start, energie, klima, haus, eigene Seiten 1–3, termine (im Dock nach haus), wetter (nach energie)
+static lv_obj_t *DOCK[9];          // start, energie, klima, haus, eigene Seiten 1–3, termine = „Heute“ (im Dock nach haus), wetter (nach energie)
 static lv_obj_t *MODE_BTN[4];      // zuhause, nacht, abwesend, urlaub
 static lv_obj_t *ALERT_LBL[4];
 // „Was war los?“ auf der Seite Haus (ab 0.11.0): Überschrift und bis zu vier Zeilen (Uhrzeit, Symbol, Text)
@@ -420,7 +420,7 @@ inline void apply_head(const std::string &s, lv_obj_t *w_icon, lv_obj_t *w_temp,
   }
 }
 
-// Tipp auf Kachel k: 1/2/3/4/5 = Seite Energie/Klima/Haus/Termine/Wetter öffnen (nur wenn im Dock eingeschaltet), 0 = an die Integration melden
+// Tipp auf Kachel k: 1/2/3/4/5 = Seite Energie/Klima/Haus/Heute/Wetter öffnen (nur wenn im Dock eingeschaltet), 0 = an die Integration melden
 inline int tile_page(int k, lv_obj_t *dock_en, lv_obj_t *dock_kl, lv_obj_t *dock_haus) {
   const std::string &key = TILE_KEY[k];
   auto on = [](lv_obj_t *b) { return b && !lv_obj_has_flag(b, LV_OBJ_FLAG_HIDDEN); };
@@ -814,7 +814,7 @@ inline void apply_rooms(const std::string &s, lv_obj_t *none) {
   }
 }
 
-/** termine: [{k: 1, t} | {z, t, s, f}] – Überschrift „Heute“/„Morgen“ bzw. Termin (Uhrzeit, Titel, Kalender, Farbe) */
+/** termine: [{k: 1, t} | {z, t, s, f}] – Überschrift (z. B. „Morgen“) bzw. Termin (Uhrzeit, Titel, Kalender, Farbe) */
 inline void apply_termine(const std::string &s, lv_obj_t *none) {
   JsonDocument doc;
   if (!parse(s, doc)) return;
@@ -835,6 +835,18 @@ inline void apply_termine(const std::string &s, lv_obj_t *none) {
     fg(r.titel, head ? C_ACCENT : C_TEXT);
     text(r.kal, head ? "" : (o["s"] | ""));
   }
+}
+
+/** heute (ab 0.12.0): {i, t, s} – Wetterzeile der Seite „Heute“ (Symbol, Temperatur jetzt, Tief/Hoch und Regen); null blendet sie aus */
+inline void apply_heute(const std::string &s, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *temp, lv_obj_t *txt) {
+  JsonDocument doc;
+  if (!parse(s, doc)) return;
+  bool on = doc.is<JsonObject>();
+  show(box, on);
+  if (!on) return;
+  text(ic, icon(doc["i"] | "weather-partly-cloudy"));
+  text(temp, doc["t"] | "");
+  text(txt, doc["s"] | "");
 }
 
 inline void apply_goodnight(const std::string &s, lv_obj_t *sub, lv_obj_t *more, lv_obj_t *go_label) {

@@ -1,8 +1,9 @@
-# Haus Display – Seite Termine: heute und morgen als Liste (Bereich termine, Firmware ab 0.10.0).
-# Teil von haus-display/basis.yaml (ESPHome-Paket). Überschriften („Heute“, „Morgen“) sind Zeilen ohne Fläche.
+# Haus Display – Seite Heute (bis 0.11.0 „Termine“): oben rechts das Wetter des Tages (Bereich heute, ab 0.12.0),
+# darunter Müll und Termine von heute und morgen als Liste (Bereich termine, ab 0.10.0).
+# Teil von haus-display/basis.yaml (ESPHome-Paket). Überschriften (z. B. „Morgen“) sind Zeilen ohne Fläche.
 lvgl:
   pages:
-    # ---------- Termine ----------
+    # ---------- Heute ----------
     - id: seite_termine
       styles: seite
       scrollable: false
@@ -27,7 +28,39 @@ lvgl:
             x: 48
             y: 14
             styles: wert_22
-            text: "Termine"
+            text: "Heute"
+        # Wetter des Tages: Symbol, Temperatur jetzt, Tief/Hoch und Regen; rechtsbündig, Breite nach Inhalt
+        - obj:
+            id: hz_wetter
+            align: TOP_RIGHT
+            x: -14
+            y: 12
+            width: SIZE_CONTENT
+            height: 30
+            styles: leer
+            hidden: true
+            clickable: false
+            scrollable: false
+            layout:
+              type: flex
+              flex_flow: ROW
+              flex_align_main: END
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
+              pad_column: 6
+            widgets:
+              - label:
+                  id: hz_icon
+                  styles: symbol_24
+                  text: ""
+              - label:
+                  id: hz_temp
+                  styles: wert_22
+                  text: ""
+              - label:
+                  id: hz_text
+                  styles: neben_15
+                  text: ""
         - label:
             id: tm_keine
             align: CENTER

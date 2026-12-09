@@ -22,6 +22,7 @@ Integration; neu flashen ist nur bei neuen Bausteinen der Oberfläche nötig.
 
 | ha-haus-display | Protokoll | Haus Visualisierung |
 |---|---|---|
+| 0.12.x | 1 (Seite „Termine“ heißt „Heute“, oben rechts das Wetter des Tages: Symbol, Temperatur, Tief/Hoch, Regen) | ab 3.6.0 |
 | 0.11.x | 1 (Seite „Wetter“ mit Temperatur, Regen und PV-Prognose, „Was war los?“ auf der Seite Haus; als GitHub-Release, lädt die Integration selbst) | ab 3.0.0 |
 | 0.10.x | 1 (Seite „Termine“, Tipp auf die Termin-Kachel öffnet sie; einzeilige Texte kürzen statt umbrechen) | ab 2.9.0 |
 | 0.9.x | 1 (Wecken über Bewegungsmelder, Popups für kurze Meldungen) | ab 2.4.0 |
@@ -86,9 +87,10 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
 - **Gute Nacht**: offene Punkte mit Knopf je Punkt, „Alles schließen“, „Nacht einschalten“ bzw. „Trotzdem Nacht“.
 - **Energie**: Fluss PV, Netz, Akku, Haus; Autarkie und Eigenverbrauch heute, Preis jetzt.
 - **Klima**: bis zu acht Räume mit Temperatur und Feuchte (gelb bei Schimmelrisiko).
-- **Termine** (ab 0.10.0, in den Einstellungen als Seite einschaltbar): heute und morgen mit Uhrzeit bzw. „ganztags“,
-  Titel und Kalender, je Kalender in seiner Farbe; Müllabfuhr in der Farbe der Tonne. Die Kachel „Müll und Termine“
-  öffnet die Seite. Im Dock steht sie nach „Haus“.
+- **Heute** (ab 0.10.0 als „Termine“, ab 0.12.0 „Heute“; in den Einstellungen als Seite einschaltbar): oben rechts das
+  Wetter des Tages (Symbol, Temperatur jetzt, Tief und Hoch, Regen bis Mitternacht), darunter heute und morgen mit
+  Uhrzeit bzw. „ganztags“, Titel und Kalender, je Kalender in seiner Farbe; Müllabfuhr in der Farbe der Tonne. Die
+  Kachel „Müll und Termine“ öffnet die Seite. Im Dock steht sie nach „Haus“.
 - **Haus**: Hausmodus umschalten (vor Nacht/Abwesend erst der Gute-Nacht-Check), Meldungen, fertige Geräte.
 - **Eigene Seiten**: bis zu drei, je bis zu sechs Entitäten mit Name und Symbol (in der Haus Visualisierung unter
   Einstellungen → Displays); Tipp schaltet bzw. löst aus. Das Dock teilt sich die Breite, wenn mehr als vier Seiten an sind.

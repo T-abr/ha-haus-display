@@ -91,7 +91,7 @@ script:
           id(seite_eigen_1)->skip = off(5);
           id(seite_eigen_2)->skip = off(6);
 
-  # Kachel der Startseite öffnet ihre Seite (hd::tile_page: 1 Energie, 2 Klima, 3 Haus, 4 Termine, 5 Wetter)
+  # Kachel der Startseite öffnet ihre Seite (hd::tile_page: 1 Energie, 2 Klima, 3 Haus, 4 Heute, 5 Wetter)
   - id: haus_seite_zeigen
     parameters:
       seite: int
