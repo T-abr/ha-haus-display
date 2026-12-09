@@ -44,6 +44,8 @@ api:
               hd::apply_wetter(x, hd::O(id(wx_icon)), hd::O(id(wx_jetzt)), hd::O(id(wx_t_v)), hd::O(id(wx_r_v)), hd::O(id(wx_p_v)), hd::O(id(wx_keine)));
             } else if (bereich == "termine") {
               hd::apply_termine(x, hd::O(id(tm_keine)));
+            } else if (bereich == "heute") {
+              hd::apply_heute(x, hd::O(id(hz_wetter)), hd::O(id(hz_icon)), hd::O(id(hz_temp)), hd::O(id(hz_text)));
             } else if (bereich == "klima") {
               hd::apply_rooms(x, hd::O(id(rm_keine)));
             } else if (bereich == "gute_nacht") {
