@@ -89,6 +89,7 @@ static const IconDef ICONS[] = {
     {"lock-alert", "\xf3\xb0\xa3\xae"},
     {"lock-open", "\xf3\xb0\x8c\xbf"},
     {"lock-open-variant", "\xf3\xb0\xbf\x86"},
+    {"molecule-co2", "\xf3\xb0\x9f\xa4"},
     {"motion-sensor", "\xf3\xb0\xb6\x91"},
     {"music", "\xf3\xb0\x9d\x9a"},
     {"newspaper-variant-outline", "\xf3\xb1\x80\x84"},
@@ -223,6 +224,8 @@ static Row GN[5];
 static Room ROOMS[8];
 static ETile ET[3][6];             // eigene Seiten: je bis zu sechs Kacheln
 static EPage EP[3];
+struct Luft { lv_obj_t *box, *icon, *value; };
+static Luft LUFT;                  // CO₂-Ampel im Kopf der Raumseite (nur eigene Seite 1)
 static lv_obj_t *DOCK[9];          // start, energie, klima, haus, eigene Seiten 1–3, termine = „Heute“ (im Dock nach haus), wetter (nach energie)
 static lv_obj_t *MODE_BTN[4];      // zuhause, nacht, abwesend, urlaub
 static lv_obj_t *ALERT_LBL[4];
@@ -324,6 +327,7 @@ inline void reg_room(int i, lv_obj_t *box, lv_obj_t *name, lv_obj_t *temp, lv_ob
 inline void reg_trow(int i, lv_obj_t *box, lv_obj_t *strich, lv_obj_t *zeit, lv_obj_t *titel, lv_obj_t *kal) { TROWS[i] = {box, strich, zeit, titel, kal}; }
 inline void reg_los(int i, lv_obj_t *box, lv_obj_t *zeit, lv_obj_t *ic, lv_obj_t *txt) { LOS[i] = {box, zeit, ic, txt}; }
 inline void reg_page(int p, lv_obj_t *ic, lv_obj_t *title, lv_obj_t *empty) { EP[p] = {ic, title, empty}; }
+inline void reg_luft(lv_obj_t *box, lv_obj_t *ic, lv_obj_t *value) { LUFT = {box, ic, value}; }
 inline void reg_etile(int p, int k, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *name, lv_obj_t *value, lv_obj_t *sub) { ET[p][k] = {box, ic, name, value, sub}; }
 
 // ---------- Bereiche zeichnen ----------
@@ -464,16 +468,32 @@ inline void apply_tiles(const std::string &s) {
   }
 }
 
-/** eigene: bis zu drei Seiten [{n, i, k: [{i, f, n, v, vf, s}]}]; Seiten ohne Eintrag verschwinden aus dem Dock */
+/** CO₂-Ampel der Raumseite: {i, f, v} oder fehlt; der Titel macht ihr rechts Platz */
+inline void apply_luft(JsonVariant l) {
+  bool on = l.is<JsonObject>() && (l["v"] | "")[0] != 0;
+  show(LUFT.box, on);
+  if (EP[0].title) style_num(EP[0].title, LV_STYLE_WIDTH, on ? 290 : 410);
+  if (!on) return;
+  lv_color_t c = color(l["f"], C_DIM);
+  text(LUFT.icon, icon(l["i"] | "molecule-co2"));
+  fg(LUFT.icon, c);
+  text(LUFT.value, l["v"] | "");
+  fg(LUFT.value, c);
+}
+
+/** eigene: bis zu drei Seiten [{n, i, l, k: [{i, f, n, v, vf, s}]}]; Seiten ohne Eintrag verschwinden aus dem Dock;
+    l (nur Seite 1 = Raumseite): CO₂-Ampel {i, f, v} */
 inline void apply_custom(const std::string &s) {
   JsonDocument doc;
   if (!parse(s, doc)) return;
   JsonArray arr = doc.as<JsonArray>();
+  if (arr.size() == 0) apply_luft(JsonVariant());
   for (int p = 0; p < 3; p++) {
     bool on = p < (int) arr.size();
     show(DOCK[4 + p], on);
     if (!on) continue;
     JsonObject pg = arr[p];
+    if (p == 0) apply_luft(pg["l"]);
     const char *ic = icon(pg["i"] | "view-dashboard");
     if (DOCK[4 + p] && lv_obj_get_child_count(DOCK[4 + p]) > 1) {
       text(lv_obj_get_child(DOCK[4 + p], 0), ic);

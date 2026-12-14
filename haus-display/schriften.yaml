@@ -143,6 +143,7 @@ font:
       - "\U000F08EE"  # lock-alert
       - "\U000F033F"  # lock-open
       - "\U000F0FC6"  # lock-open-variant
+      - "\U000F07E4"  # molecule-co2
       - "\U000F0D91"  # motion-sensor
       - "\U000F075A"  # music
       - "\U000F1004"  # newspaper-variant-outline
@@ -272,6 +273,7 @@ font:
       - "\U000F08EE"  # lock-alert
       - "\U000F033F"  # lock-open
       - "\U000F0FC6"  # lock-open-variant
+      - "\U000F07E4"  # molecule-co2
       - "\U000F0D91"  # motion-sensor
       - "\U000F075A"  # music
       - "\U000F1004"  # newspaper-variant-outline

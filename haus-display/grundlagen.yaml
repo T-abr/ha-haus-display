@@ -49,6 +49,7 @@ esphome:
           hd::reg_trow(7, hd::O(id(tm7)), hd::O(id(tm7_strich)), hd::O(id(tm7_zeit)), hd::O(id(tm7_titel)), hd::O(id(tm7_kal)));
           hd::DOCK[4] = hd::O(id(dock_e0));
           hd::reg_page(0, hd::O(id(e0_icon)), hd::O(id(e0_title)), hd::O(id(e0_keine)));
+          hd::reg_luft(hd::O(id(e0_luft)), hd::O(id(e0_luft_icon)), hd::O(id(e0_luft_wert)));
           hd::reg_etile(0, 0, hd::O(id(e0t0)), hd::O(id(e0t0_icon)), hd::O(id(e0t0_name)), hd::O(id(e0t0_value)), hd::O(id(e0t0_sub)));
           hd::reg_etile(0, 1, hd::O(id(e0t1)), hd::O(id(e0t1_icon)), hd::O(id(e0t1_name)), hd::O(id(e0t1_value)), hd::O(id(e0t1_sub)));
           hd::reg_etile(0, 2, hd::O(id(e0t2)), hd::O(id(e0t2_icon)), hd::O(id(e0t2_name)), hd::O(id(e0t2_value)), hd::O(id(e0t2_sub)));
