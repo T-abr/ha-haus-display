@@ -61,6 +61,7 @@ lock
 lock-alert
 lock-open
 lock-open-variant
+molecule-co2
 motion-sensor
 music
 newspaper-variant-outline

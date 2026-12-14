@@ -32,6 +32,34 @@ lvgl:
             long_mode: DOT
             styles: wert_22
             text: ""
+        # Raumseite: CO₂-Ampel des Raums (Bereich „eigene“, Feld „l“), rechtsbündig, Breite nach Inhalt (ab 0.12.0)
+        - obj:
+            id: e0_luft
+            align: TOP_RIGHT
+            x: -14
+            y: 12
+            width: SIZE_CONTENT
+            height: 30
+            styles: leer
+            hidden: true
+            clickable: false
+            scrollable: false
+            layout:
+              type: flex
+              flex_flow: ROW
+              flex_align_main: END
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
+              pad_column: 6
+            widgets:
+              - label:
+                  id: e0_luft_icon
+                  styles: symbol_24
+                  text: ""
+              - label:
+                  id: e0_luft_wert
+                  styles: wert_19
+                  text: ""
         - label:
             id: e0_keine
             align: CENTER

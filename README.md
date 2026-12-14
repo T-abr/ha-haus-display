@@ -23,6 +23,7 @@ Integration; neu flashen ist nur bei neuen Bausteinen der Oberfläche nötig.
 | ha-haus-display | Protokoll | Haus Visualisierung |
 |---|---|---|
 | 0.12.x | 1 (Seite „Termine“ heißt „Heute“, oben rechts das Wetter des Tages: Symbol, Temperatur, Tief/Hoch, Regen) | ab 3.6.0 |
+| 0.12.x | 1 (CO₂-Ampel oben rechts auf der Raumseite, Feld `l` in `eigene`) | ab 4.2.0 |
 | 0.11.x | 1 (Seite „Wetter“ mit Temperatur, Regen und PV-Prognose, „Was war los?“ auf der Seite Haus; als GitHub-Release, lädt die Integration selbst) | ab 3.0.0 |
 | 0.10.x | 1 (Seite „Termine“, Tipp auf die Termin-Kachel öffnet sie; einzeilige Texte kürzen statt umbrechen) | ab 2.9.0 |
 | 0.9.x | 1 (Wecken über Bewegungsmelder, Popups für kurze Meldungen) | ab 2.4.0 |
@@ -95,7 +96,8 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
 - **Eigene Seiten**: bis zu drei, je bis zu sechs Entitäten mit Name und Symbol (in der Haus Visualisierung unter
   Einstellungen → Displays); Tipp schaltet bzw. löst aus. Das Dock teilt sich die Breite, wenn mehr als vier Seiten an sind.
   Hat das Display einen Raum, ist die erste davon die Raumseite (Raumklima, Hausmodus, Szenen, Licht, Rollos), von der
-  Integration zusammengestellt.
+  Integration zusammengestellt. Hat der Raum einen CO₂-Fühler, steht oben rechts die CO₂-Ampel (Symbol und Wert in
+  Grün, Gelb oder Rot, Schwellen aus der Luftqualität der Integration; ab 0.12.0).
 - **Popups** (ab 0.9.0, je Display abschaltbar): kurze Meldungen wie „Waschmaschine fertig“ oder neue Warnungen als
   kleine Karte über dem Dock mit „OK“; weitere warten dahinter. Liegt über Seiten und Schoner, unter Alarm, Klingel
   und PIN, und weckt das Display (außer im Hausmodus „Nacht“).
