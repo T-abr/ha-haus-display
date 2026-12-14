@@ -8,6 +8,8 @@
 #include <cstring>
 #include <algorithm>
 #include <type_traits>
+#include <functional>
+#include <cstdlib>
 #include <ArduinoJson.h>
 
 namespace hd {
@@ -42,8 +44,10 @@ static const IconDef ICONS[] = {
     {"calendar", "\xf3\xb0\x83\xad"},
     {"calendar-clock", "\xf3\xb0\x83\xb0"},
     {"car", "\xf3\xb0\x84\x8b"},
+    {"cart", "\xf3\xb0\x84\x90"},
     {"cctv", "\xf3\xb0\x9e\xae"},
     {"ceiling-light", "\xf3\xb0\x9d\xa9"},
+    {"chart-bar", "\xf3\xb0\x84\xa8"},
     {"chart-donut", "\xf3\xb0\x9e\xaf"},
     {"check", "\xf3\xb0\x84\xac"},
     {"check-circle-outline", "\xf3\xb0\x97\xa1"},
@@ -76,6 +80,7 @@ static const IconDef ICONS[] = {
     {"home-lightning-bolt", "\xf3\xb1\xa4\x83"},
     {"home-thermometer", "\xf3\xb0\xbd\x94"},
     {"home-variant", "\xf3\xb0\x8b\x9e"},
+    {"information-outline", "\xf3\xb0\x8b\xbd"},
     {"lamp", "\xf3\xb0\x9a\xb5"},
     {"lan-disconnect", "\xf3\xb0\x8c\x99"},
     {"leaf", "\xf3\xb0\x8c\xaa"},
@@ -212,7 +217,7 @@ inline void fg(lv_obj_t *o, lv_color_t c) { style_color(o, LV_STYLE_TEXT_COLOR, 
 // ---------- angemeldete Widgets ----------
 struct Tile { lv_obj_t *box, *icon, *name, *value, *sub, *bar, *under; };
 struct Row { lv_obj_t *box, *icon, *name, *sub, *btn, *btn_label; };
-struct Room { lv_obj_t *box, *name, *temp, *hum; };
+struct Room { lv_obj_t *box, *name, *temp, *hum, *dot; };  // dot: CO₂-Punkt (ab 0.12.0)
 struct ETile { lv_obj_t *box, *icon, *name, *value, *sub; };
 struct EPage { lv_obj_t *icon, *title, *empty; };
 struct TRow { lv_obj_t *box, *strich, *zeit, *titel, *kal; };
@@ -226,7 +231,7 @@ static ETile ET[3][6];             // eigene Seiten: je bis zu sechs Kacheln
 static EPage EP[3];
 struct Luft { lv_obj_t *box, *icon, *value; };
 static Luft LUFT;                  // CO₂-Ampel im Kopf der Raumseite (nur eigene Seite 1)
-static lv_obj_t *DOCK[9];          // start, energie, klima, haus, eigene Seiten 1–3, termine = „Heute“ (im Dock nach haus), wetter (nach energie)
+static lv_obj_t *DOCK[10];         // start, energie, klima, haus, eigene Seiten 1–3, termine = „Heute“ (im Dock nach haus), wetter (nach energie), einkauf (nach Heute)
 static lv_obj_t *MODE_BTN[4];      // zuhause, nacht, abwesend, urlaub
 static lv_obj_t *ALERT_LBL[4];
 // „Was war los?“ auf der Seite Haus (ab 0.11.0): Überschrift und bis zu vier Zeilen (Uhrzeit, Symbol, Text)
@@ -323,7 +328,18 @@ inline void reg_tile(int k, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *name, lv_obj_
 inline void reg_row(int i, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *name, lv_obj_t *sub, lv_obj_t *btn, lv_obj_t *bl) {
   GN[i] = {box, ic, name, sub, btn, bl};
 }
-inline void reg_room(int i, lv_obj_t *box, lv_obj_t *name, lv_obj_t *temp, lv_obj_t *hum) { ROOMS[i] = {box, name, temp, hum}; }
+inline void reg_room(int i, lv_obj_t *box, lv_obj_t *name, lv_obj_t *temp, lv_obj_t *hum) {
+  // CO₂-Punkt links neben der Feuchte, in C++ statt acht Widgets in YAML
+  lv_obj_t *d = lv_obj_create(box);
+  lv_obj_remove_style_all(d);
+  lv_obj_remove_flag(d, (lv_obj_flag_t) (LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE));
+  lv_obj_set_size(d, 10, 10);
+  lv_obj_set_style_radius(d, 5, 0);
+  lv_obj_set_style_bg_opa(d, LV_OPA_COVER, 0);
+  lv_obj_align(d, LV_ALIGN_RIGHT_MID, -140, 0);
+  lv_obj_add_flag(d, LV_OBJ_FLAG_HIDDEN);
+  ROOMS[i] = {box, name, temp, hum, d};
+}
 inline void reg_trow(int i, lv_obj_t *box, lv_obj_t *strich, lv_obj_t *zeit, lv_obj_t *titel, lv_obj_t *kal) { TROWS[i] = {box, strich, zeit, titel, kal}; }
 inline void reg_los(int i, lv_obj_t *box, lv_obj_t *zeit, lv_obj_t *ic, lv_obj_t *txt) { LOS[i] = {box, zeit, ic, txt}; }
 inline void reg_page(int p, lv_obj_t *ic, lv_obj_t *title, lv_obj_t *empty) { EP[p] = {ic, title, empty}; }
@@ -357,8 +373,10 @@ inline void dock_layout() {
 
 /** einstellungen: Seiten im Dock, Helligkeit, Hinweis. Liefert die gewünschte Helligkeit in %. */
 // Dock: aktive Seite hervorheben (Fläche hell, Symbol blau, Text weiß), die anderen grau
+inline void detail_hide();  // Detailansicht (unten): ein Seitenwechsel schließt sie
 inline void dock(int active) {
-  for (int k = 0; k < 9; k++) {
+  detail_hide();
+  for (int k = 0; k < 10; k++) {
     lv_obj_t *b = DOCK[k];
     if (b == nullptr) continue;
     bool on = k == active;
@@ -380,14 +398,17 @@ inline int apply_settings(const std::string &s) {
       if (std::strcmp(p.as<const char *>() ? p.as<const char *>() : "", KEYS[k]) == 0) on = true;
     show(DOCK[k], on);
   }
-  bool tm = false, wx = false;  // Seite „Termine“ (ab 0.10.0) steht im Dock nach „Haus“, „Wetter“ (ab 0.11.0) nach „Energie“
+  // Seite „Termine“ (ab 0.10.0) steht im Dock nach „Haus“, „Wetter“ (ab 0.11.0) nach „Energie“, „Einkauf“ (ab 0.12.0) nach „Heute“
+  bool tm = false, wx = false, ek = false;
   for (JsonVariant p : pages) {
     const char *k = p.as<const char *>() ? p.as<const char *>() : "";
     if (std::strcmp(k, "termine") == 0) tm = true;
     if (std::strcmp(k, "wetter") == 0) wx = true;
+    if (std::strcmp(k, "einkauf") == 0) ek = true;
   }
   show(DOCK[7], tm);
   show(DOCK[8], wx);
+  show(DOCK[9], ek);
   dock_layout();
   BRIGHT_DAY = doc["hell_tag"] | 80;
   BRIGHT_NIGHT = doc["hell_nacht"] | 10;
@@ -831,6 +852,9 @@ inline void apply_rooms(const std::string &s, lv_obj_t *none) {
     text(r.temp, o["t"] | "");
     text(r.hum, o["h"] | "");
     fg(r.hum, w ? C_WARM : C_DIM);
+    const char *c = o["c"] | "";  // CO₂-Ampel des Raums (ab 0.12.0), leer ohne Fühler
+    show(r.dot, c[0] != 0);
+    if (c[0]) style_color(r.dot, LV_STYLE_BG_COLOR, color(c, C_DIM));
   }
 }
 
@@ -949,15 +973,16 @@ inline bool apply_house(const std::string &s, lv_obj_t *none, lv_obj_t *appl) {
 // Die Integration schickt die Werte schon auf 0–100 skaliert (-1 = fehlt); hier wird nur gezeichnet.
 // Die zwölf Säulen je Kurve entstehen beim Start in C++ statt als 24 Widgets in YAML.
 static const int WX_N = 12;
-struct Bars { lv_obj_t *box = nullptr; int w = 0, h = 0; lv_obj_t *bar[WX_N] = {}; };
+static const int BAR_MAX = 24;     // Säulen der Detailansicht (24 Stunden)
+struct Bars { lv_obj_t *box = nullptr; int w = 0, h = 0, n = WX_N; lv_obj_t *bar[BAR_MAX] = {}; };
 static Bars WX_R, WX_P;
 static lv_obj_t *WX_LINE = nullptr;
 static int WX_LW = 0, WX_LH = 0;
 static lv_point_precise_t WX_PTS[WX_N];
 static lv_obj_t *WX_HOUR[6];  // Stunden unter den Kurven, jede zweite
-inline void reg_bars(Bars &b, lv_obj_t *box, int w, int h, uint32_t rgb) {
-  b.box = box; b.w = w; b.h = h;
-  for (int i = 0; i < WX_N; i++) {
+inline void reg_bars(Bars &b, lv_obj_t *box, int w, int h, uint32_t rgb, int n = WX_N) {
+  b.box = box; b.w = w; b.h = h; b.n = std::min(n, BAR_MAX);
+  for (int i = 0; i < b.n; i++) {
     lv_obj_t *o = lv_obj_create(box);
     lv_obj_remove_style_all(o);
     lv_obj_remove_flag(o, (lv_obj_flag_t) (LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE));
@@ -1019,6 +1044,178 @@ inline void clock(esphome::ESPTime t, lv_obj_t *clk, lv_obj_t *date) {
   text(clk, buf);
   snprintf(buf, sizeof(buf), "%s, %d. %s", WD[(t.day_of_week + 6) % 7], t.day_of_month, MO[(t.month + 11) % 12]);
   text(date, buf);
+}
+
+// ---------- Antippen (ab 0.12.0): Ziel an die Integration, ohne on_click je Widget in YAML ----------
+// grundlagen.yaml setzt TAP auf das Skript haus_tippen; on_tap macht ein Widget antippbar (gedrückt etwas heller).
+static std::function<void(const std::string &)> TAP;
+static const int TAP_MAX = 40;
+static std::string TAP_Z[TAP_MAX];
+static int TAP_N = 0;
+inline void on_tap(lv_obj_t *o, const char *ziel, bool pressed = true) {
+  if (o == nullptr || TAP_N >= TAP_MAX) return;
+  TAP_Z[TAP_N] = ziel;
+  lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE);
+  if (pressed) lv_obj_set_style_bg_opa(o, LV_OPA_20, LV_STATE_PRESSED);
+  lv_obj_add_event_cb(o, [](lv_event_t *e) {
+    if (TAP) TAP(*static_cast<std::string *>(lv_event_get_user_data(e)));
+  }, LV_EVENT_CLICKED, &TAP_Z[TAP_N]);
+  TAP_N++;
+}
+
+// ---------- Detailansicht (ab 0.12.0): Karte über der Seite mit Wert, Säulen, Kennzahlen und Knöpfen ----------
+// Bereich detail {n, i, f, t, v, s, b, bf, bn, bx, be, k, z, knopf} | null. Säulen 0–100, negative in der zweiten
+// Farbe nach unten (Mittellinie), -1 bzw. ≤ -1000 = fehlt. Die Integration schickt die Karte nur nach einem Tipp.
+struct Detail {
+  lv_obj_t *box = nullptr, *icon = nullptr, *title = nullptr, *sub = nullptr, *value = nullptr, *chart = nullptr;
+  lv_obj_t *line[4] = {}, *kn[3] = {}, *kv[3] = {}, *btn[2] = {}, *btn_l[2] = {}, *axis[7] = {};
+};
+static Detail DET;
+static Bars DET_B;
+static int DETAIL_N = 0;
+static std::string DET_Z[2];
+static const int DET_W = 436, DET_H = 140;
+inline bool detail_on() { return DET.box && !lv_obj_has_flag(DET.box, LV_OBJ_FLAG_HIDDEN); }
+inline void detail_hide() { show(DET.box, false); }
+/** Nach dem Anmelden der Widgets (grundlagen.yaml): Säulen und Achsenbeschriftung anlegen. */
+inline void reg_detail() {
+  if (DET.chart == nullptr) return;
+  reg_bars(DET_B, DET.chart, DET_W, DET_H, 0x5aa0ff, BAR_MAX);
+  const lv_font_t *f = DET.kn[0] ? lv_obj_get_style_text_font(DET.kn[0], LV_PART_MAIN) : nullptr;
+  for (auto &a : DET.axis) {
+    a = lv_label_create(DET.box);
+    if (f) lv_obj_set_style_text_font(a, f, 0);
+    lv_obj_set_style_text_color(a, C_DIM, 0);
+    lv_obj_set_style_text_align(a, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_width(a, 44);
+    lv_label_set_text(a, "");
+    lv_obj_add_flag(a, LV_OBJ_FLAG_HIDDEN);
+  }
+}
+inline void detail_bars(JsonArray b, lv_color_t pos, lv_color_t neg) {
+  int n = std::min((int) b.size(), BAR_MAX);
+  bool sg = false;
+  for (int i = 0; i < n; i++) {
+    int v = b[i] | -1;
+    if (v < -1 && v > -1000) sg = true;
+  }
+  int slot = n > 0 ? DET_W / n : DET_W, base = sg ? DET_H / 2 : DET_H, top = sg ? DET_H / 2 - 1 : DET_H - 2;
+  for (int i = 0; i < BAR_MAX; i++) {
+    lv_obj_t *o = DET_B.bar[i];
+    int v = i < n ? (b[i] | -1) : -1;
+    if (v == -1 || v <= -1000 || (v == 0 && !sg)) { show(o, false); continue; }
+    int h = std::max(2, std::min(100, std::abs(v)) * top / 100);
+    lv_obj_set_size(o, std::max(2, slot - (n > 14 ? 4 : 8)), h);
+    lv_obj_set_pos(o, i * slot + (n > 14 ? 2 : 4), v < 0 ? base : base - h);
+    style_color(o, LV_STYLE_BG_COLOR, v < 0 ? neg : pos);
+    show(o, true);
+  }
+}
+/** true = neue Karte (Display wecken). */
+inline bool apply_detail(const std::string &s) {
+  JsonDocument doc;
+  if (!parse(s, doc) || !doc.is<JsonObject>()) {
+    detail_hide();
+    return false;
+  }
+  int n = doc["n"] | 0;
+  bool neu = n != DETAIL_N;
+  DETAIL_N = n;
+  if (!neu && !detail_on()) return false;  // geschlossen: nicht von selbst wieder öffnen
+  lv_color_t c = color(doc["f"], C_ACCENT);
+  text(DET.icon, icon(doc["i"]));
+  fg(DET.icon, c);
+  text(DET.title, doc["t"] | "");
+  text(DET.sub, doc["s"] | "");
+  text(DET.value, doc["v"] | "");
+  JsonArray b = doc["b"].as<JsonArray>();
+  bool chart = b.size() > 0;
+  show(DET.chart, chart);
+  if (chart) detail_bars(b, color(doc["bf"], C_ACCENT), color(doc["bn"], C_OK));
+  JsonArray bx = doc["bx"].as<JsonArray>();
+  int nb = std::max(1, std::min((int) b.size(), BAR_MAX)), every = std::max(1, (int) (doc["be"] | 1)), slot = DET_W / nb;
+  for (int k = 0; k < 7; k++) {
+    bool on = chart && k < (int) bx.size() && k * every < nb;
+    show(DET.axis[k], on);
+    if (!on) continue;
+    text(DET.axis[k], bx[k] | "");
+    lv_obj_set_pos(DET.axis[k], k * every * slot + slot / 2 - 22, lv_obj_get_y(DET.chart) + DET_H + 4);
+  }
+  JsonArray z = doc["z"].as<JsonArray>();
+  for (int i = 0; i < 4; i++) {
+    bool on = !chart && i < (int) z.size();
+    show(DET.line[i], on);
+    if (on) text(DET.line[i], z[i] | "");
+  }
+  JsonArray k = doc["k"].as<JsonArray>();
+  for (int i = 0; i < 3; i++) {
+    text(DET.kn[i], i < (int) k.size() ? (k[i][0] | "") : "");
+    text(DET.kv[i], i < (int) k.size() ? (k[i][1] | "") : "");
+  }
+  JsonArray kn = doc["knopf"].as<JsonArray>();
+  for (int i = 0; i < 2; i++) {
+    bool on = i < (int) kn.size();
+    show(DET.btn[i], on);
+    DET_Z[i] = on ? (kn[i][1] | "") : "";
+    if (on) text(DET.btn_l[i], kn[i][0] | "");
+  }
+  show(DET.box, true);
+  return neu;
+}
+/** Knopf i der Karte: Karte schließen und sein Ziel liefern (leer = nichts tun). */
+inline std::string detail_btn(int i) {
+  detail_hide();
+  return i >= 0 && i < 2 ? DET_Z[i] : std::string();
+}
+
+// ---------- Seite „Einkauf“ (ab 0.12.0): offene Einträge der Einkaufsliste, Tipp hakt ab ----------
+struct ShopRow { lv_obj_t *box, *icon, *text, *sub; };
+static ShopRow SHOP[8];
+static std::string SHOP_Z[8];
+inline void reg_shop(int i, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *txt, lv_obj_t *sub) { SHOP[i] = {box, ic, txt, sub}; }
+/** einkauf: {n, p: [{t, s, ziel}], mehr, leer} | null */
+inline void apply_einkauf(const std::string &s, lv_obj_t *title, lv_obj_t *none, lv_obj_t *more) {
+  JsonDocument doc;
+  if (!parse(s, doc) || !doc.is<JsonObject>()) return;
+  text(title, doc["n"] | "Einkauf");
+  JsonArray p = doc["p"].as<JsonArray>();
+  show(none, p.size() == 0);
+  text(none, doc["leer"] | "Alles eingekauft");
+  for (int i = 0; i < 8; i++) {
+    ShopRow &r = SHOP[i];
+    bool on = i < (int) p.size();
+    show(r.box, on);
+    SHOP_Z[i] = on ? (p[i]["ziel"] | "") : "";
+    if (!on) continue;
+    text(r.icon, icon("circle-outline"));
+    fg(r.icon, C_ACCENT);
+    text(r.text, p[i]["t"] | "");
+    fg(r.text, C_TEXT);
+    text(r.sub, p[i]["s"] | "");
+  }
+  int m = doc["mehr"] | 0;
+  char buf[32] = "";
+  if (m > 0) snprintf(buf, sizeof(buf), "und %d weitere", m);
+  text(more, buf);
+  show(more, m > 0);
+}
+/** Tipp auf Zeile i: sofort als erledigt zeigen (Haken, grau) und das Ziel liefern; die Liste kommt neu. */
+inline std::string shop_tap(int i) {
+  if (i < 0 || i >= 8 || SHOP_Z[i].empty()) return std::string();
+  text(SHOP[i].icon, icon("check"));
+  fg(SHOP[i].icon, C_OK);
+  fg(SHOP[i].text, C_DIM);
+  std::string z = SHOP_Z[i];
+  SHOP_Z[i].clear();
+  return z;
+}
+
+// Nach 2 Minuten ohne Berührung zurück zur Startseite (ab 0.12.0); Detailansicht schließen
+static const uint32_t HOME_MS = 120000;
+inline bool home_due(lv_obj_t *start_screen) {
+  if (lv_display_get_inactive_time(nullptr) < HOME_MS) return false;
+  if (detail_on()) detail_hide();
+  return lv_screen_active() != start_screen;
 }
 
 }  // namespace hd

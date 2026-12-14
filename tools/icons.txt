@@ -16,8 +16,10 @@ bottle-wine-outline
 calendar
 calendar-clock
 car
+cart
 cctv
 ceiling-light
+chart-bar
 chart-donut
 check
 check-circle-outline
@@ -29,6 +31,7 @@ desk-lamp
 door
 door-closed
 door-open
+doorbell-video
 eye
 fan
 fan-off
@@ -49,7 +52,9 @@ home-export-outline
 home-lightning-bolt
 home-thermometer
 home-variant
+information-outline
 lamp
+lan-disconnect
 leaf
 led-strip-variant
 lightbulb
@@ -120,5 +125,3 @@ window-closed
 window-open-variant
 window-shutter
 window-shutter-open
-doorbell-video
-lan-disconnect

@@ -69,4 +69,8 @@ api:
               id(haus_seiten).execute();
             } else if (bereich == "haus") {
               if (hd::apply_house(x, hd::O(id(al_keine)), hd::O(id(haus_geraete)))) id(haus_wecken).execute();
+            } else if (bereich == "detail") {
+              if (hd::apply_detail(x)) id(haus_wecken).execute();
+            } else if (bereich == "einkauf") {
+              hd::apply_einkauf(x, hd::O(id(ek_titel)), hd::O(id(ek_keine)), hd::O(id(ek_mehr)));
             }

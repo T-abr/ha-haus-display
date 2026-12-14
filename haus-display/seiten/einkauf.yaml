@@ -1,0 +1,344 @@
+# Haus Display – Seite Einkauf (ab 0.12.0): offene Einträge der Einkaufsliste der Haus Visualisierung (Bereich
+# einkauf, To-do-Liste aus Einstellungen → Einkauf und Pinnwand). Ein Tipp hakt den Eintrag ab: die Zeile zeigt sofort
+# einen Haken, die Integration schickt danach die neue Liste.
+# Teil von haus-display/basis.yaml (ESPHome-Paket).
+lvgl:
+  pages:
+    # ---------- Einkauf ----------
+    - id: seite_einkauf
+      styles: seite
+      scrollable: false
+      on_swipe_left:
+        - lvgl.page.next:
+            animation: MOVE_LEFT
+            time: 200ms
+      on_swipe_right:
+        - lvgl.page.previous:
+            animation: MOVE_RIGHT
+            time: 200ms
+      on_load:
+        - lambda: hd::dock(9);
+      widgets:
+        - label:
+            x: 18
+            y: 14
+            styles: symbol_24
+            text_color: 0x5aa0ff
+            text: "\U000F0110"
+        - label:
+            id: ek_titel
+            x: 48
+            y: 14
+            width: 400
+            long_mode: DOT
+            styles: wert_22
+            text: "Einkauf"
+        - label:
+            id: ek_keine
+            align: CENTER
+            hidden: true
+            styles: neben_16
+            text: "Alles eingekauft"
+        - obj:
+            id: ek0
+            x: 14
+            y: 56
+            width: 452
+            height: 36
+            styles: zeile
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 20%
+            on_click:
+              - lambda: |-
+                  std::string z = hd::shop_tap(0);
+                  if (!z.empty()) id(haus_tippen).execute(z);
+            widgets:
+              - label:
+                  id: ek0_icon
+                  align: LEFT_MID
+                  styles: symbol_20
+                  text: ""
+              - label:
+                  id: ek0_text
+                  align: LEFT_MID
+                  x: 32
+                  width: 270
+                  long_mode: DOT
+                  styles: text_16
+                  text: ""
+              - label:
+                  id: ek0_sub
+                  align: RIGHT_MID
+                  width: 120
+                  long_mode: DOT
+                  text_align: RIGHT
+                  styles: neben_13
+                  text: ""
+        - obj:
+            id: ek1
+            x: 14
+            y: 96
+            width: 452
+            height: 36
+            styles: zeile
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 20%
+            on_click:
+              - lambda: |-
+                  std::string z = hd::shop_tap(1);
+                  if (!z.empty()) id(haus_tippen).execute(z);
+            widgets:
+              - label:
+                  id: ek1_icon
+                  align: LEFT_MID
+                  styles: symbol_20
+                  text: ""
+              - label:
+                  id: ek1_text
+                  align: LEFT_MID
+                  x: 32
+                  width: 270
+                  long_mode: DOT
+                  styles: text_16
+                  text: ""
+              - label:
+                  id: ek1_sub
+                  align: RIGHT_MID
+                  width: 120
+                  long_mode: DOT
+                  text_align: RIGHT
+                  styles: neben_13
+                  text: ""
+        - obj:
+            id: ek2
+            x: 14
+            y: 136
+            width: 452
+            height: 36
+            styles: zeile
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 20%
+            on_click:
+              - lambda: |-
+                  std::string z = hd::shop_tap(2);
+                  if (!z.empty()) id(haus_tippen).execute(z);
+            widgets:
+              - label:
+                  id: ek2_icon
+                  align: LEFT_MID
+                  styles: symbol_20
+                  text: ""
+              - label:
+                  id: ek2_text
+                  align: LEFT_MID
+                  x: 32
+                  width: 270
+                  long_mode: DOT
+                  styles: text_16
+                  text: ""
+              - label:
+                  id: ek2_sub
+                  align: RIGHT_MID
+                  width: 120
+                  long_mode: DOT
+                  text_align: RIGHT
+                  styles: neben_13
+                  text: ""
+        - obj:
+            id: ek3
+            x: 14
+            y: 176
+            width: 452
+            height: 36
+            styles: zeile
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 20%
+            on_click:
+              - lambda: |-
+                  std::string z = hd::shop_tap(3);
+                  if (!z.empty()) id(haus_tippen).execute(z);
+            widgets:
+              - label:
+                  id: ek3_icon
+                  align: LEFT_MID
+                  styles: symbol_20
+                  text: ""
+              - label:
+                  id: ek3_text
+                  align: LEFT_MID
+                  x: 32
+                  width: 270
+                  long_mode: DOT
+                  styles: text_16
+                  text: ""
+              - label:
+                  id: ek3_sub
+                  align: RIGHT_MID
+                  width: 120
+                  long_mode: DOT
+                  text_align: RIGHT
+                  styles: neben_13
+                  text: ""
+        - obj:
+            id: ek4
+            x: 14
+            y: 216
+            width: 452
+            height: 36
+            styles: zeile
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 20%
+            on_click:
+              - lambda: |-
+                  std::string z = hd::shop_tap(4);
+                  if (!z.empty()) id(haus_tippen).execute(z);
+            widgets:
+              - label:
+                  id: ek4_icon
+                  align: LEFT_MID
+                  styles: symbol_20
+                  text: ""
+              - label:
+                  id: ek4_text
+                  align: LEFT_MID
+                  x: 32
+                  width: 270
+                  long_mode: DOT
+                  styles: text_16
+                  text: ""
+              - label:
+                  id: ek4_sub
+                  align: RIGHT_MID
+                  width: 120
+                  long_mode: DOT
+                  text_align: RIGHT
+                  styles: neben_13
+                  text: ""
+        - obj:
+            id: ek5
+            x: 14
+            y: 256
+            width: 452
+            height: 36
+            styles: zeile
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 20%
+            on_click:
+              - lambda: |-
+                  std::string z = hd::shop_tap(5);
+                  if (!z.empty()) id(haus_tippen).execute(z);
+            widgets:
+              - label:
+                  id: ek5_icon
+                  align: LEFT_MID
+                  styles: symbol_20
+                  text: ""
+              - label:
+                  id: ek5_text
+                  align: LEFT_MID
+                  x: 32
+                  width: 270
+                  long_mode: DOT
+                  styles: text_16
+                  text: ""
+              - label:
+                  id: ek5_sub
+                  align: RIGHT_MID
+                  width: 120
+                  long_mode: DOT
+                  text_align: RIGHT
+                  styles: neben_13
+                  text: ""
+        - obj:
+            id: ek6
+            x: 14
+            y: 296
+            width: 452
+            height: 36
+            styles: zeile
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 20%
+            on_click:
+              - lambda: |-
+                  std::string z = hd::shop_tap(6);
+                  if (!z.empty()) id(haus_tippen).execute(z);
+            widgets:
+              - label:
+                  id: ek6_icon
+                  align: LEFT_MID
+                  styles: symbol_20
+                  text: ""
+              - label:
+                  id: ek6_text
+                  align: LEFT_MID
+                  x: 32
+                  width: 270
+                  long_mode: DOT
+                  styles: text_16
+                  text: ""
+              - label:
+                  id: ek6_sub
+                  align: RIGHT_MID
+                  width: 120
+                  long_mode: DOT
+                  text_align: RIGHT
+                  styles: neben_13
+                  text: ""
+        - obj:
+            id: ek7
+            x: 14
+            y: 336
+            width: 452
+            height: 36
+            styles: zeile
+            scrollable: false
+            hidden: true
+            pressed:
+              bg_opa: 20%
+            on_click:
+              - lambda: |-
+                  std::string z = hd::shop_tap(7);
+                  if (!z.empty()) id(haus_tippen).execute(z);
+            widgets:
+              - label:
+                  id: ek7_icon
+                  align: LEFT_MID
+                  styles: symbol_20
+                  text: ""
+              - label:
+                  id: ek7_text
+                  align: LEFT_MID
+                  x: 32
+                  width: 270
+                  long_mode: DOT
+                  styles: text_16
+                  text: ""
+              - label:
+                  id: ek7_sub
+                  align: RIGHT_MID
+                  width: 120
+                  long_mode: DOT
+                  text_align: RIGHT
+                  styles: neben_13
+                  text: ""
+        - label:
+            id: ek_mehr
+            x: 26
+            y: 378
+            hidden: true
+            styles: neben_13
+            text: ""

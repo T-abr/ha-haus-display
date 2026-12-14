@@ -86,6 +86,7 @@ script:
           id(seite_klima)->skip = off(2);
           id(seite_haus)->skip = off(3);
           id(seite_termine)->skip = off(7);
+          id(seite_einkauf)->skip = off(9);
           id(seite_wetter)->skip = off(8);
           id(seite_eigen_0)->skip = off(4);
           id(seite_eigen_1)->skip = off(5);

@@ -79,6 +79,7 @@ lvgl:
             styles: neben_16
             text: "Keine Energiedaten eingerichtet"
         - obj:
+            id: en_pv_kreis
             x: 194
             y: 50
             width: 92
@@ -110,6 +111,7 @@ lvgl:
                   styles: neben_13
                   text: "PV"
         - obj:
+            id: en_netz_kreis
             x: 26
             y: 154
             width: 92
@@ -141,6 +143,7 @@ lvgl:
                   styles: neben_13
                   text: "Netz"
         - obj:
+            id: en_akku_kreis
             x: 362
             y: 154
             width: 92
@@ -172,6 +175,7 @@ lvgl:
                   styles: neben_13
                   text: "Akku"
         - obj:
+            id: en_haus_kreis
             x: 194
             y: 236
             width: 92
@@ -203,6 +207,7 @@ lvgl:
                   styles: neben_13
                   text: "Haus"
         - obj:
+            id: kpi0
             x: 14
             y: 334
             width: 144
@@ -223,6 +228,7 @@ lvgl:
                   styles: wert_19
                   text: ""
         - obj:
+            id: kpi1
             x: 166
             y: 334
             width: 144
@@ -243,6 +249,7 @@ lvgl:
                   styles: wert_19
                   text: ""
         - obj:
+            id: kpi2
             x: 318
             y: 334
             width: 144

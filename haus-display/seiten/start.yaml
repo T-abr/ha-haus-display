@@ -24,12 +24,28 @@ lvgl:
             y: 10
             text_font: r300_64
             text: "--:--"
+            clickable: true
+            # Tipp öffnet die Seite „Heute“, wenn sie im Dock steht (ab 0.12.0)
+            on_click:
+              - if:
+                  condition:
+                    lambda: return hd::DOCK[7] && !lv_obj_has_flag(hd::DOCK[7], LV_OBJ_FLAG_HIDDEN);
+                  then:
+                    - lvgl.page.show: seite_termine
         - label:
             id: datum
             x: 20
             y: 80
             styles: neben_15
             text: ""
+            clickable: true
+            # Tipp öffnet die Seite „Heute“, wenn sie im Dock steht (ab 0.12.0)
+            on_click:
+              - if:
+                  condition:
+                    lambda: return hd::DOCK[7] && !lv_obj_has_flag(hd::DOCK[7], LV_OBJ_FLAG_HIDDEN);
+                  then:
+                    - lvgl.page.show: seite_termine
         - obj:
             id: w_chip
             align: TOP_RIGHT
@@ -474,6 +490,16 @@ lvgl:
             radius: 16
             pad_all: 0
             scrollable: false
+            pressed:
+              bg_opa: 22%
+            # Tipp auf die Zeile wie auf ihren Knopf; ohne Knopf öffnet eine Meldung ihre Detailansicht (ab 0.12.0)
+            on_click:
+              - lambda: |-
+                  if (hd::HINT_TARGET == "seite:gute_nacht") {
+                    hd::PENDING_MODE = "nacht";
+                    id(haus_gute_nacht_neu).execute();
+                  } else if (!hd::HINT_TARGET.empty()) id(haus_tippen).execute(hd::HINT_TARGET);
+                  else id(haus_tippen).execute(std::string("detail:meldung:0"));
             widgets:
               - label:
                   id: hint_icon

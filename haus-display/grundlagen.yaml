@@ -122,6 +122,63 @@ esphome:
           hd::ST_TITLE = hd::O(id(st_titel));
           hd::ST_VAL = hd::O(id(st_wert));
           hd::ST_SLIDER = hd::O(id(st_regler));
+          // Detailansicht und Antippen (ab 0.12.0)
+          hd::TAP = [](const std::string &z) { id(haus_tippen).execute(z); };
+          hd::DET.box = hd::O(id(det));
+          hd::DET.icon = hd::O(id(det_icon));
+          hd::DET.title = hd::O(id(det_titel));
+          hd::DET.sub = hd::O(id(det_sub));
+          hd::DET.value = hd::O(id(det_wert));
+          hd::DET.chart = hd::O(id(det_kurve));
+          hd::DET.line[0] = hd::O(id(det_z0));
+          hd::DET.line[1] = hd::O(id(det_z1));
+          hd::DET.line[2] = hd::O(id(det_z2));
+          hd::DET.line[3] = hd::O(id(det_z3));
+          hd::DET.kn[0] = hd::O(id(det_k0n));
+          hd::DET.kv[0] = hd::O(id(det_k0v));
+          hd::DET.kn[1] = hd::O(id(det_k1n));
+          hd::DET.kv[1] = hd::O(id(det_k1v));
+          hd::DET.kn[2] = hd::O(id(det_k2n));
+          hd::DET.kv[2] = hd::O(id(det_k2v));
+          hd::DET.btn[0] = hd::O(id(det_b0));
+          hd::DET.btn_l[0] = hd::O(id(det_b0_l));
+          hd::DET.btn[1] = hd::O(id(det_b1));
+          hd::DET.btn_l[1] = hd::O(id(det_b1_l));
+          hd::reg_detail();
+          // Energie: Kreise und Kennzahlen; Klima: Räume; Wetter: Kurven; Haus: Meldungen, Geräte, „Was war los?“; Heute: Termine
+          hd::on_tap(hd::O(id(en_pv_kreis)), "detail:pv", false);
+          hd::on_tap(hd::O(id(en_netz_kreis)), "detail:netz", false);
+          hd::on_tap(hd::O(id(en_akku_kreis)), "detail:akku", false);
+          hd::on_tap(hd::O(id(en_haus_kreis)), "detail:haus", false);
+          hd::on_tap(hd::O(id(kpi0)), "detail:kpi:0");
+          hd::on_tap(hd::O(id(kpi1)), "detail:kpi:1");
+          hd::on_tap(hd::O(id(kpi2)), "detail:kpi:2");
+          {
+            static const char *RAUM[8] = {"detail:raum:0", "detail:raum:1", "detail:raum:2", "detail:raum:3",
+                                          "detail:raum:4", "detail:raum:5", "detail:raum:6", "detail:raum:7"};
+            static const char *TERMIN[8] = {"detail:termin:0", "detail:termin:1", "detail:termin:2", "detail:termin:3",
+                                            "detail:termin:4", "detail:termin:5", "detail:termin:6", "detail:termin:7"};
+            static const char *MELDUNG[4] = {"detail:meldung:0", "detail:meldung:1", "detail:meldung:2", "detail:meldung:3"};
+            static const char *LOS_Z[4] = {"detail:los:0", "detail:los:1", "detail:los:2", "detail:los:3"};
+            for (int i = 0; i < 8; i++) hd::on_tap(hd::ROOMS[i].box, RAUM[i]);
+            for (int i = 0; i < 8; i++) hd::on_tap(hd::TROWS[i].box, TERMIN[i]);
+            for (int i = 0; i < 4; i++) hd::on_tap(hd::ALERT_LBL[i], MELDUNG[i], false);
+            for (int i = 0; i < 4; i++) hd::on_tap(hd::LOS[i].box, LOS_Z[i], false);
+          }
+          hd::on_tap(hd::O(id(haus_geraete)), "detail:geraete", false);
+          hd::on_tap(hd::O(id(wx_t_box)), "detail:wetter", false);
+          hd::on_tap(hd::O(id(wx_r_box)), "detail:wetter", false);
+          hd::on_tap(hd::O(id(wx_p_box)), "detail:prognose", false);
+          // Seite „Einkauf“ (ab 0.12.0)
+          hd::DOCK[9] = hd::O(id(dock_einkauf));
+          hd::reg_shop(0, hd::O(id(ek0)), hd::O(id(ek0_icon)), hd::O(id(ek0_text)), hd::O(id(ek0_sub)));
+          hd::reg_shop(1, hd::O(id(ek1)), hd::O(id(ek1_icon)), hd::O(id(ek1_text)), hd::O(id(ek1_sub)));
+          hd::reg_shop(2, hd::O(id(ek2)), hd::O(id(ek2_icon)), hd::O(id(ek2_text)), hd::O(id(ek2_sub)));
+          hd::reg_shop(3, hd::O(id(ek3)), hd::O(id(ek3_icon)), hd::O(id(ek3_text)), hd::O(id(ek3_sub)));
+          hd::reg_shop(4, hd::O(id(ek4)), hd::O(id(ek4_icon)), hd::O(id(ek4_text)), hd::O(id(ek4_sub)));
+          hd::reg_shop(5, hd::O(id(ek5)), hd::O(id(ek5_icon)), hd::O(id(ek5_text)), hd::O(id(ek5_sub)));
+          hd::reg_shop(6, hd::O(id(ek6)), hd::O(id(ek6_icon)), hd::O(id(ek6_text)), hd::O(id(ek6_sub)));
+          hd::reg_shop(7, hd::O(id(ek7)), hd::O(id(ek7_icon)), hd::O(id(ek7_text)), hd::O(id(ek7_sub)));
           hd::dock(0);
       - script.execute: haus_seiten
 
