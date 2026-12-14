@@ -39,8 +39,14 @@ lvgl:
             height: 30
             styles: leer
             hidden: true
-            clickable: false
             scrollable: false
+            # Tipp öffnet die Seite Wetter, wenn sie im Dock steht (ab 0.12.0)
+            on_click:
+              - if:
+                  condition:
+                    lambda: return hd::DOCK[8] && !lv_obj_has_flag(hd::DOCK[8], LV_OBJ_FLAG_HIDDEN);
+                  then:
+                    - lvgl.page.show: seite_wetter
             layout:
               type: flex
               flex_flow: ROW

@@ -96,8 +96,10 @@ font:
       - "\U000F00ED"  # calendar
       - "\U000F00F0"  # calendar-clock
       - "\U000F010B"  # car
+      - "\U000F0110"  # cart
       - "\U000F07AE"  # cctv
       - "\U000F0769"  # ceiling-light
+      - "\U000F0128"  # chart-bar
       - "\U000F07AF"  # chart-donut
       - "\U000F012C"  # check
       - "\U000F05E1"  # check-circle-outline
@@ -130,6 +132,7 @@ font:
       - "\U000F1903"  # home-lightning-bolt
       - "\U000F0F54"  # home-thermometer
       - "\U000F02DE"  # home-variant
+      - "\U000F02FD"  # information-outline
       - "\U000F06B5"  # lamp
       - "\U000F0319"  # lan-disconnect
       - "\U000F032A"  # leaf
@@ -226,8 +229,10 @@ font:
       - "\U000F00ED"  # calendar
       - "\U000F00F0"  # calendar-clock
       - "\U000F010B"  # car
+      - "\U000F0110"  # cart
       - "\U000F07AE"  # cctv
       - "\U000F0769"  # ceiling-light
+      - "\U000F0128"  # chart-bar
       - "\U000F07AF"  # chart-donut
       - "\U000F012C"  # check
       - "\U000F05E1"  # check-circle-outline
@@ -260,6 +265,7 @@ font:
       - "\U000F1903"  # home-lightning-bolt
       - "\U000F0F54"  # home-thermometer
       - "\U000F02DE"  # home-variant
+      - "\U000F02FD"  # information-outline
       - "\U000F06B5"  # lamp
       - "\U000F0319"  # lan-disconnect
       - "\U000F032A"  # leaf
