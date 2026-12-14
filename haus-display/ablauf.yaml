@@ -23,6 +23,12 @@ interval:
           static int n = 0;
           n = api::global_api_server->is_connected() ? 0 : n + 1;
           hd::show(hd::O(id(offline)), n >= 2);
+      # Nach 2 Minuten ohne Berührung zurück zur Startseite, Detailansicht zu (ab 0.12.0)
+      - if:
+          condition:
+            lambda: return hd::home_due(id(seite_start)->obj);
+          then:
+            - lvgl.page.show: seite_start
       # Bildschirmschoner nach der eingestellten Zeit ohne Berührung: zurück auf Start, Schoner zeigen, dimmen
       - if:
           condition:

@@ -24,6 +24,7 @@ Integration; neu flashen ist nur bei neuen Bausteinen der Oberfläche nötig.
 |---|---|---|
 | 0.12.x | 1 (Seite „Termine“ heißt „Heute“, oben rechts das Wetter des Tages: Symbol, Temperatur, Tief/Hoch, Regen) | ab 3.6.0 |
 | 0.12.x | 1 (CO₂-Ampel oben rechts auf der Raumseite, Feld `l` in `eigene`) | ab 4.2.0 |
+| 0.12.x | 1 (alles antippbar mit Detailansicht und Statistik, Bereich `detail`; Seite „Einkauf“, Bereich `einkauf`; CO₂-Punkt je Raum auf Klima; nach 2 min zurück zur Startseite) | ab 4.2.0 |
 | 0.11.x | 1 (Seite „Wetter“ mit Temperatur, Regen und PV-Prognose, „Was war los?“ auf der Seite Haus; als GitHub-Release, lädt die Integration selbst) | ab 3.0.0 |
 | 0.10.x | 1 (Seite „Termine“, Tipp auf die Termin-Kachel öffnet sie; einzeilige Texte kürzen statt umbrechen) | ab 2.9.0 |
 | 0.9.x | 1 (Wecken über Bewegungsmelder, Popups für kurze Meldungen) | ab 2.4.0 |
@@ -82,12 +83,24 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
 
 ## Bedienung
 
-- **Start**: Uhr und Datum, Wetter (heute und morgen), Hausmodus (Tipp → Seite Haus), bis zu vier Kacheln (Tipp schaltet
-  Entitäten bzw. öffnet Energie, Klima oder Haus), darunter die
-  Hinweiszeile (Alarm, abends „Gute Nacht – 3 Punkte offen“ mit „Prüfen“, Meldung oder fertiges Gerät).
+- **Start**: Uhr und Datum (Tipp → Seite Heute), Wetter (heute und morgen), Hausmodus (Tipp → Seite Haus), bis zu vier
+  Kacheln (Tipp schaltet Entitäten bzw. öffnet Energie, Klima oder Haus, sonst die Detailansicht), darunter die
+  Hinweiszeile (Alarm, abends „Gute Nacht – 3 Punkte offen“ mit „Prüfen“, Meldung oder fertiges Gerät; die ganze Zeile
+  ist antippbar).
+- **Detailansicht** (ab 0.12.0): Fast alles lässt sich antippen und öffnet eine Karte über der Seite mit großem Wert,
+  Säulen der letzten 24 Stunden (bzw. Tage), drei Kennzahlen und bis zu zwei Knöpfen: PV, Netz, Akku und Haus
+  (Verlauf, heute, Prognose, Grundlast), Kennzahlen der Energie-Seite (Rückblick der letzten 14 Tage, Monat gegen
+  Vormonat; Strompreis der nächsten 24 Stunden mit der günstigsten Stunde), ein Raum (Temperatur, Feuchte, CO₂,
+  „Lüftung intensiv“), die Kurven der Seite Wetter (nächste Tage bzw. PV-Prognose für morgen), Meldungen
+  („Quittieren“, „1 h stumm“), fertige Geräte, „Was war los?“, Termine (Uhrzeit, Ort, Notiz) und Kacheln mit Sensoren
+  (auch auf eigenen Seiten). Die Integration holt die Werte erst beim Antippen; X, ein Seitenwechsel oder 3 Minuten
+  ohne Berührung schließen die Karte.
 - **Gute Nacht**: offene Punkte mit Knopf je Punkt, „Alles schließen“, „Nacht einschalten“ bzw. „Trotzdem Nacht“.
 - **Energie**: Fluss PV, Netz, Akku, Haus; Autarkie und Eigenverbrauch heute, Preis jetzt.
-- **Klima**: bis zu acht Räume mit Temperatur und Feuchte (gelb bei Schimmelrisiko).
+- **Klima**: bis zu acht Räume mit Temperatur und Feuchte (gelb bei Schimmelrisiko), links neben der Feuchte ein Punkt in der Farbe der
+  CO₂-Ampel, wenn der Raum einen Fühler hat (ab 0.12.0).
+- **Einkauf** (ab 0.12.0, in den Einstellungen als Seite einschaltbar): offene Einträge der Einkaufsliste der Haus
+  Visualisierung; ein Tipp hakt den Eintrag ab. Im Dock steht sie nach „Heute“.
 - **Heute** (ab 0.10.0 als „Termine“, ab 0.12.0 „Heute“; in den Einstellungen als Seite einschaltbar): oben rechts das
   Wetter des Tages (Symbol, Temperatur jetzt, Tief und Hoch, Regen bis Mitternacht), darunter heute und morgen mit
   Uhrzeit bzw. „ganztags“, Titel und Kalender, je Kalender in seiner Farbe; Müllabfuhr in der Farbe der Tonne. Die
@@ -105,7 +118,8 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
   Wetter, PV, Hausmodus, Müll und Termine, fertige Geräte und Meldungen, gedimmt; Tippen weckt.
 - **Bedienung**: Tipp auf eine schaltbare Kachel zeigt sofort „…“, bis der neue Zustand kommt. Langer Druck auf ein
   dimmbares Licht oder ein Rollo mit Position öffnet einen Regler (Helligkeit bzw. Position, gilt beim Loslassen).
-  Wischen nach links/rechts wechselt die Seite. Ohne Verbindung zu Home Assistant steht oben „Offline“.
+  Wischen nach links/rechts wechselt die Seite. Ohne Verbindung zu Home Assistant steht oben „Offline“. Nach 2 Minuten
+  ohne Berührung geht das Display zurück zur Startseite (ab 0.12.0).
 - **Klingel** (wie das Overlay am Wandpanel, je Display abschaltbar): Kamerabild (Standbild alle 3 s, von Home
   Assistant verkleinert), Kamera und Uhrzeit, „Tür öffnen“ (zweimal tippen) und „schließt in … s“; weckt das Display
   hell, auch aus dem Schoner und nachts. Tipp daneben oder „Schließen“ schließt es an diesem Display.
@@ -137,8 +151,8 @@ Loop-Zeit dauerhaft über etwa 30 ms, wird das Display eng. Das Log steht auf IN
 | `haus-display/skripte.yaml` | Skripte: Tippen (Dienstaufruf), Helligkeit, Wecken, Seiten, Klingel, Protokollprüfung |
 | `haus-display/ablauf.yaml`, `diagnose.yaml` | Intervalle (Uhr, Verbindung, Schoner) und Wecken per Touch; Diagnose-Sensoren |
 | `haus-display/bilder.yaml` | Hintergrund und Klingel-Standbild |
-| `haus-display/oberflaeche/` | LVGL-Grundlage und Stile (`stile.yaml`, auch die Schriftstile `text_*`, `neben_*`, `wert_*`, `symbol_*` für Labels), obere Ebene: `dock`, `schoner`, `popup` (kurze Meldungen), `alarm` (Vollbild), `klingel`, `einblendungen` (Regler, Offline, Meldung), `pin` (Tastenfeld) |
-| `haus-display/seiten/` | Je Seite eine Datei: `start`, `gute_nacht`, `energie`, `wetter`, `klima`, `haus`, `termine`, `eigen_0`–`eigen_2` |
+| `haus-display/oberflaeche/` | LVGL-Grundlage und Stile (`stile.yaml`, auch die Schriftstile `text_*`, `neben_*`, `wert_*`, `symbol_*` für Labels), obere Ebene: `dock`, `schoner`, `detail` (Detailansicht), `popup` (kurze Meldungen), `alarm` (Vollbild), `klingel`, `einblendungen` (Regler, Offline, Meldung), `pin` (Tastenfeld) |
+| `haus-display/seiten/` | Je Seite eine Datei: `start`, `gute_nacht`, `energie`, `wetter`, `klima`, `haus`, `termine`, `einkauf`, `eigen_0`–`eigen_2` |
 | `haus-display/haus_display.h` | Zeichnen: JSON aus den Attributen auf die Widgets, Icon-Tabelle, Protokollversion |
 | `tools/hintergrund.py`, `haus-display/hintergrund.png` | Hintergrund wie in der Visualisierung (Verlauf aus `stile.js`), auf RGB565 gerastert gegen Streifen |
 | `tools/icons.py`, `tools/icons.txt` | Symbolvorrat der Firmware aus der MDI-Schrift erzeugen |
