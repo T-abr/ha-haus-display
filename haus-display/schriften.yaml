@@ -112,6 +112,7 @@ font:
       - "\U000F081B"  # door-closed
       - "\U000F081C"  # door-open
       - "\U000F0869"  # doorbell-video
+      - "\U000F01D8"  # dots-horizontal
       - "\U000F0208"  # eye
       - "\U000F0210"  # fan
       - "\U000F081D"  # fan-off
@@ -253,6 +254,7 @@ font:
       - "\U000F081B"  # door-closed
       - "\U000F081C"  # door-open
       - "\U000F0869"  # doorbell-video
+      - "\U000F01D8"  # dots-horizontal
       - "\U000F0208"  # eye
       - "\U000F0210"  # fan
       - "\U000F081D"  # fan-off

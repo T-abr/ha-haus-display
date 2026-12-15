@@ -1,8 +1,41 @@
-# Haus Display – Obere Ebene: Dock (Seitenwahl unten, immer sichtbar).
+# Haus Display – Obere Ebene: Dock (Seitenwahl unten, immer sichtbar) und Blatt „Mehr“.
 # Teil von haus-display/basis.yaml (ESPHome-Paket).
+# Wie am Handy: feste Plätze (Einstellung `dock_n`/`dock`), die übrigen eingeschalteten Seiten öffnet „Mehr“.
+# hd::dock_layout() verschiebt die vorhandenen Knöpfe zwischen Dock und Raster (keine Kopien, spart Speicher).
 lvgl:
   top_layer:
     widgets:
+      # Blatt „Mehr“ über dem Dock; Tipp daneben schließt es
+      - obj:
+          id: dock_blatt
+          align: TOP_MID
+          width: 480
+          height: 410
+          bg_color: 0x000000
+          bg_opa: 50%
+          border_width: 0
+          radius: 0
+          pad_all: 0
+          scrollable: false
+          hidden: true
+          on_click:
+            - lambda: hd::dock_more(false);
+          widgets:
+            - obj:
+                id: dock_raster
+                align: BOTTOM_MID
+                width: 480
+                height: SIZE_CONTENT
+                bg_color: 0x0a0e17
+                bg_opa: 95%
+                border_width: 1
+                border_side: TOP
+                border_color: 0xffffff
+                border_opa: 9%
+                radius: 0
+                pad_all: 8
+                scrollable: false
+                # Flex-Raster setzt hd::dock_reg() (ESPHome verlangt zu `layout:` eigene Widgets)
       - obj:
           id: dock
           align: BOTTOM_MID
@@ -236,3 +269,21 @@ lvgl:
                       text: ""
                 on_click:
                   - lvgl.page.show: seite_eigen_2
+            - button:
+                id: dock_mehr
+                width: 92
+                height: 56
+                styles: dockknopf
+                hidden: true
+                widgets:
+                  - label:
+                      align: TOP_MID
+                      y: 2
+                      styles: symbol_24
+                      text: "\U000F01D8"
+                  - label:
+                      align: BOTTOM_MID
+                      styles: text_13
+                      text: "Mehr"
+                on_click:
+                  - lambda: hd::dock_more(!hd::dock_more_open());

@@ -22,6 +22,7 @@ Integration; neu flashen ist nur bei neuen Bausteinen der Oberfläche nötig.
 
 | ha-haus-display | Protokoll | Haus Visualisierung |
 |---|---|---|
+| 0.14.x | 1 (Dock wie am Handy: 3–5 feste Plätze, übrige Seiten unter „Mehr“, `dock_n`/`dock` in `einstellungen`) | ab 4.5.0 |
 | 0.13.x | 1 (Seite „Musik“ mit Cover, Steuerung, Lautstärke und Favoriten, Bereich `musik`; Kachel `musik`; Lautstärke per langem Tippen, `wa: "vol"`) | ab 4.4.0 |
 | 0.12.x | 1 (Seite „Termine“ heißt „Heute“, oben rechts das Wetter des Tages: Symbol, Temperatur, Tief/Hoch, Regen) | ab 3.6.0 |
 | 0.12.x | 1 (CO₂-Ampel oben rechts auf der Raumseite, Feld `l` in `eigene`) | ab 4.2.0 |
@@ -84,6 +85,9 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
 
 ## Bedienung
 
+- **Dock** (ab 0.14.0): wie am Handy 3–5 feste Plätze (Anzahl und Seite je Platz in der Haus Visualisierung unter
+  Einstellungen → Geräte → Wanddisplays), alle übrigen Seiten öffnet „Mehr“ als Raster über dem Dock. Passen alle Seiten
+  (höchstens eine mehr als feste Plätze), gibt es kein „Mehr“. Wischen blättert weiter durch alle eingeschalteten Seiten.
 - **Start**: Uhr und Datum (Tipp → Seite Heute), Wetter (heute und morgen), Hausmodus (Tipp → Seite Haus), bis zu vier
   Kacheln (Tipp schaltet Entitäten bzw. öffnet Energie, Klima oder Haus, sonst die Detailansicht), darunter die
   Hinweiszeile (Alarm, abends „Gute Nacht – 3 Punkte offen“ mit „Prüfen“, Meldung oder fertiges Gerät; die ganze Zeile
@@ -112,7 +116,7 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
   Kachel „Müll und Termine“ öffnet die Seite. Im Dock steht sie nach „Haus“.
 - **Haus**: Hausmodus umschalten (vor Nacht/Abwesend erst der Gute-Nacht-Check), Meldungen, fertige Geräte.
 - **Eigene Seiten**: bis zu drei, je bis zu sechs Entitäten mit Name und Symbol (in der Haus Visualisierung unter
-  Einstellungen → Displays); Tipp schaltet bzw. löst aus. Das Dock teilt sich die Breite, wenn mehr als vier Seiten an sind.
+  Einstellungen → Displays); Tipp schaltet bzw. löst aus.
   Hat das Display einen Raum, ist die erste davon die Raumseite (Raumklima, Hausmodus, Szenen, Licht, Rollos), von der
   Integration zusammengestellt. Hat der Raum einen CO₂-Fühler, steht oben rechts die CO₂-Ampel (Symbol und Wert in
   Grün, Gelb oder Rot, Schwellen aus der Luftqualität der Integration; ab 0.12.0).
@@ -156,7 +160,7 @@ Loop-Zeit dauerhaft über etwa 30 ms, wird das Display eng. Das Log steht auf IN
 | `haus-display/skripte.yaml` | Skripte: Tippen (Dienstaufruf), Helligkeit, Wecken, Seiten, Klingel, Protokollprüfung |
 | `haus-display/ablauf.yaml`, `diagnose.yaml` | Intervalle (Uhr, Verbindung, Schoner) und Wecken per Touch; Diagnose-Sensoren |
 | `haus-display/bilder.yaml` | Hintergrund und Klingel-Standbild |
-| `haus-display/oberflaeche/` | LVGL-Grundlage und Stile (`stile.yaml`, auch die Schriftstile `text_*`, `neben_*`, `wert_*`, `symbol_*` für Labels), obere Ebene: `dock`, `schoner`, `detail` (Detailansicht), `popup` (kurze Meldungen), `alarm` (Vollbild), `klingel`, `einblendungen` (Regler, Offline, Meldung), `pin` (Tastenfeld) |
+| `haus-display/oberflaeche/` | LVGL-Grundlage und Stile (`stile.yaml`, auch die Schriftstile `text_*`, `neben_*`, `wert_*`, `symbol_*` für Labels), obere Ebene: `dock` (feste Plätze und Blatt „Mehr“), `schoner`, `detail` (Detailansicht), `popup` (kurze Meldungen), `alarm` (Vollbild), `klingel`, `einblendungen` (Regler, Offline, Meldung), `pin` (Tastenfeld) |
 | `haus-display/seiten/` | Je Seite eine Datei: `start`, `gute_nacht`, `energie`, `wetter`, `klima`, `haus`, `termine`, `einkauf`, `musik`, `eigen_0`–`eigen_2` |
 | `haus-display/haus_display.h` | Zeichnen: JSON aus den Attributen auf die Widgets, Icon-Tabelle, Protokollversion |
 | `tools/hintergrund.py`, `haus-display/hintergrund.png` | Hintergrund wie in der Visualisierung (Verlauf aus `stile.js`), auf RGB565 gerastert gegen Streifen |

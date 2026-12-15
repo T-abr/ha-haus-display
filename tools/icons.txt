@@ -32,6 +32,7 @@ door
 door-closed
 door-open
 doorbell-video
+dots-horizontal
 eye
 fan
 fan-off

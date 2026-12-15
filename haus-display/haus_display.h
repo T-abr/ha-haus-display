@@ -60,6 +60,7 @@ static const IconDef ICONS[] = {
     {"door-closed", "\xf3\xb0\xa0\x9b"},
     {"door-open", "\xf3\xb0\xa0\x9c"},
     {"doorbell-video", "\xf3\xb0\xa1\xa9"},
+    {"dots-horizontal", "\xf3\xb0\x87\x98"},
     {"eye", "\xf3\xb0\x88\x88"},
     {"fan", "\xf3\xb0\x88\x90"},
     {"fan-off", "\xf3\xb0\xa0\x9d"},
@@ -361,41 +362,102 @@ inline bool parse(const std::string &s, JsonDocument &doc) {
   return !deserializeJson(doc, s);
 }
 
-// Dock: Knöpfe teilen sich die Breite, sobald mehr als vier sichtbar sind (bis zu sieben mit eigenen Seiten)
-inline void dock_layout() {
-  int n = 0;
-  for (lv_obj_t *b : DOCK)
-    if (b && !lv_obj_has_flag(b, LV_OBJ_FLAG_HIDDEN)) n++;
-  int w = n <= 4 ? 92 : 464 / n - 4;
-  for (lv_obj_t *b : DOCK) {
-    if (b == nullptr) continue;
-    lv_obj_set_width(b, w);
-    uint32_t c = lv_obj_get_child_count(b);
-    if (c > 1) {
-      lv_obj_t *l = lv_obj_get_child(b, 1);
-      lv_label_set_long_mode(l, LV_LABEL_LONG_DOT);
-      lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
-      lv_obj_set_width(l, w - 6);
-    }
+inline void detail_hide();  // Detailansicht (unten): Seitenwechsel und „Mehr“ schließen sie
+// Dock wie am Handy: DOCK_N feste Plätze (Wunsch-Reihenfolge DOCK_FIX, Rest aufgefüllt in DOCK_ORDER), die übrigen
+// eingeschalteten Seiten stehen im Blatt „Mehr“. Passen alle (höchstens eine mehr als feste Plätze), gibt es kein „Mehr“.
+// Eingeschaltet = Knopf nicht versteckt (apply_settings/apply_custom); Wischen (haus_seiten) prüft dasselbe.
+static lv_obj_t *DOCK_MORE = nullptr, *DOCK_SHEET = nullptr, *DOCK_GRID = nullptr;
+static const int8_t DOCK_ORDER[11] = {0, 1, 8, 2, 3, 7, 9, 10, 4, 5, 6};  // Reihenfolge der Seiten (wie DISPLAY_PAGES)
+static int DOCK_N = 4;
+static int8_t DOCK_FIX[5] = {-1, -1, -1, -1, -1};
+static int DOCK_ACTIVE = 0;
+inline bool dock_on(int k) { return DOCK[k] && !lv_obj_has_flag(DOCK[k], LV_OBJ_FLAG_HIDDEN); }
+inline bool dock_more_open() { return DOCK_SHEET && !lv_obj_has_flag(DOCK_SHEET, LV_OBJ_FLAG_HIDDEN); }
+inline void dock_more(bool open) {
+  open = open && DOCK_MORE && !lv_obj_has_flag(DOCK_MORE, LV_OBJ_FLAG_HIDDEN);
+  if (open) detail_hide();
+  show(DOCK_SHEET, open);
+}
+inline void dock_width(lv_obj_t *b, int w) {
+  if (lv_obj_get_width(b) == w) return;
+  lv_obj_set_width(b, w);
+  if (lv_obj_get_child_count(b) > 1) {
+    lv_obj_t *l = lv_obj_get_child(b, 1);
+    lv_label_set_long_mode(l, LV_LABEL_LONG_DOT);
+    lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_width(l, w - 6);
   }
+}
+inline void dock_mark();
+inline void dock_layout() {
+  if (DOCK_MORE == nullptr || DOCK_GRID == nullptr) return;
+  lv_obj_t *bar = lv_obj_get_parent(DOCK_MORE);
+  int n = 0;
+  for (int8_t k : DOCK_ORDER)
+    if (dock_on(k)) n++;
+  bool fix[11] = {};
+  int8_t list[11];
+  int nf = 0;
+  int want = n <= DOCK_N + 1 ? n : DOCK_N;
+  for (int8_t k : DOCK_FIX)
+    if (nf < want && k >= 0 && k < 11 && !fix[k] && dock_on(k)) fix[k] = true, list[nf++] = k;
+  for (int8_t k : DOCK_ORDER)
+    if (nf < want && !fix[k] && dock_on(k)) fix[k] = true, list[nf++] = k;
+  bool more = nf < n;
+  int cnt = nf + (more ? 1 : 0);
+  int w = cnt <= 4 ? 92 : 464 / cnt - 4;
+  for (int i = 0; i < nf; i++) {
+    lv_obj_t *b = DOCK[list[i]];
+    if (lv_obj_get_parent(b) != bar) lv_obj_set_parent(b, bar);
+    lv_obj_move_to_index(b, i);
+    dock_width(b, w);
+  }
+  for (int8_t k : DOCK_ORDER) {
+    if (fix[k] || !dock_on(k)) continue;
+    if (lv_obj_get_parent(DOCK[k]) != DOCK_GRID) lv_obj_set_parent(DOCK[k], DOCK_GRID);
+    lv_obj_move_to_index(DOCK[k], -1);  // ans Ende: Raster in Seitenreihenfolge
+    dock_width(DOCK[k], 111);
+  }
+  show(DOCK_MORE, more);
+  lv_obj_move_to_index(DOCK_MORE, -1);
+  dock_width(DOCK_MORE, w);
+  if (!more) dock_more(false);
+  dock_mark();
+}
+// Tipp auf einen Seitenknopf schließt das Blatt (auch wenn die Seite schon offen ist)
+inline void dock_reg() {
+  if (DOCK_GRID) {
+    lv_obj_set_flex_flow(DOCK_GRID, LV_FLEX_FLOW_ROW_WRAP);
+    lv_obj_set_flex_align(DOCK_GRID, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
+    lv_obj_set_style_pad_row(DOCK_GRID, 6, 0);
+    lv_obj_set_style_pad_column(DOCK_GRID, 6, 0);
+  }
+  for (lv_obj_t *b : DOCK)
+    if (b) lv_obj_add_event_cb(b, [](lv_event_t *) { dock_more(false); }, LV_EVENT_CLICKED, nullptr);
+  dock_layout();
 }
 
-/** einstellungen: Seiten im Dock, Helligkeit, Hinweis. Liefert die gewünschte Helligkeit in %. */
-// Dock: aktive Seite hervorheben (Fläche hell, Symbol blau, Text weiß), die anderen grau
-inline void detail_hide();  // Detailansicht (unten): ein Seitenwechsel schließt sie
+// Dock: aktive Seite hervorheben (Fläche hell, Symbol blau, Text weiß), die anderen grau; liegt sie im Blatt, „Mehr“
+inline void mark(lv_obj_t *b, bool on) {
+  if (b == nullptr) return;
+  style_color(b, LV_STYLE_BG_COLOR, lv_color_hex(0xffffff));
+  style_num(b, LV_STYLE_BG_OPA, on ? LV_OPA_10 : LV_OPA_TRANSP);
+  uint32_t n = lv_obj_get_child_count(b);
+  for (uint32_t j = 0; j < n; j++)
+    fg(lv_obj_get_child(b, j), on ? (j == 0 ? C_ACCENT : C_TEXT) : C_DIM);
+}
+inline void dock_mark() {
+  for (int k = 0; k < 11; k++) mark(DOCK[k], k == DOCK_ACTIVE);
+  lv_obj_t *a = DOCK[DOCK_ACTIVE];
+  mark(DOCK_MORE, a && DOCK_GRID && lv_obj_get_parent(a) == DOCK_GRID);
+}
 inline void dock(int active) {
   detail_hide();
-  for (int k = 0; k < 11; k++) {
-    lv_obj_t *b = DOCK[k];
-    if (b == nullptr) continue;
-    bool on = k == active;
-    style_color(b, LV_STYLE_BG_COLOR, lv_color_hex(0xffffff));
-    style_num(b, LV_STYLE_BG_OPA, on ? LV_OPA_10 : LV_OPA_TRANSP);
-    uint32_t n = lv_obj_get_child_count(b);
-    for (uint32_t j = 0; j < n; j++)
-      fg(lv_obj_get_child(b, j), on ? (j == 0 ? C_ACCENT : C_TEXT) : C_DIM);
-  }
+  dock_more(false);
+  DOCK_ACTIVE = active;
+  dock_mark();
 }
+/** einstellungen: Seiten im Dock (feste Plätze `dock_n`/`dock`), Helligkeit, Hinweis. Liefert die gewünschte Helligkeit in %. */
 inline int apply_settings(const std::string &s) {
   JsonDocument doc;
   if (!parse(s, doc)) return -1;
@@ -421,6 +483,16 @@ inline int apply_settings(const std::string &s) {
   show(DOCK[8], wx);
   show(DOCK[9], ek);
   show(DOCK[10], mu);
+  // Feste Plätze (ab 0.14.0): Anzahl 3–5 und Seiten-Schlüssel je Platz; fehlt `dock`, gilt die Seitenreihenfolge
+  static const char *DK[11] = {"start", "energie", "klima", "haus", "eigen:0", "eigen:1", "eigen:2", "termine", "wetter", "einkauf", "musik"};
+  DOCK_N = std::max(3, std::min(5, (int) (doc["dock_n"] | 4)));
+  JsonArray fx = doc["dock"].as<JsonArray>();
+  for (int i = 0; i < 5; i++) {
+    DOCK_FIX[i] = -1;
+    const char *key = i < (int) fx.size() ? fx[i].as<const char *>() : nullptr;
+    for (int k = 0; key && k < 11; k++)
+      if (std::strcmp(key, DK[k]) == 0) DOCK_FIX[i] = k;
+  }
   dock_layout();
   BRIGHT_DAY = doc["hell_tag"] | 80;
   BRIGHT_NIGHT = doc["hell_nacht"] | 10;

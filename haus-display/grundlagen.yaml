@@ -205,6 +205,10 @@ esphome:
           hd::MU.fav_l[2] = hd::O(id(mu_f2_l));
           hd::MU.fav_l[3] = hd::O(id(mu_f3_l));
           hd::MU.leer = hd::O(id(mu_leer));
+          hd::DOCK_MORE = hd::O(id(dock_mehr));
+          hd::DOCK_SHEET = hd::O(id(dock_blatt));
+          hd::DOCK_GRID = hd::O(id(dock_raster));
+          hd::dock_reg();
           hd::dock(0);
       - script.execute: haus_seiten
 
