@@ -87,12 +87,13 @@ script:
           id(seite_haus)->skip = off(3);
           id(seite_termine)->skip = off(7);
           id(seite_einkauf)->skip = off(9);
+          id(seite_musik)->skip = off(10);
           id(seite_wetter)->skip = off(8);
           id(seite_eigen_0)->skip = off(4);
           id(seite_eigen_1)->skip = off(5);
           id(seite_eigen_2)->skip = off(6);
 
-  # Kachel der Startseite öffnet ihre Seite (hd::tile_page: 1 Energie, 2 Klima, 3 Haus, 4 Heute, 5 Wetter)
+  # Kachel der Startseite öffnet ihre Seite (hd::tile_page: 1 Energie, 2 Klima, 3 Haus, 4 Heute, 5 Wetter, 6 Musik)
   - id: haus_seite_zeigen
     parameters:
       seite: int
@@ -122,6 +123,11 @@ script:
             lambda: return seite == 5;
           then:
             - lvgl.page.show: seite_wetter
+      - if:
+          condition:
+            lambda: return seite == 6;
+          then:
+            - lvgl.page.show: seite_musik
 
   # Klingel: Display wecken (auch aus dem Schoner) und das Kamerabild laden
   - id: haus_klingel_neu
@@ -140,6 +146,18 @@ script:
             - online_image.set_url:
                 id: klingel_bild
                 url: !lambda return hd::BELL_URL;
+
+  # Cover der Seite „Musik“ (ab 0.13.0): nur laden, solange die Seite offen ist und sich die Adresse geändert hat
+  - id: haus_musik_bild
+    mode: single
+    then:
+      - if:
+          condition:
+            lambda: return hd::musik_image_due(id(seite_musik)->obj);
+          then:
+            - online_image.set_url:
+                id: musik_bild
+                url: !lambda return hd::MU_URL;
 
   # „Tür öffnen“ nach 4 s ohne zweiten Tipp wieder entschärfen
   - id: haus_klingel_entschaerfen

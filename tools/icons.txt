@@ -125,3 +125,11 @@ window-closed
 window-open-variant
 window-shutter
 window-shutter-open
+pause
+play
+skip-next
+skip-previous
+swap-horizontal
+volume-high
+volume-low
+volume-off

@@ -99,6 +99,8 @@ static const IconDef ICONS[] = {
     {"music", "\xf3\xb0\x9d\x9a"},
     {"newspaper-variant-outline", "\xf3\xb1\x80\x84"},
     {"palette", "\xf3\xb0\x8f\x98"},
+    {"pause", "\xf3\xb0\x8f\xa4"},
+    {"play", "\xf3\xb0\x90\x8a"},
     {"pool", "\xf3\xb0\x98\x86"},
     {"power", "\xf3\xb0\x90\xa5"},
     {"power-plug", "\xf3\xb0\x9a\xa5"},
@@ -113,6 +115,8 @@ static const IconDef ICONS[] = {
     {"shield-lock", "\xf3\xb0\xa6\x9d"},
     {"shower", "\xf3\xb0\xa6\xa0"},
     {"silverware-fork-knife", "\xf3\xb0\xa9\xb0"},
+    {"skip-next", "\xf3\xb0\x92\xad"},
+    {"skip-previous", "\xf3\xb0\x92\xae"},
     {"snowflake", "\xf3\xb0\x9c\x97"},
     {"sofa", "\xf3\xb0\x92\xb9"},
     {"sofa-outline", "\xf3\xb1\x95\xad"},
@@ -122,6 +126,7 @@ static const IconDef ICONS[] = {
     {"sprinkler", "\xf3\xb1\x81\x9f"},
     {"star", "\xf3\xb0\x93\x8e"},
     {"string-lights", "\xf3\xb1\x8a\xba"},
+    {"swap-horizontal", "\xf3\xb0\x93\xa1"},
     {"television", "\xf3\xb0\x94\x82"},
     {"thermometer", "\xf3\xb0\x94\x8f"},
     {"thermostat", "\xf3\xb0\x8e\x93"},
@@ -132,6 +137,9 @@ static const IconDef ICONS[] = {
     {"tree-outline", "\xf3\xb0\xb9\xa9"},
     {"update", "\xf3\xb0\x9a\xb0"},
     {"view-dashboard", "\xf3\xb0\x95\xae"},
+    {"volume-high", "\xf3\xb0\x95\xbe"},
+    {"volume-low", "\xf3\xb0\x95\xbf"},
+    {"volume-off", "\xf3\xb0\x96\x81"},
     {"washing-machine", "\xf3\xb0\x9c\xaa"},
     {"water", "\xf3\xb0\x96\x8c"},
     {"water-percent", "\xf3\xb0\x96\x8e"},
@@ -231,7 +239,7 @@ static ETile ET[3][6];             // eigene Seiten: je bis zu sechs Kacheln
 static EPage EP[3];
 struct Luft { lv_obj_t *box, *icon, *value; };
 static Luft LUFT;                  // CO₂-Ampel im Kopf der Raumseite (nur eigene Seite 1)
-static lv_obj_t *DOCK[10];         // start, energie, klima, haus, eigene Seiten 1–3, termine = „Heute“ (im Dock nach haus), wetter (nach energie), einkauf (nach Heute)
+static lv_obj_t *DOCK[11];         // start, energie, klima, haus, eigene Seiten 1–3, termine = „Heute“ (im Dock nach haus), wetter (nach energie), einkauf (nach Heute), musik (nach Einkauf, ab 0.13.0)
 static lv_obj_t *MODE_BTN[4];      // zuhause, nacht, abwesend, urlaub
 static lv_obj_t *ALERT_LBL[4];
 // „Was war los?“ auf der Seite Haus (ab 0.11.0): Überschrift und bis zu vier Zeilen (Uhrzeit, Symbol, Text)
@@ -301,6 +309,7 @@ inline bool take_long() { bool l = LONG; LONG = false; return l; }
 inline void stell_value(int v) {
   char buf[32];
   if (ST_ART == "pos") snprintf(buf, sizeof(buf), v <= 0 ? "zu" : v >= 100 ? "offen" : "%d %% offen", v);
+  else if (ST_ART == "vol") snprintf(buf, sizeof(buf), v <= 0 ? "stumm" : "%d %%", v);
   else snprintf(buf, sizeof(buf), v <= 0 ? "aus" : "%d %%", v);
   text(ST_VAL, buf);
 }
@@ -376,7 +385,7 @@ inline void dock_layout() {
 inline void detail_hide();  // Detailansicht (unten): ein Seitenwechsel schließt sie
 inline void dock(int active) {
   detail_hide();
-  for (int k = 0; k < 10; k++) {
+  for (int k = 0; k < 11; k++) {
     lv_obj_t *b = DOCK[k];
     if (b == nullptr) continue;
     bool on = k == active;
@@ -398,17 +407,20 @@ inline int apply_settings(const std::string &s) {
       if (std::strcmp(p.as<const char *>() ? p.as<const char *>() : "", KEYS[k]) == 0) on = true;
     show(DOCK[k], on);
   }
-  // Seite „Termine“ (ab 0.10.0) steht im Dock nach „Haus“, „Wetter“ (ab 0.11.0) nach „Energie“, „Einkauf“ (ab 0.12.0) nach „Heute“
-  bool tm = false, wx = false, ek = false;
+  // Seite „Termine“ (ab 0.10.0) steht im Dock nach „Haus“, „Wetter“ (ab 0.11.0) nach „Energie“, „Einkauf“ (ab 0.12.0) nach „Heute“,
+  // „Musik“ (ab 0.13.0) nach „Einkauf“
+  bool tm = false, wx = false, ek = false, mu = false;
   for (JsonVariant p : pages) {
     const char *k = p.as<const char *>() ? p.as<const char *>() : "";
     if (std::strcmp(k, "termine") == 0) tm = true;
     if (std::strcmp(k, "wetter") == 0) wx = true;
     if (std::strcmp(k, "einkauf") == 0) ek = true;
+    if (std::strcmp(k, "musik") == 0) mu = true;
   }
   show(DOCK[7], tm);
   show(DOCK[8], wx);
   show(DOCK[9], ek);
+  show(DOCK[10], mu);
   dock_layout();
   BRIGHT_DAY = doc["hell_tag"] | 80;
   BRIGHT_NIGHT = doc["hell_nacht"] | 10;
@@ -454,6 +466,7 @@ inline int tile_page(int k, lv_obj_t *dock_en, lv_obj_t *dock_kl, lv_obj_t *dock
   if ((key == "meldungen" || key == "geraete") && on(dock_haus)) return 3;
   if (key == "morgen" && on(DOCK[7])) return 4;
   if (key == "wetter" && on(DOCK[8])) return 5;
+  if (key == "musik" && on(DOCK[10])) return 6;
   return 0;
 }
 
@@ -1208,6 +1221,76 @@ inline std::string shop_tap(int i) {
   std::string z = SHOP_Z[i];
   SHOP_Z[i].clear();
   return z;
+}
+
+// ---------- Seite „Musik“ (ab 0.13.0): gewählter Player, Cover, Knöpfe, Lautstärke, Favoriten ----------
+struct Musik {
+  lv_obj_t *titel, *raum, *wechsel, *bild, *bildfeld, *t, *s, *z, *knopf[3], *play_icon, *vol_zeile, *vol, *vol_wert, *fav[4],
+      *fav_l[4], *leer;
+};
+static Musik MU;
+static std::string MU_URL, MU_LOADED;  // Cover (von der Integration verkleinert); zuletzt geladen
+static std::string MU_FAV[4];
+static bool MU_VOL_DRAG = false;         // Regler wird gerade gezogen: Wert nicht überschreiben
+inline void musik_vol_text(int v) {
+  char buf[16];
+  snprintf(buf, sizeof(buf), v <= 0 ? "stumm" : "%d %%", v);
+  text(MU.vol_wert, buf);
+}
+/** musik: {n, r, t, s, z, play, vol, bild, mehr, knoepfe, f: [[Text, Ziel]], leer} | null. true = Cover neu laden. */
+inline bool apply_musik(const std::string &s) {
+  JsonDocument doc;
+  if (!parse(s, doc) || !doc.is<JsonObject>()) return false;
+  const char *leer = doc["leer"] | "";
+  bool none = leer[0] != 0;
+  show(MU.leer, none);
+  text(MU.leer, leer);
+  text(MU.titel, doc["n"] | "Musik");
+  text(MU.raum, doc["r"] | "");
+  show(MU.wechsel, (doc["mehr"] | 0) > 0);
+  show(MU.bildfeld, !none);
+  text(MU.t, doc["t"] | "");
+  text(MU.s, doc["s"] | "");
+  text(MU.z, doc["z"] | "");
+  bool play = doc["play"] | false;
+  fg(MU.t, play ? C_TEXT : C_DIM);
+  text(MU.play_icon, icon(play ? "pause" : "play"));
+  int kn = doc["knoepfe"] | 0;
+  for (int i = 0; i < 3; i++) show(MU.knopf[i], !none && (kn & (1 << i)));
+  int vol = doc["vol"] | -1;
+  show(MU.vol_zeile, !none && vol >= 0);
+  if (vol >= 0 && !MU_VOL_DRAG) {
+    lv_slider_set_value(MU.vol, vol, LV_ANIM_OFF);
+    musik_vol_text(vol);
+  }
+  JsonArray f = doc["f"].as<JsonArray>();
+  for (int i = 0; i < 4; i++) {
+    bool on = !none && i < (int) f.size();
+    show(MU.fav[i], on);
+    MU_FAV[i] = on ? (f[i][1] | "") : "";
+    if (on) text(MU.fav_l[i], f[i][0] | "");
+  }
+  MU_URL = doc["bild"] | "";
+  if (MU_URL.empty()) {
+    show(MU.bild, false);
+    MU_LOADED.clear();
+  }
+  return !MU_URL.empty() && MU_URL != MU_LOADED;
+}
+/** Cover laden? Nur, wenn die Seite zu sehen ist und sich die Adresse geändert hat. */
+inline bool musik_image_due(lv_obj_t *page) { return lv_screen_active() == page && !MU_URL.empty() && MU_URL != MU_LOADED; }
+inline void musik_image_ready() {
+  MU_LOADED = MU_URL;
+  show(MU.bild, true);
+}
+inline void musik_image_error() {
+  MU_LOADED = MU_URL;  // nicht immer wieder versuchen
+  show(MU.bild, false);
+}
+inline std::string musik_fav(int i) { return i >= 0 && i < 4 ? MU_FAV[i] : std::string(); }
+inline std::string musik_vol_target() {
+  MU_VOL_DRAG = false;
+  return "musik:vol:" + std::to_string((int) lv_slider_get_value(MU.vol));
 }
 
 // Nach 2 Minuten ohne Berührung zurück zur Startseite (ab 0.12.0); Detailansicht schließen

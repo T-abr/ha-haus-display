@@ -1,4 +1,4 @@
-# Haus Display – Bilder: Hintergrund und Klingel-Standbild.
+# Haus Display – Bilder: Hintergrund, Klingel-Standbild und Cover der Seite Musik.
 # Teil von haus-display/basis.yaml (ESPHome-Paket).
 image:
   # 480 × 480, schon auf RGB565 gerastert; liegt im Flash (≈ 460 kB)
@@ -20,3 +20,18 @@ image:
           id: kl_bild
           src: klingel_bild
       - lambda: hd::bell_image_ready();
+  # Musik (ab 0.13.0): Cover des Players, von der Integration auf 120 × 120 verkleinert (Grundlinien-JPEG); Puffer im PSRAM
+  - platform: online_image
+    id: musik_bild
+    url: http://127.0.0.1/leer.jpg
+    format: JPEG
+    type: RGB565
+    resize: 120x120
+    update_interval: never
+    on_download_finished:
+      - lvgl.image.update:
+          id: mu_bild
+          src: musik_bild
+      - lambda: hd::musik_image_ready();
+    on_error:
+      - lambda: hd::musik_image_error();
