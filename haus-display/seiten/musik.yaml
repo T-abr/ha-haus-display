@@ -1,0 +1,299 @@
+# Haus Display – Seite Musik (ab 0.13.0): ein Player der Haus Visualisierung (Bereich musik; Music Assistant zuerst, sonst
+# jeder Media-Player, gewählt nach Raum des Displays und „läuft gerade“). Cover (120 × 120, von der Integration
+# verkleinert, nur geladen, solange die Seite offen ist), Zurück/Play/Weiter, Lautstärke und bis zu vier Favoriten.
+# „Wechseln“ oben rechts nimmt den nächsten Player. Ziele: musik:zurueck|play|weiter|wechseln|vol:<0–100>|fav:<i>.
+# Teil von haus-display/basis.yaml (ESPHome-Paket).
+lvgl:
+  pages:
+    # ---------- Musik ----------
+    - id: seite_musik
+      styles: seite
+      scrollable: false
+      on_swipe_left:
+        - lvgl.page.next:
+            animation: MOVE_LEFT
+            time: 200ms
+      on_swipe_right:
+        - lvgl.page.previous:
+            animation: MOVE_RIGHT
+            time: 200ms
+      on_load:
+        - lambda: hd::dock(10);
+        - script.execute: haus_musik_bild
+      widgets:
+        - label:
+            x: 18
+            y: 14
+            styles: symbol_24
+            text_color: 0x5aa0ff
+            text: "\U000F075A"
+        - label:
+            id: mu_titel
+            x: 48
+            y: 14
+            width: 290
+            long_mode: DOT
+            styles: wert_22
+            text: "Musik"
+        - label:
+            id: mu_raum
+            x: 48
+            y: 42
+            width: 290
+            long_mode: DOT
+            styles: neben_13
+            text: ""
+        - button:
+            id: mu_wechsel
+            x: 346
+            y: 10
+            width: 120
+            height: 44
+            styles: knopf
+            hidden: true
+            on_click:
+              - script.execute:
+                  id: haus_tippen
+                  ziel: "musik:wechseln"
+            widgets:
+              - label:
+                  align: LEFT_MID
+                  styles: symbol_20
+                  text: "\U000F04E1"
+              - label:
+                  align: RIGHT_MID
+                  styles: text_15
+                  text: "Raum"
+        - obj:
+            id: mu_bildfeld
+            x: 18
+            y: 72
+            width: 120
+            height: 120
+            styles: symbolfeld
+            clip_corner: true
+            clickable: false
+            scrollable: false
+            widgets:
+              - label:
+                  align: CENTER
+                  styles: symbol_24
+                  text_color: 0xa3a9b4
+                  text: "\U000F04C3"
+              - image:
+                  id: mu_bild
+                  align: CENTER
+                  hidden: true
+                  src: musik_bild
+        - label:
+            id: mu_t
+            x: 154
+            y: 84
+            width: 310
+            long_mode: DOT
+            styles: wert_19
+            text: ""
+        - label:
+            id: mu_s
+            x: 154
+            y: 116
+            width: 310
+            long_mode: DOT
+            styles: neben_16
+            text: ""
+        - label:
+            id: mu_z
+            x: 154
+            y: 146
+            width: 310
+            long_mode: DOT
+            styles: neben_13
+            text: ""
+        - button:
+            id: mu_k0
+            x: 54
+            y: 214
+            width: 104
+            height: 64
+            styles: knopf
+            hidden: true
+            on_click:
+              - script.execute:
+                  id: haus_tippen
+                  ziel: "musik:zurueck"
+            widgets:
+              - label:
+                  align: CENTER
+                  styles: symbol_24
+                  text: "\U000F04AE"
+        - button:
+            id: mu_k1
+            x: 188
+            y: 214
+            width: 104
+            height: 64
+            styles: knopf
+            hidden: true
+            on_click:
+              - script.execute:
+                  id: haus_tippen
+                  ziel: "musik:play"
+            widgets:
+              - label:
+                  id: mu_play_icon
+                  align: CENTER
+                  styles: symbol_24
+                  text: "\U000F040A"
+        - button:
+            id: mu_k2
+            x: 322
+            y: 214
+            width: 104
+            height: 64
+            styles: knopf
+            hidden: true
+            on_click:
+              - script.execute:
+                  id: haus_tippen
+                  ziel: "musik:weiter"
+            widgets:
+              - label:
+                  align: CENTER
+                  styles: symbol_24
+                  text: "\U000F04AD"
+        - obj:
+            id: mu_volzeile
+            x: 14
+            y: 292
+            width: 452
+            height: 44
+            styles: leer
+            hidden: true
+            scrollable: false
+            widgets:
+              - label:
+                  align: LEFT_MID
+                  x: 4
+                  styles: symbol_20_grau
+                  text: "\U000F057F"
+              - slider:
+                  id: mu_vol
+                  align: LEFT_MID
+                  x: 40
+                  width: 330
+                  height: 22
+                  min_value: 0
+                  max_value: 100
+                  bg_color: 0xffffff
+                  bg_opa: 12%
+                  indicator:
+                    bg_color: 0x5aa0ff
+                  knob:
+                    bg_color: 0xeef2f8
+                    pad_all: 6
+                  on_value:
+                    - lambda: |-
+                        hd::MU_VOL_DRAG = true;
+                        hd::musik_vol_text((int) x);
+                  # beim Loslassen an die Integration (nicht bei jedem Zwischenwert)
+                  on_release:
+                    - script.execute:
+                        id: haus_tippen
+                        ziel: !lambda return hd::musik_vol_target();
+              - label:
+                  id: mu_vol_wert
+                  align: RIGHT_MID
+                  width: 60
+                  text_align: RIGHT
+                  styles: neben_15
+                  text: ""
+        - button:
+            id: mu_f0
+            x: 14
+            y: 350
+            width: 108
+            height: 44
+            styles: knopf
+            hidden: true
+            on_click:
+              - lambda: |-
+                  std::string z = hd::musik_fav(0);
+                  if (!z.empty()) id(haus_tippen).execute(z);
+            widgets:
+              - label:
+                  id: mu_f0_l
+                  align: CENTER
+                  width: 96
+                  long_mode: DOT
+                  text_align: CENTER
+                  styles: text_13
+                  text: ""
+        - button:
+            id: mu_f1
+            x: 128
+            y: 350
+            width: 108
+            height: 44
+            styles: knopf
+            hidden: true
+            on_click:
+              - lambda: |-
+                  std::string z = hd::musik_fav(1);
+                  if (!z.empty()) id(haus_tippen).execute(z);
+            widgets:
+              - label:
+                  id: mu_f1_l
+                  align: CENTER
+                  width: 96
+                  long_mode: DOT
+                  text_align: CENTER
+                  styles: text_13
+                  text: ""
+        - button:
+            id: mu_f2
+            x: 242
+            y: 350
+            width: 108
+            height: 44
+            styles: knopf
+            hidden: true
+            on_click:
+              - lambda: |-
+                  std::string z = hd::musik_fav(2);
+                  if (!z.empty()) id(haus_tippen).execute(z);
+            widgets:
+              - label:
+                  id: mu_f2_l
+                  align: CENTER
+                  width: 96
+                  long_mode: DOT
+                  text_align: CENTER
+                  styles: text_13
+                  text: ""
+        - button:
+            id: mu_f3
+            x: 356
+            y: 350
+            width: 108
+            height: 44
+            styles: knopf
+            hidden: true
+            on_click:
+              - lambda: |-
+                  std::string z = hd::musik_fav(3);
+                  if (!z.empty()) id(haus_tippen).execute(z);
+            widgets:
+              - label:
+                  id: mu_f3_l
+                  align: CENTER
+                  width: 96
+                  long_mode: DOT
+                  text_align: CENTER
+                  styles: text_13
+                  text: ""
+        - label:
+            id: mu_leer
+            align: CENTER
+            hidden: true
+            styles: neben_16
+            text: ""

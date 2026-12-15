@@ -73,4 +73,6 @@ api:
               if (hd::apply_detail(x)) id(haus_wecken).execute();
             } else if (bereich == "einkauf") {
               hd::apply_einkauf(x, hd::O(id(ek_titel)), hd::O(id(ek_keine)), hd::O(id(ek_mehr)));
+            } else if (bereich == "musik") {
+              if (hd::apply_musik(x)) id(haus_musik_bild).execute();
             }

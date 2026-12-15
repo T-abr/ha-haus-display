@@ -150,6 +150,24 @@ lvgl:
                 on_click:
                   - lvgl.page.show: seite_einkauf
             - button:
+                id: dock_musik
+                width: 92
+                height: 56
+                styles: dockknopf
+                hidden: true
+                widgets:
+                  - label:
+                      align: TOP_MID
+                      y: 2
+                      styles: symbol_24
+                      text: "\U000F075A"
+                  - label:
+                      align: BOTTOM_MID
+                      styles: text_13
+                      text: "Musik"
+                on_click:
+                  - lvgl.page.show: seite_musik
+            - button:
                 id: dock_e0
                 width: 92
                 height: 56

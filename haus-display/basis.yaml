@@ -36,6 +36,7 @@ packages:
   seite_haus: !include seiten/haus.yaml
   seite_termine: !include seiten/termine.yaml
   seite_einkauf: !include seiten/einkauf.yaml
+  seite_musik: !include seiten/musik.yaml
   seite_eigen_0: !include seiten/eigen_0.yaml
   seite_eigen_1: !include seiten/eigen_1.yaml
   seite_eigen_2: !include seiten/eigen_2.yaml

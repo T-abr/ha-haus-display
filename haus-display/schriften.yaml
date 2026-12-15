@@ -151,6 +151,8 @@ font:
       - "\U000F075A"  # music
       - "\U000F1004"  # newspaper-variant-outline
       - "\U000F03D8"  # palette
+      - "\U000F03E4"  # pause
+      - "\U000F040A"  # play
       - "\U000F0606"  # pool
       - "\U000F0425"  # power
       - "\U000F06A5"  # power-plug
@@ -165,6 +167,8 @@ font:
       - "\U000F099D"  # shield-lock
       - "\U000F09A0"  # shower
       - "\U000F0A70"  # silverware-fork-knife
+      - "\U000F04AD"  # skip-next
+      - "\U000F04AE"  # skip-previous
       - "\U000F0717"  # snowflake
       - "\U000F04B9"  # sofa
       - "\U000F156D"  # sofa-outline
@@ -174,6 +178,7 @@ font:
       - "\U000F105F"  # sprinkler
       - "\U000F04CE"  # star
       - "\U000F12BA"  # string-lights
+      - "\U000F04E1"  # swap-horizontal
       - "\U000F0502"  # television
       - "\U000F050F"  # thermometer
       - "\U000F0393"  # thermostat
@@ -184,6 +189,9 @@ font:
       - "\U000F0E69"  # tree-outline
       - "\U000F06B0"  # update
       - "\U000F056E"  # view-dashboard
+      - "\U000F057E"  # volume-high
+      - "\U000F057F"  # volume-low
+      - "\U000F0581"  # volume-off
       - "\U000F072A"  # washing-machine
       - "\U000F058C"  # water
       - "\U000F058E"  # water-percent
@@ -284,6 +292,8 @@ font:
       - "\U000F075A"  # music
       - "\U000F1004"  # newspaper-variant-outline
       - "\U000F03D8"  # palette
+      - "\U000F03E4"  # pause
+      - "\U000F040A"  # play
       - "\U000F0606"  # pool
       - "\U000F0425"  # power
       - "\U000F06A5"  # power-plug
@@ -298,6 +308,8 @@ font:
       - "\U000F099D"  # shield-lock
       - "\U000F09A0"  # shower
       - "\U000F0A70"  # silverware-fork-knife
+      - "\U000F04AD"  # skip-next
+      - "\U000F04AE"  # skip-previous
       - "\U000F0717"  # snowflake
       - "\U000F04B9"  # sofa
       - "\U000F156D"  # sofa-outline
@@ -307,6 +319,7 @@ font:
       - "\U000F105F"  # sprinkler
       - "\U000F04CE"  # star
       - "\U000F12BA"  # string-lights
+      - "\U000F04E1"  # swap-horizontal
       - "\U000F0502"  # television
       - "\U000F050F"  # thermometer
       - "\U000F0393"  # thermostat
@@ -317,6 +330,9 @@ font:
       - "\U000F0E69"  # tree-outline
       - "\U000F06B0"  # update
       - "\U000F056E"  # view-dashboard
+      - "\U000F057E"  # volume-high
+      - "\U000F057F"  # volume-low
+      - "\U000F0581"  # volume-off
       - "\U000F072A"  # washing-machine
       - "\U000F058C"  # water
       - "\U000F058E"  # water-percent

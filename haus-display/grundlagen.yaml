@@ -179,6 +179,32 @@ esphome:
           hd::reg_shop(5, hd::O(id(ek5)), hd::O(id(ek5_icon)), hd::O(id(ek5_text)), hd::O(id(ek5_sub)));
           hd::reg_shop(6, hd::O(id(ek6)), hd::O(id(ek6_icon)), hd::O(id(ek6_text)), hd::O(id(ek6_sub)));
           hd::reg_shop(7, hd::O(id(ek7)), hd::O(id(ek7_icon)), hd::O(id(ek7_text)), hd::O(id(ek7_sub)));
+          // Seite „Musik“ (ab 0.13.0)
+          hd::DOCK[10] = hd::O(id(dock_musik));
+          hd::MU.titel = hd::O(id(mu_titel));
+          hd::MU.raum = hd::O(id(mu_raum));
+          hd::MU.wechsel = hd::O(id(mu_wechsel));
+          hd::MU.bild = hd::O(id(mu_bild));
+          hd::MU.bildfeld = hd::O(id(mu_bildfeld));
+          hd::MU.t = hd::O(id(mu_t));
+          hd::MU.s = hd::O(id(mu_s));
+          hd::MU.z = hd::O(id(mu_z));
+          hd::MU.knopf[0] = hd::O(id(mu_k0));
+          hd::MU.knopf[1] = hd::O(id(mu_k1));
+          hd::MU.knopf[2] = hd::O(id(mu_k2));
+          hd::MU.play_icon = hd::O(id(mu_play_icon));
+          hd::MU.vol_zeile = hd::O(id(mu_volzeile));
+          hd::MU.vol = hd::O(id(mu_vol));
+          hd::MU.vol_wert = hd::O(id(mu_vol_wert));
+          hd::MU.fav[0] = hd::O(id(mu_f0));
+          hd::MU.fav[1] = hd::O(id(mu_f1));
+          hd::MU.fav[2] = hd::O(id(mu_f2));
+          hd::MU.fav[3] = hd::O(id(mu_f3));
+          hd::MU.fav_l[0] = hd::O(id(mu_f0_l));
+          hd::MU.fav_l[1] = hd::O(id(mu_f1_l));
+          hd::MU.fav_l[2] = hd::O(id(mu_f2_l));
+          hd::MU.fav_l[3] = hd::O(id(mu_f3_l));
+          hd::MU.leer = hd::O(id(mu_leer));
           hd::dock(0);
       - script.execute: haus_seiten
 

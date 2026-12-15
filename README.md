@@ -22,6 +22,7 @@ Integration; neu flashen ist nur bei neuen Bausteinen der Oberfläche nötig.
 
 | ha-haus-display | Protokoll | Haus Visualisierung |
 |---|---|---|
+| 0.13.x | 1 (Seite „Musik“ mit Cover, Steuerung, Lautstärke und Favoriten, Bereich `musik`; Kachel `musik`; Lautstärke per langem Tippen, `wa: "vol"`) | ab 4.4.0 |
 | 0.12.x | 1 (Seite „Termine“ heißt „Heute“, oben rechts das Wetter des Tages: Symbol, Temperatur, Tief/Hoch, Regen) | ab 3.6.0 |
 | 0.12.x | 1 (CO₂-Ampel oben rechts auf der Raumseite, Feld `l` in `eigene`) | ab 4.2.0 |
 | 0.12.x | 1 (alles antippbar mit Detailansicht und Statistik, Bereich `detail`; Seite „Einkauf“, Bereich `einkauf`; CO₂-Punkt je Raum auf Klima; nach 2 min zurück zur Startseite) | ab 4.2.0 |
@@ -101,6 +102,10 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
   CO₂-Ampel, wenn der Raum einen Fühler hat (ab 0.12.0).
 - **Einkauf** (ab 0.12.0, in den Einstellungen als Seite einschaltbar): offene Einträge der Einkaufsliste der Haus
   Visualisierung; ein Tipp hakt den Eintrag ab. Im Dock steht sie nach „Heute“.
+- **Musik** (ab 0.13.0, in den Einstellungen als Seite einschaltbar): Player mit Cover (120 × 120, lädt nur, solange die
+  Seite offen ist), Titel, Künstler, Zurück/Play/Weiter, Lautstärke-Regler, „Wechseln“ zum nächsten Player und bis zu vier
+  Favoriten (Music Assistant oder eigene aus der Integration). Die Kachel „Musik“ und Mediaplayer-Kacheln schalten
+  Play/Pause, langer Tipp stellt die Lautstärke. Im Dock steht sie nach „Einkauf“.
 - **Heute** (ab 0.10.0 als „Termine“, ab 0.12.0 „Heute“; in den Einstellungen als Seite einschaltbar): oben rechts das
   Wetter des Tages (Symbol, Temperatur jetzt, Tief und Hoch, Regen bis Mitternacht), darunter heute und morgen mit
   Uhrzeit bzw. „ganztags“, Titel und Kalender, je Kalender in seiner Farbe; Müllabfuhr in der Farbe der Tonne. Die
@@ -152,7 +157,7 @@ Loop-Zeit dauerhaft über etwa 30 ms, wird das Display eng. Das Log steht auf IN
 | `haus-display/ablauf.yaml`, `diagnose.yaml` | Intervalle (Uhr, Verbindung, Schoner) und Wecken per Touch; Diagnose-Sensoren |
 | `haus-display/bilder.yaml` | Hintergrund und Klingel-Standbild |
 | `haus-display/oberflaeche/` | LVGL-Grundlage und Stile (`stile.yaml`, auch die Schriftstile `text_*`, `neben_*`, `wert_*`, `symbol_*` für Labels), obere Ebene: `dock`, `schoner`, `detail` (Detailansicht), `popup` (kurze Meldungen), `alarm` (Vollbild), `klingel`, `einblendungen` (Regler, Offline, Meldung), `pin` (Tastenfeld) |
-| `haus-display/seiten/` | Je Seite eine Datei: `start`, `gute_nacht`, `energie`, `wetter`, `klima`, `haus`, `termine`, `einkauf`, `eigen_0`–`eigen_2` |
+| `haus-display/seiten/` | Je Seite eine Datei: `start`, `gute_nacht`, `energie`, `wetter`, `klima`, `haus`, `termine`, `einkauf`, `musik`, `eigen_0`–`eigen_2` |
 | `haus-display/haus_display.h` | Zeichnen: JSON aus den Attributen auf die Widgets, Icon-Tabelle, Protokollversion |
 | `tools/hintergrund.py`, `haus-display/hintergrund.png` | Hintergrund wie in der Visualisierung (Verlauf aus `stile.js`), auf RGB565 gerastert gegen Streifen |
 | `tools/icons.py`, `tools/icons.txt` | Symbolvorrat der Firmware aus der MDI-Schrift erzeugen |
