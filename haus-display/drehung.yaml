@@ -1,0 +1,23 @@
+# Haus Display – Drehung des Bildes in 90°-Schritten (Gerät hochkant oder quer montiert).
+# Teil von haus-display/basis.yaml (ESPHome-Paket).
+# Auswahl „Drehung“ am Gerät in Home Assistant (Kategorie Konfiguration), im Gerät gespeichert. LVGL dreht beim Kopieren
+# in den Bildspeicher (mipi_rgb, kein zusätzlicher Puffer) und rechnet die Tipps mit um; das Bild ist quadratisch,
+# die Seiten bleiben also wie sie sind.
+select:
+  - platform: template
+    id: haus_drehung
+    name: Drehung
+    icon: mdi:screen-rotate
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    # Reihenfolge = Vielfaches von 90° im Uhrzeigersinn (Index für set_rotation)
+    options:
+      - "0°"
+      - "90° im Uhrzeigersinn"
+      - "180°"
+      - "90° gegen den Uhrzeigersinn"
+    initial_option: "0°"
+    on_value:
+      - lvgl.display.set_rotation:
+          rotation: !lambda return static_cast<int>(i) * 90;

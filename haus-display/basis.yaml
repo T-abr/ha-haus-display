@@ -17,6 +17,7 @@ packages:
   schriften: !include schriften.yaml
   skripte: !include skripte.yaml
   diagnose: !include diagnose.yaml
+  drehung: !include drehung.yaml
   ablauf: !include ablauf.yaml
   bilder: !include bilder.yaml
   stile: !include oberflaeche/stile.yaml
