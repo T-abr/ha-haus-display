@@ -139,6 +139,8 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
 - **Helligkeit**: Tag/Nacht aus den Einstellungen (Nacht im Hausmodus „Nacht“, 0 = aus). Berühren macht 30 s hell,
   eine neue Alarm-Meldung ebenfalls (abschaltbar). Mit Bewegungsmelder (ab 0.9.0, in der Integration je Display
   gewählt) wird das Display hell und verlässt den Schoner, sobald jemand in den Raum kommt.
+- **Drehung**: Auswahl „Drehung“ am Gerät in Home Assistant (Kategorie Konfiguration): 0°, 90° im oder gegen den
+  Uhrzeigersinn, 180°. Wird im Gerät gespeichert und gilt sofort, Tippen und Wischen drehen mit.
 
 ## Diagnose
 
@@ -159,6 +161,7 @@ Loop-Zeit dauerhaft über etwa 30 ms, wird das Display eng. Das Log steht auf IN
 | `haus-display/schriften.yaml` | Roboto-Größen (13, 15, 16 / 500: 16, 19, 22 / Uhr 64, 104) und MDI-Symbole (Glyphen schreibt `tools/icons.py`) |
 | `haus-display/skripte.yaml` | Skripte: Tippen (Dienstaufruf), Helligkeit, Wecken, Seiten, Klingel, Protokollprüfung |
 | `haus-display/ablauf.yaml`, `diagnose.yaml` | Intervalle (Uhr, Verbindung, Schoner) und Wecken per Touch; Diagnose-Sensoren |
+| `haus-display/drehung.yaml` | Auswahl „Drehung“ (0/90/180/270°) |
 | `haus-display/bilder.yaml` | Hintergrund und Klingel-Standbild |
 | `haus-display/oberflaeche/` | LVGL-Grundlage und Stile (`stile.yaml`, auch die Schriftstile `text_*`, `neben_*`, `wert_*`, `symbol_*` für Labels), obere Ebene: `dock` (feste Plätze und Blatt „Mehr“), `schoner`, `detail` (Detailansicht), `popup` (kurze Meldungen), `alarm` (Vollbild), `klingel`, `einblendungen` (Regler, Offline, Meldung), `pin` (Tastenfeld) |
 | `haus-display/seiten/` | Je Seite eine Datei: `start`, `gute_nacht`, `energie`, `wetter`, `klima`, `haus`, `termine`, `einkauf`, `musik`, `eigen_0`–`eigen_2` |
