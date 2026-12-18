@@ -8,6 +8,7 @@ interval:
           if (hd::saver_on()) hd::clock(id(haus_zeit).now(), hd::O(id(sv_uhr)), hd::O(id(sv_datum)));
           if (hd::bell_on()) hd::bell_tick((long) id(haus_zeit).now().timestamp);
           hd::pending_tick();
+          hd::musik_tick();
   - interval: 3s
     then:
       - if:

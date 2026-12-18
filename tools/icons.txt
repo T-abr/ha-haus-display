@@ -134,3 +134,6 @@ swap-horizontal
 volume-high
 volume-low
 volume-off
+minus
+plus
+speaker-multiple

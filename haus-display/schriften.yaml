@@ -147,6 +147,7 @@ font:
       - "\U000F08EE"  # lock-alert
       - "\U000F033F"  # lock-open
       - "\U000F0FC6"  # lock-open-variant
+      - "\U000F0374"  # minus
       - "\U000F07E4"  # molecule-co2
       - "\U000F0D91"  # motion-sensor
       - "\U000F075A"  # music
@@ -154,6 +155,7 @@ font:
       - "\U000F03D8"  # palette
       - "\U000F03E4"  # pause
       - "\U000F040A"  # play
+      - "\U000F0415"  # plus
       - "\U000F0606"  # pool
       - "\U000F0425"  # power
       - "\U000F06A5"  # power-plug
@@ -175,6 +177,7 @@ font:
       - "\U000F156D"  # sofa-outline
       - "\U000F1A73"  # solar-power-variant
       - "\U000F04C3"  # speaker
+      - "\U000F0D38"  # speaker-multiple
       - "\U000F1B72"  # speaker-play
       - "\U000F105F"  # sprinkler
       - "\U000F04CE"  # star
@@ -289,6 +292,7 @@ font:
       - "\U000F08EE"  # lock-alert
       - "\U000F033F"  # lock-open
       - "\U000F0FC6"  # lock-open-variant
+      - "\U000F0374"  # minus
       - "\U000F07E4"  # molecule-co2
       - "\U000F0D91"  # motion-sensor
       - "\U000F075A"  # music
@@ -296,6 +300,7 @@ font:
       - "\U000F03D8"  # palette
       - "\U000F03E4"  # pause
       - "\U000F040A"  # play
+      - "\U000F0415"  # plus
       - "\U000F0606"  # pool
       - "\U000F0425"  # power
       - "\U000F06A5"  # power-plug
@@ -317,6 +322,7 @@ font:
       - "\U000F156D"  # sofa-outline
       - "\U000F1A73"  # solar-power-variant
       - "\U000F04C3"  # speaker
+      - "\U000F0D38"  # speaker-multiple
       - "\U000F1B72"  # speaker-play
       - "\U000F105F"  # sprinkler
       - "\U000F04CE"  # star
