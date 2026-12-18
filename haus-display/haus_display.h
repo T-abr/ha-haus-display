@@ -1442,8 +1442,15 @@ inline bool apply_musik(const std::string &s) {
   }
   return !MU_URL.empty() && MU_URL != MU_LOADED;
 }
-/** Cover laden? Nur, wenn die Seite zu sehen ist und sich die Adresse geändert hat. */
-inline bool musik_image_due(lv_obj_t *page) { return lv_screen_active() == page && !MU_URL.empty() && MU_URL != MU_LOADED; }
+/** Seite offen (on_load/on_unload der Seite). on_load kommt mit LV_EVENT_SCREEN_LOAD_START, also bevor LVGL die
+ *  Seite aktiv setzt; lv_screen_active() liefert dort noch die alte Seite (deshalb kam bis 0.15.1 kein Cover). */
+static bool MU_OFFEN = false;
+inline void musik_offen(bool on) {
+  MU_OFFEN = on;
+  if (!on) musik_sheet(0);
+}
+/** Cover laden? Nur, wenn die Seite offen ist und sich die Adresse geändert hat. */
+inline bool musik_image_due() { return MU_OFFEN && !MU_URL.empty() && MU_URL != MU_LOADED; }
 inline void musik_image_ready() {
   MU_LOADED = MU_URL;
   show(MU.bild, true);

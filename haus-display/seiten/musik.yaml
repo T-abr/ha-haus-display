@@ -21,10 +21,12 @@ lvgl:
             animation: MOVE_RIGHT
             time: 200ms
       on_load:
-        - lambda: hd::dock(10);
+        - lambda: |-
+            hd::dock(10);
+            hd::musik_offen(true);
         - script.execute: haus_musik_bild
       on_unload:
-        - lambda: hd::musik_sheet(0);
+        - lambda: hd::musik_offen(false);
       widgets:
         # Kopf: Player und Raum (Tipp: Player wählen)
         - obj:

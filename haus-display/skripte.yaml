@@ -153,7 +153,7 @@ script:
     then:
       - if:
           condition:
-            lambda: return hd::musik_image_due(id(seite_musik)->obj);
+            lambda: return hd::musik_image_due();
           then:
             - online_image.set_url:
                 id: musik_bild
