@@ -22,7 +22,7 @@ Integration; neu flashen ist nur bei neuen Bausteinen der Oberfläche nötig.
 
 | ha-haus-display | Protokoll | Haus Visualisierung |
 |---|---|---|
-| 0.16.x | 1 (Musik: großes Cover in der Farbe des Covers, Fortschritt, Lautstärke − / +, Blätter mit Favoriten und Playern samt Gruppen; Felder `pos`, `dur`, `farbe`, `pl`, Ziele `musik:wahl`/`leiser`/`lauter`) | ab 5.2.0 |
+| 0.15.1 | 1 (Musik: großes Cover in der Farbe des Covers, Fortschritt, Lautstärke − / +, Blätter mit Favoriten und Playern samt Gruppen; Felder `pos`, `dur`, `farbe`, `pl`, Ziele `musik:wahl`/`leiser`/`lauter`) | ab 5.2.0 |
 | 0.14.x | 1 (Dock wie am Handy: 3–5 feste Plätze, übrige Seiten unter „Mehr“, `dock_n`/`dock` in `einstellungen`) | ab 4.5.0 |
 | 0.13.x | 1 (Seite „Musik“ mit Cover, Steuerung, Lautstärke und Favoriten, Bereich `musik`; Kachel `musik`; Lautstärke per langem Tippen, `wa: "vol"`) | ab 4.4.0 |
 | 0.12.x | 1 (Seite „Termine“ heißt „Heute“, oben rechts das Wetter des Tages: Symbol, Temperatur, Tief/Hoch, Regen) | ab 3.6.0 |
@@ -107,7 +107,7 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
   CO₂-Ampel, wenn der Raum einen Fühler hat (ab 0.12.0).
 - **Einkauf** (ab 0.12.0, in den Einstellungen als Seite einschaltbar): offene Einträge der Einkaufsliste der Haus
   Visualisierung; ein Tipp hakt den Eintrag ab. Im Dock steht sie nach „Heute“.
-- **Musik** (ab 0.13.0, in den Einstellungen als Seite einschaltbar; ab 0.16.0 neu gestaltet): oben Player und Raum,
+- **Musik** (ab 0.13.0, in den Einstellungen als Seite einschaltbar; ab 0.15.1 neu gestaltet): oben Player und Raum,
   ein Tipp darauf öffnet ein Blatt mit allen Playern samt Music-Assistant-Gruppen, daneben die Lautstärke und ★ (Blatt mit
   bis zu acht Favoriten, Music Assistant oder eigene aus der Integration). In der Mitte das Cover (220 × 220, lädt nur,
   solange die Seite offen ist), darunter Titel, Künstler, Fortschritt mit Zeiten und − ⏮ ⏯ ⏭ + für Lautstärke und

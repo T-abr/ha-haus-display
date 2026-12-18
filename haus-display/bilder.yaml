@@ -20,7 +20,7 @@ image:
           id: kl_bild
           src: klingel_bild
       - lambda: hd::bell_image_ready();
-  # Musik (ab 0.13.0, 220 × 220 ab 0.16.0): Cover des Players, von der Integration verkleinert (Grundlinien-JPEG); Puffer im PSRAM
+  # Musik (ab 0.13.0, 220 × 220 ab 0.15.1): Cover des Players, von der Integration verkleinert (Grundlinien-JPEG); Puffer im PSRAM
   - platform: online_image
     id: musik_bild
     url: http://127.0.0.1/leer.jpg

@@ -1298,7 +1298,7 @@ inline std::string shop_tap(int i) {
   return z;
 }
 
-// ---------- Seite „Musik“ (ab 0.13.0, großes Cover und Blätter ab 0.16.0) ----------
+// ---------- Seite „Musik“ (ab 0.13.0, großes Cover und Blätter ab 0.15.1) ----------
 struct MusikZeile { lv_obj_t *box, *icon, *name, *sub; };
 struct Musik {
   lv_obj_t *page, *wahl, *icon, *titel, *raum, *bild, *bildfeld, *t, *s, *knopf[3], *play_icon, *leiser, *lauter, *vol_zeile,
