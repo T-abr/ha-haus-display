@@ -95,6 +95,7 @@ static const IconDef ICONS[] = {
     {"lock-alert", "\xf3\xb0\xa3\xae"},
     {"lock-open", "\xf3\xb0\x8c\xbf"},
     {"lock-open-variant", "\xf3\xb0\xbf\x86"},
+    {"minus", "\xf3\xb0\x8d\xb4"},
     {"molecule-co2", "\xf3\xb0\x9f\xa4"},
     {"motion-sensor", "\xf3\xb0\xb6\x91"},
     {"music", "\xf3\xb0\x9d\x9a"},
@@ -102,6 +103,7 @@ static const IconDef ICONS[] = {
     {"palette", "\xf3\xb0\x8f\x98"},
     {"pause", "\xf3\xb0\x8f\xa4"},
     {"play", "\xf3\xb0\x90\x8a"},
+    {"plus", "\xf3\xb0\x90\x95"},
     {"pool", "\xf3\xb0\x98\x86"},
     {"power", "\xf3\xb0\x90\xa5"},
     {"power-plug", "\xf3\xb0\x9a\xa5"},
@@ -123,6 +125,7 @@ static const IconDef ICONS[] = {
     {"sofa-outline", "\xf3\xb1\x95\xad"},
     {"solar-power-variant", "\xf3\xb1\xa9\xb3"},
     {"speaker", "\xf3\xb0\x93\x83"},
+    {"speaker-multiple", "\xf3\xb0\xb4\xb8"},
     {"speaker-play", "\xf3\xb1\xad\xb2"},
     {"sprinkler", "\xf3\xb1\x81\x9f"},
     {"star", "\xf3\xb0\x93\x8e"},
@@ -1295,21 +1298,101 @@ inline std::string shop_tap(int i) {
   return z;
 }
 
-// ---------- Seite „Musik“ (ab 0.13.0): gewählter Player, Cover, Knöpfe, Lautstärke, Favoriten ----------
+// ---------- Seite „Musik“ (ab 0.13.0, großes Cover und Blätter ab 0.16.0) ----------
+struct MusikZeile { lv_obj_t *box, *icon, *name, *sub; };
 struct Musik {
-  lv_obj_t *titel, *raum, *wechsel, *bild, *bildfeld, *t, *s, *z, *knopf[3], *play_icon, *vol_zeile, *vol, *vol_wert, *fav[4],
-      *fav_l[4], *leer;
+  lv_obj_t *page, *wahl, *icon, *titel, *raum, *bild, *bildfeld, *t, *s, *knopf[3], *play_icon, *leiser, *lauter, *vol_zeile,
+      *vol_wert, *fav, *fortschritt, *pos, *balken, *dur, *leer, *blatt, *blatt_titel;
+  MusikZeile zeile[8];
 };
 static Musik MU;
 static std::string MU_URL, MU_LOADED;  // Cover (von der Integration verkleinert); zuletzt geladen
-static std::string MU_FAV[4];
-static bool MU_VOL_DRAG = false;         // Regler wird gerade gezogen: Wert nicht überschreiben
-inline void musik_vol_text(int v) {
+struct MusikEintrag { std::string name, ziel, sub; int bits; };
+static MusikEintrag MU_FAV[8], MU_PL[8];  // Blätter: Favoriten bzw. Player [Name, Ziel, Zeile darunter, Bits]
+static int MU_NFAV = 0, MU_NPL = 0, MU_MEHR = 0, MU_SHEET = 0;  // MU_SHEET: 0 zu, 1 Favoriten, 2 Player
+static int MU_POS = -1, MU_DUR = -1;  // Sekunden; MU_POS zählt beim Abspielen weiter
+static bool MU_PLAY = false;
+static lv_color_t MU_FARBE = C_ACCENT;
+inline void reg_musik_zeile(int i, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *name, lv_obj_t *sub) { MU.zeile[i] = {box, ic, name, sub}; }
+inline void musik_zeit(lv_obj_t *o, int sec) {
   char buf[16];
-  snprintf(buf, sizeof(buf), v <= 0 ? "stumm" : "%d %%", v);
-  text(MU.vol_wert, buf);
+  if (sec >= 3600) snprintf(buf, sizeof(buf), "%d:%02d:%02d", sec / 3600, sec / 60 % 60, sec % 60);
+  else snprintf(buf, sizeof(buf), "%d:%02d", sec / 60, sec % 60);
+  text(o, buf);
 }
-/** musik: {n, r, t, s, z, play, vol, bild, mehr, knoepfe, f: [[Text, Ziel]], leer} | null. true = Cover neu laden. */
+/** Fortschritt zeichnen (Zeiten und Balken). */
+inline void musik_progress() {
+  bool on = MU_DUR > 0 && MU_POS >= 0;
+  show(MU.fortschritt, on);
+  if (!on) return;
+  musik_zeit(MU.pos, MU_POS);
+  musik_zeit(MU.dur, MU_DUR);
+  lv_bar_set_value(MU.balken, (int32_t) ((int64_t) MU_POS * 1000 / MU_DUR), LV_ANIM_OFF);
+}
+/** Jede Sekunde: beim Abspielen die Position weiterzählen (nur zeichnen, wenn die Seite zu sehen ist). */
+inline void musik_tick() {
+  if (!MU_PLAY || MU_DUR <= 0 || MU_POS < 0 || MU_POS >= MU_DUR) return;
+  MU_POS++;
+  if (lv_screen_active() == MU.page) musik_progress();
+}
+/** Blatt füllen: 1 Favoriten, 2 Player, 0 schließen. */
+inline void musik_sheet(int art) {
+  if (art == 1 && MU_NFAV == 0) art = 0;
+  if (art == 2 && MU_NPL == 0) art = 0;
+  MU_SHEET = art;
+  show(MU.blatt, art != 0);
+  if (art == 0) return;
+  text(MU.blatt_titel, art == 1 ? "Favoriten" : "Player");
+  const MusikEintrag *e = art == 1 ? MU_FAV : MU_PL;
+  int n = art == 1 ? MU_NFAV : MU_NPL;
+  for (int i = 0; i < 8; i++) {
+    MusikZeile &z = MU.zeile[i];
+    show(z.box, i < n);
+    if (i >= n) continue;
+    int b = e[i].bits;
+    text(z.name, e[i].name.c_str());
+    text(z.sub, e[i].sub.c_str());
+    if (art == 1) {
+      text(z.icon, icon("star"));
+      fg(z.icon, MU_FARBE);
+    } else {
+      text(z.icon, icon((b & 4) ? "check" : (b & 2) ? "speaker-multiple" : (b & 1) ? "speaker-play" : "speaker"));
+      fg(z.icon, (b & 5) ? MU_FARBE : C_DIM);
+    }
+    fg(z.name, (art == 2 && (b & 4)) ? MU_FARBE : C_TEXT);
+  }
+}
+/** Tipp auf Zeile i des Blatts: Blatt schließen und das Ziel liefern. */
+inline std::string musik_row(int i) {
+  int art = MU_SHEET;
+  musik_sheet(0);
+  if (i < 0 || i >= 8) return std::string();
+  if (art == 1 && i < MU_NFAV) return MU_FAV[i].ziel;
+  if (art == 2 && i < MU_NPL) return MU_PL[i].ziel;
+  return std::string();
+}
+/** Tipp auf Player/Raum oben: Blatt mit den Playern; ältere Integration ohne Liste: nächster Player. */
+inline std::string musik_head() {
+  if (MU_NPL > 0) {
+    musik_sheet(2);
+    return std::string();
+  }
+  return MU_MEHR > 0 ? std::string("musik:wechseln") : std::string();
+}
+inline int musik_list(JsonArray a, MusikEintrag *out) {
+  int n = 0;
+  for (JsonVariant v : a) {
+    if (n >= 8) break;
+    out[n].name = v[0] | "";
+    out[n].ziel = v[1] | "";
+    out[n].sub = v[2] | "";
+    out[n].bits = v[3] | 0;
+    n++;
+  }
+  return n;
+}
+/** musik: {n, r, t, s, z, play, vol, bild, mehr, knoepfe, f: [[Text, Ziel]], pos, dur, farbe,
+ *  pl: [[Name, Ziel, Zeile, Bits]], leer} | null. true = Cover neu laden. */
 inline bool apply_musik(const std::string &s) {
   JsonDocument doc;
   if (!parse(s, doc) || !doc.is<JsonObject>()) return false;
@@ -1317,31 +1400,41 @@ inline bool apply_musik(const std::string &s) {
   bool none = leer[0] != 0;
   show(MU.leer, none);
   text(MU.leer, leer);
+  MU_FARBE = color(doc["farbe"] | "", C_ACCENT);
+  fg(MU.icon, MU_FARBE);
+  style_color(MU.knopf[1], LV_STYLE_BG_COLOR, MU_FARBE);
+  style_color(MU.balken, LV_STYLE_BG_COLOR, MU_FARBE, LV_PART_INDICATOR);
   text(MU.titel, doc["n"] | "Musik");
-  text(MU.raum, doc["r"] | "");
-  show(MU.wechsel, (doc["mehr"] | 0) > 0);
+  MU_PLAY = doc["play"] | false;
+  // Raum und, wenn nichts läuft, der Zustand („Pause“, „bereit“ …)
+  std::string raum = doc["r"] | "";
+  const char *z = doc["z"] | "";
+  if (!MU_PLAY && z[0]) raum = raum.empty() ? std::string(z) : raum + " · " + z;
+  text(MU.raum, raum.c_str());
+  MU_MEHR = doc["mehr"] | 0;
+  MU_NFAV = none ? 0 : musik_list(doc["f"].as<JsonArray>(), MU_FAV);
+  MU_NPL = none ? 0 : musik_list(doc["pl"].as<JsonArray>(), MU_PL);
+  show(MU.fav, MU_NFAV > 0);
   show(MU.bildfeld, !none);
   text(MU.t, doc["t"] | "");
   text(MU.s, doc["s"] | "");
-  text(MU.z, doc["z"] | "");
-  bool play = doc["play"] | false;
-  fg(MU.t, play ? C_TEXT : C_DIM);
-  text(MU.play_icon, icon(play ? "pause" : "play"));
+  fg(MU.t, MU_PLAY ? C_TEXT : C_DIM);
+  text(MU.play_icon, icon(MU_PLAY ? "pause" : "play"));
   int kn = doc["knoepfe"] | 0;
   for (int i = 0; i < 3; i++) show(MU.knopf[i], !none && (kn & (1 << i)));
   int vol = doc["vol"] | -1;
   show(MU.vol_zeile, !none && vol >= 0);
-  if (vol >= 0 && !MU_VOL_DRAG) {
-    lv_slider_set_value(MU.vol, vol, LV_ANIM_OFF);
-    musik_vol_text(vol);
+  show(MU.leiser, !none && vol >= 0);
+  show(MU.lauter, !none && vol >= 0);
+  if (vol >= 0) {
+    char buf[16];
+    snprintf(buf, sizeof(buf), vol <= 0 ? "stumm" : "%d %%", vol);
+    text(MU.vol_wert, buf);
   }
-  JsonArray f = doc["f"].as<JsonArray>();
-  for (int i = 0; i < 4; i++) {
-    bool on = !none && i < (int) f.size();
-    show(MU.fav[i], on);
-    MU_FAV[i] = on ? (f[i][1] | "") : "";
-    if (on) text(MU.fav_l[i], f[i][0] | "");
-  }
+  MU_POS = none ? -1 : (doc["pos"] | -1);
+  MU_DUR = none ? -1 : (doc["dur"] | -1);
+  musik_progress();
+  if (MU_SHEET) musik_sheet(MU_SHEET);  // offenes Blatt auffrischen
   MU_URL = doc["bild"] | "";
   if (MU_URL.empty()) {
     show(MU.bild, false);
@@ -1358,11 +1451,6 @@ inline void musik_image_ready() {
 inline void musik_image_error() {
   MU_LOADED = MU_URL;  // nicht immer wieder versuchen
   show(MU.bild, false);
-}
-inline std::string musik_fav(int i) { return i >= 0 && i < 4 ? MU_FAV[i] : std::string(); }
-inline std::string musik_vol_target() {
-  MU_VOL_DRAG = false;
-  return "musik:vol:" + std::to_string((int) lv_slider_get_value(MU.vol));
 }
 
 // Nach 2 Minuten ohne Berührung zurück zur Startseite (ab 0.12.0); Detailansicht schließen
