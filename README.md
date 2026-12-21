@@ -194,6 +194,10 @@ veröffentlicht die vorhandene Version, falls es sie noch nicht als Release gibt
 Versions-PR anlegen und mergen darf: Settings → Actions → General → Workflow permissions „Read and write“ und
 „Allow GitHub Actions to create and approve pull requests“.
 
+Die NSPanel-Firmware (`haus-nspanel.yaml`) hat einen eigenen Workflow „NSPanel bauen“ mit eigener Version (in
+`haus-nspanel.yaml`, `tools/version.py --nspanel`) und eigenen Releases `nspanel-vX.Y.Z` (zusätzlich mit `alarm.tft`,
+nicht als „Latest“ markiert). Die Haus Visualisierung hält die beiden Firmwares anhand des Tags auseinander.
+
 Die Haus Visualisierung (ab 3.0.0) fragt die Releases regelmäßig und per Knopf ab, ohne Token (dieses Repository ist
 öffentlich), nimmt das neueste Release mit passendem Protokoll, prüft die Prüfsummen und hält die Datei zwischen. Bis
 Firmware 0.10.0 lag sie der Integration bei (Zweig `firmware`, entfällt).

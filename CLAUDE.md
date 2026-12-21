@@ -16,6 +16,7 @@ Antworten auf Deutsch. Firmware (ESPHome) für Wanddisplays der Haus Visualisier
   Labels bekommen Schrift und Grau über die Schriftstile in `oberflaeche/stile.yaml` (`styles: neben_13` statt
   `text_font`/`text_color`); keine neuen Roboto-Größen, vorhandene nutzen.
 - Die Firmware-Version zählt der Workflow „Firmware bauen“ beim Start per Knopf hoch (Eingabe patch/minor/major);
-  Threads ändern `version:` nicht von Hand.
+  Threads ändern `version:` nicht von Hand. Das NSPanel (`haus-nspanel.yaml`, `nspanel/`) hat eigene Version und eigenen
+  Workflow „NSPanel bauen“ (Releases `nspanel-vX.Y.Z`); beide Firmwares unabhängig voneinander bauen.
 - Entscheidungen bei Tobias erfragen. Firmware-Version und CI-Build nicht ungefragt: vorher fragen, ob jetzt oder
   später gebaut werden soll, damit sich Funktionen sammeln. Keine Screenshots, außer sie sind gewünscht.
