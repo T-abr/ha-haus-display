@@ -1,0 +1,35 @@
+# Haus NSPanel: Sonoff NSPanel EU als reines Alarm-Panel (Alarmo) der Haus Visualisierung.
+# Wie beim Haus Display: kein WLAN und keine Kennung eingebaut (Improv bzw. Hotspot), die Zuordnung macht die
+# Integration (Einstellungen → Displays). Gerätename mit MAC-Endung, z. B. haus-nspanel-a1b2c3.
+# Die Oberfläche liegt als fertige Nextion-Datei nspanel/alarm.tft im Repository (Anleitung: nspanel/README.md);
+# „Anzeige laden“ spielt sie über das WLAN auf.
+substitutions:
+  name: haus-nspanel
+  friendly_name: Haus NSPanel
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  name_add_mac_suffix: true
+  project:
+    name: t-abr.haus-nspanel
+    version: "0.1.0"
+
+packages:
+  geraet: !include nspanel/geraet.yaml
+  panel: !include nspanel/panel.yaml
+
+logger:
+  level: INFO
+  # UART0 liegt am Programmier-Anschluss; die Anzeige hängt an UART2 (geraet.yaml)
+  baud_rate: 115200
+
+api:
+  encryption: {}
+
+wifi:
+  ap: {}
+
+captive_portal:
+
+improv_serial:

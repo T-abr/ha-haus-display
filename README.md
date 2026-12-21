@@ -22,6 +22,7 @@ Integration; neu flashen ist nur bei neuen Bausteinen der Oberfläche nötig.
 
 | ha-haus-display | Protokoll | Haus Visualisierung |
 |---|---|---|
+| haus-nspanel 0.1.0 | 1 (NSPanel EU als Alarm-Panel, eigene Firmware `haus-nspanel.yaml`: Bereich `panel`, Ziele `np:*`; siehe `nspanel/README.md`) | ab der nächsten Version |
 | 0.15.1 | 1 (Musik: großes Cover in der Farbe des Covers, Fortschritt, Lautstärke − / +, Blätter mit Favoriten und Playern samt Gruppen; Felder `pos`, `dur`, `farbe`, `pl`, Ziele `musik:wahl`/`leiser`/`lauter`) | ab 5.2.0 |
 | 0.14.x | 1 (Dock wie am Handy: 3–5 feste Plätze, übrige Seiten unter „Mehr“, `dock_n`/`dock` in `einstellungen`) | ab 4.5.0 |
 | 0.13.x | 1 (Seite „Musik“ mit Cover, Steuerung, Lautstärke und Favoriten, Bereich `musik`; Kachel `musik`; Lautstärke per langem Tippen, `wa: "vol"`) | ab 4.4.0 |
@@ -172,6 +173,7 @@ Loop-Zeit dauerhaft über etwa 30 ms, wird das Display eng. Das Log steht auf IN
 | `tools/hintergrund.py`, `haus-display/hintergrund.png` | Hintergrund wie in der Visualisierung (Verlauf aus `stile.js`), auf RGB565 gerastert gegen Streifen |
 | `tools/icons.py`, `tools/icons.txt` | Symbolvorrat der Firmware aus der MDI-Schrift erzeugen |
 | `tools/manifest.py`, `.github/workflows/build.yml` | CI baut die Firmware; per Knopf als GitHub-Release mit `manifest.json` (ESP Web Tools) und `firmware.json` (Protokoll, Prüfsummen) |
+| `haus-nspanel.yaml`, `nspanel/` | Eigene Firmware für das Sonoff NSPanel EU als Alarm-Panel: `geraet.yaml` (Pins, Relais, Summer, Tasten, Temperatur, Nextion), `panel.yaml` (API, Töne, Helligkeit), `nspanel.h` (Zeichnen, Countdown, Töne), `alarm.tft` (Oberfläche); Anleitung `nspanel/README.md` |
 | `haus-display/materialdesignicons-webfont.ttf` | Material Design Icons 7.4.47 (Lizenz: `materialdesignicons-LICENSE.txt`) |
 
 Neue Icons: Namen in `tools/icons.txt` eintragen, dann `pip install fonttools && python3 tools/icons.py` (schreibt

@@ -106,3 +106,30 @@ jobs:
             out/firmware.json out/version.txt --target "$(git rev-parse HEAD)" --title "Firmware $VERSION" \
             --notes "Protokoll $PROTOKOLL. Die Haus Visualisierung lädt diese Firmware selbst (Einstellungen → Displays)." \
             --generate-notes
+
+  # Haus NSPanel (Sonoff NSPanel EU als Alarm-Panel): nur bauen und als Artefakt ablegen, noch kein Release
+  nspanel:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ESPHome installieren
+        run: pip install esphome
+      - name: Konfiguration prüfen
+        run: esphome config haus-nspanel.yaml > /dev/null
+      - name: Firmware bauen
+        run: esphome compile haus-nspanel.yaml
+      - name: Dateien zusammenstellen
+        run: |
+          mkdir -p out
+          cp "$(find .esphome/build -name firmware.factory.bin | head -1)" out/haus-nspanel.factory.bin
+          cp "$(find .esphome/build -name firmware.ota.bin | head -1)" out/haus-nspanel.ota.bin
+          cp nspanel/alarm.tft out/
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: haus-nspanel-firmware
+          path: out/

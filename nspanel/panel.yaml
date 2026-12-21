@@ -1,0 +1,128 @@
+# Haus NSPanel – Daten von der Integration, Tippen zurück, Töne, Helligkeit, Countdown.
+# Bereich `panel` (DISPLAY_PROTOKOLL.md, Abschnitt „NSPanel“): Seite, Texte, Balken, Countdown, Töne, Helligkeit.
+# Die Firmware rechnet nichts: Sie zählt nur den Countdown sekundengenau weiter und piept dazu.
+esphome:
+  includes:
+    - nspanel/nspanel.h
+  on_boot:
+    priority: -100
+    then:
+      - script.execute: np_helligkeit
+
+ota:
+  - platform: http_request
+
+api:
+  reboot_timeout: 0s
+  on_client_connected:
+    - script.execute: haus_hallo
+  actions:
+    - action: haus_daten
+      variables:
+        bereich: string
+        daten: string
+      then:
+        - lambda: |-
+            if (bereich == "protokoll") {
+              np::set_protokoll(daten);
+            } else if (bereich == "panel") {
+              if (np::apply(daten)) id(np_ton).execute(np::P.ton);
+            }
+        - script.execute: np_alles_zeichnen
+        - script.execute: np_helligkeit
+    # Firmware-Update über das Netz (wie beim Haus Display)
+    - action: haus_update
+      variables:
+        adresse: string
+        pruefsumme: string
+      then:
+        - ota.http_request.flash:
+            url: !lambda return adresse;
+            md5: !lambda return pruefsumme;
+    # Oberfläche (alarm.tft) neu aufspielen, z. B. aus Home Assistant; leer = Adresse aus geraet.yaml (GitHub)
+    - action: haus_anzeige_laden
+      variables:
+        adresse: string
+      then:
+        - lambda: |-
+            if (!adresse.empty()) id(np_anzeige).set_tft_url(adresse);
+            id(np_anzeige).upload_tft();
+
+button:
+  - platform: template
+    name: Anzeige laden
+    icon: mdi:monitor-arrow-down
+    entity_category: config
+    on_press:
+      - lambda: id(np_anzeige).upload_tft();
+  - platform: restart
+    name: Neustart
+    entity_category: diagnostic
+
+script:
+  # Tipp an die Integration melden (Dienst haus_visualisierung.display_tap, wie beim Haus Display)
+  - id: haus_tippen
+    mode: queued
+    parameters:
+      ziel: string
+    then:
+      - if:
+          condition:
+            api.connected:
+          then:
+            - homeassistant.action:
+                action: haus_visualisierung.display_tap
+                data:
+                  display: !lambda return App.get_name();
+                  ziel: !lambda return ziel;
+
+  - id: haus_hallo
+    mode: restart
+    then:
+      - delay: 5s
+      - if:
+          condition:
+            api.connected:
+          then:
+            - script.execute: { id: haus_tippen, ziel: hallo }
+
+  # Seite, Texte und Balken auf die Anzeige (nach jedem Seitenwechsel neu, die Anzeige vergisst Texte anderer Seiten)
+  - id: np_alles_zeichnen
+    mode: queued
+    max_runs: 2
+    then:
+      - lambda: np::draw(id(np_anzeige));
+
+  - id: np_helligkeit
+    mode: restart
+    then:
+      - lambda: id(np_anzeige).set_backlight_brightness(np::brightness() / 100.0f);
+
+  # Töne (nur wenn in der Integration eingeschaltet)
+  - id: np_ton
+    mode: restart
+    parameters:
+      art: string
+    then:
+      - lambda: |-
+          const char *song = np::song(art);
+          if (song[0] != 0 && np::P.toene) id(np_summer).play(song);
+
+  - id: np_klick
+    mode: restart
+    then:
+      - lambda: |-
+          if (np::P.klick && np::P.toene) id(np_summer).play(np::song("klick"));
+          id(np_helligkeit).execute();
+
+interval:
+  # Countdown sekundengenau weiterzählen, dazu piepen; Helligkeit nach Ruhezeit absenken
+  - interval: 1s
+    then:
+      - lambda: |-
+          if (np::tick()) np::draw_countdown(id(np_anzeige));
+          const char *song = np::song(np::PIEP_JETZT);
+          if (song[0] != 0 && np::P.toene && !id(np_summer).is_playing()) id(np_summer).play(song);
+          static int last = -1;
+          int b = np::brightness();
+          if (b != last) { last = b; id(np_anzeige).set_backlight_brightness(b / 100.0f); }
