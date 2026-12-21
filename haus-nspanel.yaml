@@ -13,7 +13,7 @@ esphome:
   name_add_mac_suffix: true
   project:
     name: t-abr.haus-nspanel
-    version: "0.2.1"
+    version: "0.2.2"
 
 packages:
   geraet: !include nspanel/geraet.yaml
