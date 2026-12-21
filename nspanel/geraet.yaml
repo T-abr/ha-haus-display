@@ -5,6 +5,11 @@ esp32:
   board: esp32dev
   framework:
     type: esp-idf
+    # Das PSRAM des NSPanels hängt an GPIO5 (Takt) und GPIO18 (Auswahl). Die Vorgabe von ESP-IDF (17/16) sind hier die
+    # Leitungen zur Anzeige: damit wird kein PSRAM gefunden und beim Start auf der Anzeige-Leitung gestört.
+    sdkconfig_options:
+      CONFIG_D0WD_PSRAM_CLK_IO: "5"
+      CONFIG_D0WD_PSRAM_CS_IO: "18"
 
 psram:
 

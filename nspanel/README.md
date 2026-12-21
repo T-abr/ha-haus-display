@@ -27,11 +27,15 @@ Ein Näherungssensor, Mikrofon, Lautsprecher oder Feuchtesensor ist nicht verbau
    Visualisierung: Einstellungen → Displays → „Neues Display einrichten“ → „NSPanel-Firmware … installieren“ (Chrome
    oder Edge über HTTPS). Alternativ `haus-nspanel.factory.bin` aus dem Release mit [ESPHome Web](https://web.esphome.io).
    Achtung: Platine vorher vom 230-V-Netz trennen.
-3. WLAN über Improv (fragt der Installationsdialog ab) oder den Hotspot `haus-nspanel-…`, dann in der Visualisierung
-   „Übernehmen“ (fügt es zu ESPHome hinzu und erlaubt ihm Aktionen).
-4. Am Gerät „Anzeige laden“ drücken: die Firmware holt `alarm.tft` aus diesem Repository und spielt es auf den
+3. Nach dem Flashen die Brücke GPIO0–GND lösen und das Panel einmal stromlos machen, erst dann startet die Firmware
+   (mit Brücke bleibt es im Flash-Modus: kein Hotspot, kein WLAN). Die Anzeige bleibt bis Schritt 5 unverändert.
+4. WLAN eintragen (nur 2,4 GHz), eingebaut ist keines. Entweder mit dem Handy: mit dem offenen Hotspot
+   `haus-nspanel-xxxxxx` verbinden, Seite `http://192.168.4.1` öffnen, WLAN wählen. Oder am Adapter: im
+   Installationsdialog der Visualisierung den Anschluss noch einmal wählen und das WLAN eintragen (Improv). Dann in der
+   Visualisierung „Übernehmen“ (fügt es zu ESPHome hinzu und erlaubt ihm Aktionen).
+5. Am Gerät „Anzeige laden“ drücken: die Firmware holt `alarm.tft` aus diesem Repository und spielt es auf den
    Nextion-Bildschirm (dauert einige Minuten). Eine andere Adresse geht über die Aktion `haus_anzeige_laden`.
-5. In der Visualisierung unter Einstellungen → Geräte → Wanddisplays zuordnen; der Typ „NSPanel“ wird am Gerätenamen
+6. In der Visualisierung unter Einstellungen → Geräte → Wanddisplays zuordnen; der Typ „NSPanel“ wird am Gerätenamen
    erkannt. Dort Garagentor, Torkontakt, Sirene, Tasten und Töne einstellen.
 
 Updates kommen danach über das Netz aus der Visualisierung: Update-Entität „Firmware Haus NSPanel“ bzw. „Update auf …“
