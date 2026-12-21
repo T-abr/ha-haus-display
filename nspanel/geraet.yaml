@@ -1,0 +1,139 @@
+# Sonoff NSPanel EU: ESP32-D0WD-V3, 4 MB Flash, PSRAM, Nextion NX4832F035 (480 × 320) an UART2.
+# Pins nach https://blakadder.com/nspanel-teardown/ und https://templates.blakadder.com/sonoff_NSPanel
+# Stellt bereit: display „np_anzeige“, rtttl „np_summer“, Tasten, Relais, Temperatur.
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+psram:
+
+uart:
+  id: np_uart
+  tx_pin: GPIO16
+  rx_pin: GPIO17
+  baud_rate: 115200
+
+# Die Anzeige bekommt nur Strom, solange GPIO4 auf LOW liegt
+switch:
+  - platform: gpio
+    id: np_anzeige_strom
+    name: Anzeige Strom
+    pin:
+      number: GPIO4
+      inverted: true
+    restore_mode: ALWAYS_ON
+    internal: true
+  # Zwei Relais (L1/L2): schalten die Netzspannung, nicht potenzialfrei, je höchstens 2 A
+  - platform: gpio
+    id: np_relais_1
+    name: Relais 1
+    pin: GPIO22
+    restore_mode: RESTORE_DEFAULT_OFF
+  - platform: gpio
+    id: np_relais_2
+    name: Relais 2
+    pin: GPIO19
+    restore_mode: RESTORE_DEFAULT_OFF
+
+# Summer
+output:
+  - platform: ledc
+    id: np_summer_pwm
+    pin: GPIO21
+
+rtttl:
+  id: np_summer
+  output: np_summer_pwm
+  gain: 60%
+
+# Zwei Tasten unter der Anzeige; was sie tun, stellt die Integration ein (Ziel np:taste:l bzw. np:taste:r)
+binary_sensor:
+  - platform: gpio
+    id: np_taste_l
+    name: Taste links
+    pin:
+      number: GPIO14
+      inverted: true
+    filters:
+      - delayed_on: 30ms
+    on_click:
+      max_length: 2s
+      then:
+        - script.execute: { id: np_klick }
+        - script.execute: { id: haus_tippen, ziel: "np:taste:l" }
+  - platform: gpio
+    id: np_taste_r
+    name: Taste rechts
+    pin:
+      number: GPIO27
+      inverted: true
+    filters:
+      - delayed_on: 30ms
+    on_click:
+      max_length: 2s
+      then:
+        - script.execute: { id: np_klick }
+        - script.execute: { id: haus_tippen, ziel: "np:taste:r" }
+
+# Temperaturfühler (NTC 10 kΩ, B 3950) am Spannungsteiler mit 11,2 kΩ; misst durch die Eigenwärme etwas zu hoch,
+# daher die Korrektur (Zahl „Temperatur Korrektur“)
+number:
+  - platform: template
+    id: np_temp_korrektur
+    name: Temperatur Korrektur
+    entity_category: config
+    unit_of_measurement: "°C"
+    min_value: -10
+    max_value: 10
+    step: 0.1
+    initial_value: 0
+    optimistic: true
+    restore_value: true
+
+sensor:
+  - platform: adc
+    id: np_ntc_spannung
+    pin: GPIO38
+    attenuation: 12db
+    update_interval: 10s
+    internal: true
+  - platform: resistance
+    id: np_ntc_widerstand
+    sensor: np_ntc_spannung
+    configuration: DOWNSTREAM
+    resistor: 11.2kOhm
+    internal: true
+  - platform: ntc
+    id: np_temperatur
+    name: Temperatur
+    sensor: np_ntc_widerstand
+    calibration:
+      b_constant: 3950
+      reference_temperature: 25°C
+      reference_resistance: 10kOhm
+    filters:
+      - lambda: return x + id(np_temp_korrektur).state;
+      - sliding_window_moving_average:
+          window_size: 6
+          send_every: 3
+      - delta: 0.1
+
+http_request:
+  verify_ssl: true
+
+display:
+  - platform: nextion
+    id: np_anzeige
+    uart_id: np_uart
+    tft_url: https://raw.githubusercontent.com/T-abr/ha-haus-display/main/nspanel/alarm.tft
+    start_up_page: 0
+    on_setup:
+      - lambda: np::GEZEIGT.clear();
+      - script.execute: np_alles_zeichnen
+    on_touch:
+      - lambda: |-
+          // Die Knöpfe melden nur das Loslassen (Touch Release Event → Send Component ID)
+          np::touched();
+          id(np_klick).execute();
+          id(haus_tippen).execute("np:" + std::to_string(page_id) + ":" + std::to_string(component_id));
