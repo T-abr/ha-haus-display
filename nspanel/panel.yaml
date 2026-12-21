@@ -44,9 +44,8 @@ api:
       variables:
         adresse: string
       then:
-        - lambda: |-
-            if (!adresse.empty()) id(np_anzeige).set_tft_url(adresse);
-            id(np_anzeige).upload_tft();
+        - lambda: if (!adresse.empty()) id(np_anzeige).set_tft_url(adresse);
+        - script.execute: np_anzeige_laden
 
 button:
   - platform: template
@@ -54,12 +53,28 @@ button:
     icon: mdi:monitor-arrow-down
     entity_category: config
     on_press:
-      - lambda: id(np_anzeige).upload_tft();
+      - script.execute: np_anzeige_laden
   - platform: restart
     name: Neustart
     entity_category: diagnostic
 
 script:
+  # Oberfläche aufspielen, bis zu dreimal. Vor jedem Versuch die Anzeige stromlos machen: nach einem abgebrochenen Laden
+  # wartet sie sonst weiter bei 0 % und nimmt keinen neuen Versuch an. Bei Erfolg startet upload_tft() das Gerät neu.
+  - id: np_anzeige_laden
+    mode: single
+    then:
+      - repeat:
+          count: 3
+          then:
+            - switch.turn_off: np_anzeige_strom
+            - delay: 3s
+            - switch.turn_on: np_anzeige_strom
+            - delay: 10s
+            - lambda: |-
+                ESP_LOGI("nspanel", "Anzeige laden, Versuch %d", (int) iteration + 1);
+                if (!id(np_anzeige).upload_tft()) ESP_LOGE("nspanel", "Anzeige laden fehlgeschlagen");
+
   # Tipp an die Integration melden (Dienst haus_visualisierung.display_tap, wie beim Haus Display)
   - id: haus_tippen
     mode: queued

@@ -35,6 +35,10 @@ Ein Näherungssensor, Mikrofon, Lautsprecher oder Feuchtesensor ist nicht verbau
    Visualisierung „Übernehmen“ (fügt es zu ESPHome hinzu und erlaubt ihm Aktionen).
 5. Am Gerät „Anzeige laden“ drücken: die Firmware holt `alarm.tft` aus diesem Repository und spielt es auf den
    Nextion-Bildschirm (dauert einige Minuten). Eine andere Adresse geht über die Aktion `haus_anzeige_laden`.
+   Bleibt die Anzeige bei 0 % stehen: Panel 30 Sekunden stromlos machen und nach zwei Minuten einmal neu drücken. Hilft
+   das nicht, `alarm.tft` in den Ordner `www` von Home Assistant legen, Home Assistant neu starten (nur falls `www` neu
+   ist) und die Aktion `esphome.haus_nspanel_…_haus_anzeige_laden` mit `http://<IP von Home Assistant>:8123/local/alarm.tft`
+   ausführen (ohne HTTPS).
 6. In der Visualisierung unter Einstellungen → Geräte → Wanddisplays zuordnen; der Typ „NSPanel“ wird am Gerätenamen
    erkannt. Dort Garagentor, Torkontakt, Sirene, Tasten und Töne einstellen.
 

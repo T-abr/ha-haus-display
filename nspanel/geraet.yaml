@@ -97,6 +97,10 @@ number:
     restore_value: true
 
 sensor:
+  - platform: wifi_signal
+    name: WLAN Signal
+    entity_category: diagnostic
+    update_interval: 60s
   - platform: adc
     id: np_ntc_spannung
     pin: GPIO38
@@ -132,6 +136,10 @@ display:
     id: np_anzeige
     uart_id: np_uart
     tft_url: https://raw.githubusercontent.com/T-abr/ha-haus-display/main/nspanel/alarm.tft
+    # Beim Aufspielen läuft jeder Abruf in der Hauptschleife. Mehr Zeit als die Vorgaben (4,5 s, Wächter 5 s), damit ein
+    # langsamer HTTPS-Aufbau weder abbricht noch den ESP neu startet; die Anzeige bliebe sonst mitten im Laden stehen
+    tft_upload_http_timeout: 10s
+    tft_upload_watchdog_timeout: 30s
     start_up_page: 0
     on_setup:
       - lambda: np::GEZEIGT.clear();
