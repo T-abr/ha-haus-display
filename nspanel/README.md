@@ -20,15 +20,19 @@ Ein Näherungssensor, Mikrofon, Lautsprecher oder Feuchtesensor ist nicht verbau
 
 ## Einrichten
 
-1. Firmware bauen: die CI baut sie an jedem Pull Request (Artefakt `haus-nspanel-firmware`) mit; ein eigenes Release
-   gibt es noch nicht.
-2. Erstes Flashen per USB-Seriell-Adapter (3,3 V, GPIO0 beim Einschalten auf GND), z. B. mit
-   [ESPHome Web](https://web.esphome.io) und `haus-nspanel.factory.bin`. Achtung: Platine vorher vom 230-V-Netz trennen.
-3. WLAN über Improv oder den Hotspot `haus-nspanel-…`, dann in Home Assistant übernehmen (ESPHome, „Aktionen
-   erlauben“ setzt die Visualisierung beim Übernehmen selbst).
+1. Firmware: Actions → „NSPanel bauen“ → „Run workflow“ veröffentlicht sie als eigenes Release `nspanel-vX.Y.Z`
+   (getrennt von der Firmware des 4"-Displays, eigene Version in `haus-nspanel.yaml`). Die Haus Visualisierung lädt
+   es selbst, sobald es ein NSPanel gibt (oder per „Nach Firmware suchen“ in Einstellungen → Displays).
+2. Erstes Flashen per USB-Seriell-Adapter (3,3 V, GPIO0 beim Einschalten auf GND), am einfachsten direkt aus der
+   Visualisierung: Einstellungen → Displays → „Neues Display einrichten“ → „NSPanel-Firmware … installieren“ (Chrome
+   oder Edge über HTTPS). Alternativ `haus-nspanel.factory.bin` aus dem Release mit [ESPHome Web](https://web.esphome.io).
+   Achtung: Platine vorher vom 230-V-Netz trennen.
+3. WLAN über Improv (fragt der Installationsdialog ab) oder den Hotspot `haus-nspanel-…`, dann in der Visualisierung
+   „Übernehmen“ (fügt es zu ESPHome hinzu und erlaubt ihm Aktionen).
 4. Am Gerät „Anzeige laden“ drücken: die Firmware holt `alarm.tft` aus diesem Repository und spielt es auf den
    Nextion-Bildschirm (dauert einige Minuten). Eine andere Adresse geht über die Aktion `haus_anzeige_laden`.
 5. In der Visualisierung unter Einstellungen → Geräte → Wanddisplays zuordnen; der Typ „NSPanel“ wird am Gerätenamen
    erkannt. Dort Garagentor, Torkontakt, Sirene, Tasten und Töne einstellen.
 
-Updates über das Netz gehen danach mit `ota` per ESPHome; die Firmware des 4"-Displays bekommt ein NSPanel nie.
+Updates kommen danach über das Netz aus der Visualisierung: Update-Entität „Firmware Haus NSPanel“ bzw. „Update auf …“
+im Reiter Displays (API-Aktion `haus_update`, Prüfung per MD5). Die Firmware des 4"-Displays bekommt ein NSPanel nie.

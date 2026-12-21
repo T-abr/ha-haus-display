@@ -1,0 +1,107 @@
+# NSPanel-Firmware (haus-nspanel.yaml, Sonoff NSPanel EU als Alarm-Panel) bauen, getrennt vom Haus Display: eigene
+# Version (in haus-nspanel.yaml), eigene Releases „nspanel-vX.Y.Z“. Bei jedem Push auf main und an Pull Requests nur
+# bauen (Prüfung, Artefakt). Per Knopf (Actions → „NSPanel bauen“ → „Run workflow“, Branch main) mit „Versionssprung“:
+# patch/minor/major erhöht die Version mit tools/version.py --nspanel, bringt „NSPanel-Firmware X.Y.Z“ per eigenem Pull
+# Request auf main (Ruleset) und baut dann; „keiner“ baut mit der vorhandenen Version. Veröffentlicht wird nur per Knopf:
+# Abbild, OTA-Datei, alarm.tft, manifest.json (ESP Web Tools) und firmware.json (Protokoll, Prüfsummen). Die Haus
+# Visualisierung lädt von dort (nur Tags nspanel-v…); das Release wird nicht „Latest“, das bleibt das Haus Display.
+name: NSPanel bauen
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      sprung:
+        description: "Versionssprung (keiner = Version aus haus-nspanel.yaml übernehmen)"
+        type: choice
+        options: [patch, minor, major, keiner]
+        default: patch
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # wie in build.yml: Versionssprung als eigener PR, den der Workflow sofort squash-merged
+      - name: Version per Pull Request erhöhen
+        if: github.event_name == 'workflow_dispatch' && inputs.sprung != 'keiner'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SPRUNG: ${{ inputs.sprung }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF_NAME" != "main" ]; then
+            echo "::error::Versionssprung nur vom Branch main starten."
+            exit 1
+          fi
+          NEU=$(python3 tools/version.py --nspanel "$SPRUNG")
+          if git ls-remote --exit-code --tags origin "refs/tags/nspanel-v$NEU" > /dev/null; then
+            echo "::error::Release nspanel-v$NEU gibt es schon."
+            exit 1
+          fi
+          ZWEIG="nspanel/v$NEU"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$ZWEIG"
+          git commit -am "NSPanel-Firmware $NEU"
+          git push origin "$ZWEIG"
+          PR=$(gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="NSPanel-Firmware $NEU" -f head="$ZWEIG" -f base=main \
+            -f body="Automatisch vom Workflow „NSPanel bauen“ (Sprung: $SPRUNG)." --jq .number)
+          if ! SHA=$(gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/merge" -f merge_method=squash \
+              -f commit_title="NSPanel-Firmware $NEU (#$PR)" -f sha="$(git rev-parse HEAD)" --jq .sha); then
+            echo "::error::Pull Request #$PR ließ sich nicht mergen (neuer Commit auf main oder Ruleset). Bitte neu starten."
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$PR" -f state=closed > /dev/null || true
+            git push origin --delete "$ZWEIG" || true
+            exit 1
+          fi
+          git push origin --delete "$ZWEIG" || true
+          git fetch origin main
+          git checkout --detach "$SHA"
+          echo "NSPanel-Firmware $NEU über Pull Request #$PR auf main ($SHA)."
+      - name: ESPHome installieren
+        run: pip install esphome
+      - name: Konfiguration prüfen
+        run: esphome config haus-nspanel.yaml > /dev/null
+      - name: Firmware bauen
+        run: esphome compile haus-nspanel.yaml
+      - name: Dateien für die Haus Visualisierung zusammenstellen
+        run: |
+          VERSION=$(grep -oP 'version: "\K[^"]+' haus-nspanel.yaml | head -1)
+          FACTORY=$(find .esphome/build -name firmware.factory.bin | head -1)
+          OTA=$(find .esphome/build -name firmware.ota.bin | head -1)
+          test -n "$FACTORY" && test -n "$OTA"
+          mkdir -p out
+          cp "$FACTORY" out/haus-nspanel.factory.bin
+          cp "$OTA" out/haus-nspanel.ota.bin
+          cp nspanel/alarm.tft out/
+          printf '%s\n' "$VERSION" > out/version.txt
+          COMMIT=$(git rev-parse --short HEAD) python3 tools/manifest.py --nspanel "$VERSION" out
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: haus-nspanel-firmware
+          path: out/
+      - name: Als GitHub-Release veröffentlichen
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(cat out/version.txt)
+          TAG="nspanel-v$VERSION"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG gibt es schon – nur gebaut, nichts veröffentlicht"
+            exit 0
+          fi
+          PROTOKOLL=$(python3 -c "import json; print(json.load(open('out/firmware.json'))['protokoll'])")
+          gh release create "$TAG" out/haus-nspanel.factory.bin out/haus-nspanel.ota.bin out/alarm.tft out/manifest.json \
+            out/firmware.json out/version.txt --target "$(git rev-parse HEAD)" --title "NSPanel-Firmware $VERSION" --latest=false \
+            --notes "Firmware für das Sonoff NSPanel EU als Alarm-Panel, Protokoll $PROTOKOLL. Die Haus Visualisierung lädt sie selbst (Einstellungen → Displays): erstes Flashen per USB-Seriell-Adapter, danach Updates über das Netz."
