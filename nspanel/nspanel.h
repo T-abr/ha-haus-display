@@ -3,6 +3,7 @@
 // der Countdown sekundengenau weitergezählt und die Helligkeit nach der Ruhezeit abgesenkt.
 #pragma once
 
+#include <cmath>
 #include <string>
 #include <utility>
 #include <vector>
@@ -26,6 +27,7 @@ struct Panel {
   std::string ton;    // ok | fehler | leer
   int hell = 80, ruhe = 20, ruhe_s = 60;
   bool toene = true, klick = true;
+  int laut = 100;     // Lautstärke des Summers in %
   uint32_t zahl_at = 0;
 };
 
@@ -86,6 +88,7 @@ inline bool apply(const std::string &daten) {
     n.ruhe_s = r["ruhe_s"] | 60;
     n.toene = r["toene"] | true;
     n.klick = r["klick"] | true;
+    n.laut = r["laut"] | 100;
     n.zahl_at = millis();
     JsonArray ton = r["ton"].as<JsonArray>();
     n.ton_n = ton.isNull() ? P.ton_n : (ton[0] | 0);
@@ -167,6 +170,13 @@ inline const char *song(const std::string &art) {
   if (art == "eingang_schnell") return "ein2:d=16,o=7,b=200:c,p,c,p,c";
   if (art == "alarm") return "alarm:d=8,o=6,b=200:a,d7,a,d7";
   return "";
+}
+
+// Lautstärke → Tastverhältnis des Summers: Ein Piezo ist bei 50 % am lautesten (darüber wieder leiser), der Schalldruck
+// folgt sin(π · Tastverhältnis). Das Quadrat gleicht das Gehör an, damit sich 50 % etwa halb so laut anhören.
+inline float gain() {
+  float v = (P.laut < 0 ? 0 : P.laut > 100 ? 100 : P.laut) / 100.0f;
+  return std::asin(v * v) / static_cast<float>(M_PI);
 }
 
 // Helligkeit in %: Countdown, PIN, Alarm, offene Sensoren und kurz nach einer Berührung hell, sonst Ruhe

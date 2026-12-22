@@ -50,7 +50,7 @@ output:
 rtttl:
   id: np_summer
   output: np_summer_pwm
-  gain: 60%
+  gain: 50%  # lauteste Stufe; die Lautstärke aus der Integration setzt panel.yaml
 
 # Zwei Tasten unter der Anzeige; was sie tun, stellt die Integration ein (Ziel np:taste:l bzw. np:taste:r)
 binary_sensor:

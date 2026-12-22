@@ -26,7 +26,9 @@ api:
             if (bereich == "protokoll") {
               np::set_protokoll(daten);
             } else if (bereich == "panel") {
-              if (np::apply(daten)) id(np_ton).execute(np::P.ton);
+              bool ton = np::apply(daten);
+              id(np_summer).set_gain(np::gain());
+              if (ton) id(np_ton).execute(np::P.ton);
             }
         - script.execute: np_alles_zeichnen
         - script.execute: np_helligkeit

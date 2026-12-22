@@ -11,7 +11,7 @@ zeichnet nur, zählt den Countdown weiter und spielt die Töne.
 | Teil | Pin | In Home Assistant |
 |---|---|---|
 | Anzeige (Nextion, UART 115200) | TX 16, RX 17, Strom GPIO4 | Knopf „Anzeige laden“ (lädt `alarm.tft` per HTTP) |
-| Summer | GPIO21 (RTTTL) | Töne: Klick, OK, Fehler, Ausgangsverzögerung (letzte 10 s schneller), Eingangsverzögerung, Alarm |
+| Summer | GPIO21 (RTTTL) | Töne: Klick, OK, Fehler, Ausgangsverzögerung (letzte 10 s schneller), Eingangsverzögerung, Alarm; Lautstärke aus den Einstellungen des Displays |
 | Temperatur (NTC 10 kΩ, B 3950) | GPIO38 | Sensor „Temperatur“ + Zahl „Temperatur Korrektur“ (−10 … +10 °C) |
 | Tasten links/rechts | GPIO14 / GPIO27 | Tipp `np:taste:l`/`r` an die Integration; welche Entität sie schalten, steht in den Einstellungen des Displays |
 | Relais 1/2 (230 V, nicht potenzialfrei) | GPIO22 / GPIO19 | Schalter „Relais 1“ / „Relais 2“ (z. B. als Entität einer Taste) |
@@ -40,7 +40,7 @@ Ein Näherungssensor, Mikrofon, Lautsprecher oder Feuchtesensor ist nicht verbau
    ist) und die Aktion `esphome.haus_nspanel_…_haus_anzeige_laden` mit `http://<IP von Home Assistant>:8123/local/alarm.tft`
    ausführen (ohne HTTPS).
 6. In der Visualisierung unter Einstellungen → Geräte → Wanddisplays zuordnen; der Typ „NSPanel“ wird am Gerätenamen
-   erkannt. Dort Garagentor, Torkontakt, Sirene, Tasten und Töne einstellen.
+   erkannt. Dort Garagentor, Torkontakt, Sirene, Tasten, Töne, Lautstärke und Helligkeit einstellen.
 
 Updates kommen danach über das Netz aus der Visualisierung: Update-Entität „Firmware Haus NSPanel“ bzw. „Update auf …“
 im Reiter Displays (API-Aktion `haus_update`, Prüfung per MD5). Die Firmware des 4"-Displays bekommt ein NSPanel nie.
