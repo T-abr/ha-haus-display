@@ -183,7 +183,8 @@ Neue Icons: Namen in `tools/icons.txt` eintragen, dann `pip install fonttools &&
 ## Prüfen und veröffentlichen
 
 `esphome config haus-display.yaml` prüft die Konfiguration, `esphome compile haus-display.yaml` baut die Firmware ohne
-Gerät. Bei jedem Push auf `main` und an Pull Requests baut die CI nur (Prüfung, Artefakt zum Herunterladen). Für eine
+Gerät. Bei jedem Push auf `main` und an Pull Requests baut die CI nur (Prüfung, Artefakt zum Herunterladen);
+auf `main` entfällt der Bau, wenn genau dieser Code schon am Pull Request grün war (`.github/lauf_noetig.sh`). Für eine
 neue Firmware-Version Actions → „Firmware bauen“ → „Run workflow“ mit Versionssprung patch/minor/major: der Workflow
 zählt die Version hoch (`tools/version.py`, auch die Überschrift hier), bringt sie per eigenem Pull Request auf `main`, baut und
 veröffentlicht das Release `vX.Y.Z` mit `haus-display.factory.bin`, `haus-display.ota.bin`, `manifest.json`,
