@@ -1,83 +1,73 @@
-# Haus Display – Schriften: Roboto-Größen und MDI-Symbole (Glyphen von tools/icons.py erzeugt).
+# Haus Display – Schriften: Geist (wie die Haus Visualisierung) und MDI-Symbole (Glyphen von tools/icons.py erzeugt).
 # Teil von haus-display/basis.yaml (ESPHome-Paket).
 font:
   - file:
       type: gfonts
-      family: Roboto
-      weight: 300
-    id: r300_64
-    size: 64
+      family: Geist
+      weight: 400
+    id: g400_15
+    size: 15
     bpp: 4
     glyphsets: [GF_Latin_Kernel]
-    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
+    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³₂"]
   - file:
       type: gfonts
-      family: Roboto
-      weight: 200
-    id: r200_104
-    size: 104
+      family: Geist
+      weight: 500
+    id: g500_17
+    size: 17
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³₂"]
+  - file:
+      type: gfonts
+      family: Geist
+      weight: 500
+    id: g500_22
+    size: 22
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³₂"]
+  - file:
+      type: gfonts
+      family: Geist
+      weight: 400
+    id: g400_34
+    size: 34
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: ["←äöüÄÖÜß°·–—−•Ø€„“”…×²³₂"]
+  # Uhr auf „Start“, Solltemperatur und Uhr im Bildschirmschoner: nur Ziffern
+  - file:
+      type: gfonts
+      family: Geist
+      weight: 300
+    id: g300_84
+    size: 84
     bpp: 4
     glyphs: ["0123456789:-"]
   - file:
       type: gfonts
-      family: Roboto
-      weight: 400
-    id: r400_13
-    size: 13
+      family: Geist
+      weight: 300
+    id: g300_64
+    size: 64
     bpp: 4
-    glyphsets: [GF_Latin_Kernel]
-    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
+    glyphs: ["0123456789,°–"]
   - file:
       type: gfonts
-      family: Roboto
-      weight: 400
-    id: r400_15
-    size: 15
+      family: Geist
+      weight: 200
+    id: g200_144
+    size: 144
     bpp: 4
-    glyphsets: [GF_Latin_Kernel]
-    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
+    glyphs: ["0123456789:-"]
   - file:
-      type: gfonts
-      family: Roboto
-      weight: 400
-    id: r400_16
-    size: 16
-    bpp: 4
-    glyphsets: [GF_Latin_Kernel]
-    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
-  - file:
-      type: gfonts
-      family: Roboto
-      weight: 500
-    id: r500_16
-    size: 16
-    bpp: 4
-    glyphsets: [GF_Latin_Kernel]
-    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
-  - file:
-      type: gfonts
-      family: Roboto
-      weight: 500
-    id: r500_19
-    size: 19
-    bpp: 4
-    glyphsets: [GF_Latin_Kernel]
-    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
-  - file:
-      type: gfonts
-      family: Roboto
-      weight: 500
-    id: r500_22
+      type: local
+      path: haus-display/materialdesignicons-webfont.ttf
+    id: mdi_22
     size: 22
     bpp: 4
-    glyphsets: [GF_Latin_Kernel]
-    glyphs: ["äöüÄÖÜß°·–—−•Ø€„“”…×²³"]
-  - file:
-      type: local
-      path: haus-display/materialdesignicons-webfont.ttf
-    id: mdi_20
-    size: 20
-    bpp: 4
     glyphs:
       - "\U000F001B"  # air-conditioner
       - "\U000F001D"  # airplane
@@ -220,8 +210,8 @@ font:
   - file:
       type: local
       path: haus-display/materialdesignicons-webfont.ttf
-    id: mdi_24
-    size: 24
+    id: mdi_26
+    size: 26
     bpp: 4
     glyphs:
       - "\U000F001B"  # air-conditioner
@@ -362,3 +352,27 @@ font:
       - "\U000F11DC"  # window-open-variant
       - "\U000F111C"  # window-shutter
       - "\U000F111E"  # window-shutter-open
+  # Alarm im Vollbild: die üblichen Symbole groß, alle anderen zeigt hd::apply_alarm in mdi_26
+  - file:
+      type: local
+      path: haus-display/materialdesignicons-webfont.ttf
+    id: mdi_88
+    size: 88
+    bpp: 4
+    glyphs:
+      - "\U000F078F"  # alarm-light
+      - "\U000F0026"  # alert
+      - "\U000F0D59"  # bell-alert
+      - "\U000F00A7"  # biohazard
+      - "\U000F081C"  # door-open
+      - "\U000F0238"  # fire
+      - "\U000F12D4"  # garage-open-variant
+      - "\U000F1903"  # home-lightning-bolt
+      - "\U000F08EE"  # lock-alert
+      - "\U000F07E4"  # molecule-co2
+      - "\U000F0D91"  # motion-sensor
+      - "\U000F068A"  # shield-home
+      - "\U000F0717"  # snowflake
+      - "\U000F050F"  # thermometer
+      - "\U000F058C"  # water
+      - "\U000F11DC"  # window-open-variant

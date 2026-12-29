@@ -1,16 +1,17 @@
-# Haus Display – Eigene Seite 1 (Inhalt aus dem Bereich „eigene“, bis zu sechs Entitäten je Seite).
+# Haus Display – Eigene Seite 1 (Inhalt aus dem Bereich „eigene“, bis zu sechs Entitäten je Seite); mit Raum die Raumseite.
 # Teil von haus-display/basis.yaml (ESPHome-Paket).
 lvgl:
   pages:
     - id: seite_eigen_0
       styles: seite
       scrollable: false
-      # Wischen: nächste bzw. vorige Seite im Dock (ausgeblendete Seiten überspringt haus_seiten)
       on_swipe_left:
+        - lambda: hd::wisch();
         - lvgl.page.next:
             animation: MOVE_LEFT
             time: 200ms
       on_swipe_right:
+        - lambda: hd::wisch();
         - lvgl.page.previous:
             animation: MOVE_RIGHT
             time: 200ms
@@ -18,65 +19,55 @@ lvgl:
         - lambda: hd::dock(4);
       widgets:
         - label:
-            id: e0_icon
-            x: 18
-            y: 14
-            styles: symbol_24
-            text_color: 0x5aa0ff
-            text: "\U000F056E"
-        - label:
             id: e0_title
-            x: 48
-            y: 14
-            width: 410
+            x: 20
+            y: 11
+            width: 440
             long_mode: DOT
-            styles: wert_22
+            styles: titel_34
             text: ""
-        # Raumseite: CO₂-Ampel des Raums (Bereich „eigene“, Feld „l“), rechtsbündig, Breite nach Inhalt (ab 0.12.0)
+        # Raumseite: CO₂-Ampel des Raums (Bereich „eigene“, Feld „l“, ab 0.12.0)
         - obj:
             id: e0_luft
             align: TOP_RIGHT
-            x: -14
-            y: 12
+            x: -20
+            y: 14
             width: SIZE_CONTENT
-            height: 30
+            height: 38
             styles: leer
-            hidden: true
-            clickable: false
             scrollable: false
+            clickable: false
             layout:
               type: flex
               flex_flow: ROW
               flex_align_main: END
               flex_align_cross: CENTER
               flex_align_track: CENTER
-              pad_column: 6
+              pad_column: 8
+            hidden: true
             widgets:
               - label:
                   id: e0_luft_icon
-                  styles: symbol_24
+                  styles: symbol_22
                   text: ""
               - label:
                   id: e0_luft_wert
-                  styles: wert_19
+                  styles: text_17
                   text: ""
         - label:
             id: e0_keine
             align: CENTER
-            hidden: true
-            styles: neben_16
-            text: "Noch keine Entitäten auf dieser Seite"
+            styles: neben_17
+            text: Noch keine Entitäten auf dieser Seite
         - obj:
             id: e0t0
             x: 14
-            y: 56
-            width: 220
-            height: 108
-            styles: kachel
+            y: 66
+            width: 221
+            height: 104
+            styles: karte
             scrollable: false
             hidden: true
-            pressed:
-              bg_opa: 14%
             on_long_press:
               - lambda: hd::stell_open(hd::ET_ACT[0][0], hd::ET[0][0].name, "eigen:0:0");
             on_click:
@@ -88,56 +79,48 @@ lvgl:
                     - script.execute:
                         id: haus_tippen
                         ziel: "eigen:0:0"
+            pressed:
+              bg_color: 0x22232e
             widgets:
-              - obj:
-                  x: 0
-                  y: 0
-                  width: 34
-                  height: 34
-                  styles: symbolfeld
-                  clickable: false
-                  scrollable: false
-                  widgets:
-                    - label:
-                        id: e0t0_icon
-                        align: CENTER
-                        styles: symbol_20
-                        text: "?"
+              - label:
+                  id: e0t0_icon
+                  x: 14
+                  y: 13
+                  styles: symbol_22
+                  text: "?"
               - label:
                   id: e0t0_name
-                  x: 44
-                  y: 0
-                  width: 152
+                  x: 45
+                  y: 14
+                  width: 162
                   long_mode: DOT
-                  styles: neben_13
+                  styles: neben_15
                   text: ""
               - label:
                   id: e0t0_value
-                  x: 44
-                  y: 15
-                  width: 152
+                  x: 16
+                  y: 38
+                  width: 191
                   long_mode: DOT
-                  styles: wert_19
+                  styles: wert_22
                   text: ""
               - label:
                   id: e0t0_sub
-                  x: 0
-                  y: 52
-                  width: 196
+                  x: 16
+                  y: 69
+                  width: 191
                   long_mode: DOT
                   styles: neben_15
                   text: ""
         - obj:
             id: e0t1
-            x: 246
-            y: 56
-            width: 220
-            height: 108
-            styles: kachel
+            x: 245
+            y: 66
+            width: 221
+            height: 104
+            styles: karte
             scrollable: false
             hidden: true
-            pressed:
-              bg_opa: 14%
             on_long_press:
               - lambda: hd::stell_open(hd::ET_ACT[0][1], hd::ET[0][1].name, "eigen:0:1");
             on_click:
@@ -149,56 +132,48 @@ lvgl:
                     - script.execute:
                         id: haus_tippen
                         ziel: "eigen:0:1"
+            pressed:
+              bg_color: 0x22232e
             widgets:
-              - obj:
-                  x: 0
-                  y: 0
-                  width: 34
-                  height: 34
-                  styles: symbolfeld
-                  clickable: false
-                  scrollable: false
-                  widgets:
-                    - label:
-                        id: e0t1_icon
-                        align: CENTER
-                        styles: symbol_20
-                        text: "?"
+              - label:
+                  id: e0t1_icon
+                  x: 14
+                  y: 13
+                  styles: symbol_22
+                  text: "?"
               - label:
                   id: e0t1_name
-                  x: 44
-                  y: 0
-                  width: 152
+                  x: 45
+                  y: 14
+                  width: 162
                   long_mode: DOT
-                  styles: neben_13
+                  styles: neben_15
                   text: ""
               - label:
                   id: e0t1_value
-                  x: 44
-                  y: 15
-                  width: 152
+                  x: 16
+                  y: 38
+                  width: 191
                   long_mode: DOT
-                  styles: wert_19
+                  styles: wert_22
                   text: ""
               - label:
                   id: e0t1_sub
-                  x: 0
-                  y: 52
-                  width: 196
+                  x: 16
+                  y: 69
+                  width: 191
                   long_mode: DOT
                   styles: neben_15
                   text: ""
         - obj:
             id: e0t2
             x: 14
-            y: 172
-            width: 220
-            height: 108
-            styles: kachel
+            y: 178
+            width: 221
+            height: 104
+            styles: karte
             scrollable: false
             hidden: true
-            pressed:
-              bg_opa: 14%
             on_long_press:
               - lambda: hd::stell_open(hd::ET_ACT[0][2], hd::ET[0][2].name, "eigen:0:2");
             on_click:
@@ -210,56 +185,48 @@ lvgl:
                     - script.execute:
                         id: haus_tippen
                         ziel: "eigen:0:2"
+            pressed:
+              bg_color: 0x22232e
             widgets:
-              - obj:
-                  x: 0
-                  y: 0
-                  width: 34
-                  height: 34
-                  styles: symbolfeld
-                  clickable: false
-                  scrollable: false
-                  widgets:
-                    - label:
-                        id: e0t2_icon
-                        align: CENTER
-                        styles: symbol_20
-                        text: "?"
+              - label:
+                  id: e0t2_icon
+                  x: 14
+                  y: 13
+                  styles: symbol_22
+                  text: "?"
               - label:
                   id: e0t2_name
-                  x: 44
-                  y: 0
-                  width: 152
+                  x: 45
+                  y: 14
+                  width: 162
                   long_mode: DOT
-                  styles: neben_13
+                  styles: neben_15
                   text: ""
               - label:
                   id: e0t2_value
-                  x: 44
-                  y: 15
-                  width: 152
+                  x: 16
+                  y: 38
+                  width: 191
                   long_mode: DOT
-                  styles: wert_19
+                  styles: wert_22
                   text: ""
               - label:
                   id: e0t2_sub
-                  x: 0
-                  y: 52
-                  width: 196
+                  x: 16
+                  y: 69
+                  width: 191
                   long_mode: DOT
                   styles: neben_15
                   text: ""
         - obj:
             id: e0t3
-            x: 246
-            y: 172
-            width: 220
-            height: 108
-            styles: kachel
+            x: 245
+            y: 178
+            width: 221
+            height: 104
+            styles: karte
             scrollable: false
             hidden: true
-            pressed:
-              bg_opa: 14%
             on_long_press:
               - lambda: hd::stell_open(hd::ET_ACT[0][3], hd::ET[0][3].name, "eigen:0:3");
             on_click:
@@ -271,56 +238,48 @@ lvgl:
                     - script.execute:
                         id: haus_tippen
                         ziel: "eigen:0:3"
+            pressed:
+              bg_color: 0x22232e
             widgets:
-              - obj:
-                  x: 0
-                  y: 0
-                  width: 34
-                  height: 34
-                  styles: symbolfeld
-                  clickable: false
-                  scrollable: false
-                  widgets:
-                    - label:
-                        id: e0t3_icon
-                        align: CENTER
-                        styles: symbol_20
-                        text: "?"
+              - label:
+                  id: e0t3_icon
+                  x: 14
+                  y: 13
+                  styles: symbol_22
+                  text: "?"
               - label:
                   id: e0t3_name
-                  x: 44
-                  y: 0
-                  width: 152
+                  x: 45
+                  y: 14
+                  width: 162
                   long_mode: DOT
-                  styles: neben_13
+                  styles: neben_15
                   text: ""
               - label:
                   id: e0t3_value
-                  x: 44
-                  y: 15
-                  width: 152
+                  x: 16
+                  y: 38
+                  width: 191
                   long_mode: DOT
-                  styles: wert_19
+                  styles: wert_22
                   text: ""
               - label:
                   id: e0t3_sub
-                  x: 0
-                  y: 52
-                  width: 196
+                  x: 16
+                  y: 69
+                  width: 191
                   long_mode: DOT
                   styles: neben_15
                   text: ""
         - obj:
             id: e0t4
             x: 14
-            y: 288
-            width: 220
-            height: 108
-            styles: kachel
+            y: 290
+            width: 221
+            height: 104
+            styles: karte
             scrollable: false
             hidden: true
-            pressed:
-              bg_opa: 14%
             on_long_press:
               - lambda: hd::stell_open(hd::ET_ACT[0][4], hd::ET[0][4].name, "eigen:0:4");
             on_click:
@@ -332,56 +291,48 @@ lvgl:
                     - script.execute:
                         id: haus_tippen
                         ziel: "eigen:0:4"
+            pressed:
+              bg_color: 0x22232e
             widgets:
-              - obj:
-                  x: 0
-                  y: 0
-                  width: 34
-                  height: 34
-                  styles: symbolfeld
-                  clickable: false
-                  scrollable: false
-                  widgets:
-                    - label:
-                        id: e0t4_icon
-                        align: CENTER
-                        styles: symbol_20
-                        text: "?"
+              - label:
+                  id: e0t4_icon
+                  x: 14
+                  y: 13
+                  styles: symbol_22
+                  text: "?"
               - label:
                   id: e0t4_name
-                  x: 44
-                  y: 0
-                  width: 152
+                  x: 45
+                  y: 14
+                  width: 162
                   long_mode: DOT
-                  styles: neben_13
+                  styles: neben_15
                   text: ""
               - label:
                   id: e0t4_value
-                  x: 44
-                  y: 15
-                  width: 152
+                  x: 16
+                  y: 38
+                  width: 191
                   long_mode: DOT
-                  styles: wert_19
+                  styles: wert_22
                   text: ""
               - label:
                   id: e0t4_sub
-                  x: 0
-                  y: 52
-                  width: 196
+                  x: 16
+                  y: 69
+                  width: 191
                   long_mode: DOT
                   styles: neben_15
                   text: ""
         - obj:
             id: e0t5
-            x: 246
-            y: 288
-            width: 220
-            height: 108
-            styles: kachel
+            x: 245
+            y: 290
+            width: 221
+            height: 104
+            styles: karte
             scrollable: false
             hidden: true
-            pressed:
-              bg_opa: 14%
             on_long_press:
               - lambda: hd::stell_open(hd::ET_ACT[0][5], hd::ET[0][5].name, "eigen:0:5");
             on_click:
@@ -393,42 +344,47 @@ lvgl:
                     - script.execute:
                         id: haus_tippen
                         ziel: "eigen:0:5"
+            pressed:
+              bg_color: 0x22232e
             widgets:
-              - obj:
-                  x: 0
-                  y: 0
-                  width: 34
-                  height: 34
-                  styles: symbolfeld
-                  clickable: false
-                  scrollable: false
-                  widgets:
-                    - label:
-                        id: e0t5_icon
-                        align: CENTER
-                        styles: symbol_20
-                        text: "?"
+              - label:
+                  id: e0t5_icon
+                  x: 14
+                  y: 13
+                  styles: symbol_22
+                  text: "?"
               - label:
                   id: e0t5_name
-                  x: 44
-                  y: 0
-                  width: 152
-                  long_mode: DOT
-                  styles: neben_13
-                  text: ""
-              - label:
-                  id: e0t5_value
-                  x: 44
-                  y: 15
-                  width: 152
-                  long_mode: DOT
-                  styles: wert_19
-                  text: ""
-              - label:
-                  id: e0t5_sub
-                  x: 0
-                  y: 52
-                  width: 196
+                  x: 45
+                  y: 14
+                  width: 162
                   long_mode: DOT
                   styles: neben_15
                   text: ""
+              - label:
+                  id: e0t5_value
+                  x: 16
+                  y: 38
+                  width: 191
+                  long_mode: DOT
+                  styles: wert_22
+                  text: ""
+              - label:
+                  id: e0t5_sub
+                  x: 16
+                  y: 69
+                  width: 191
+                  long_mode: DOT
+                  styles: neben_15
+                  text: ""
+        # Raumseite (ab 0.16.0, Bereich raum): Säulen für Licht und Rollos über den Kacheln, angelegt von hd::reg_raum
+        - obj:
+            id: e0_raum
+            x: 0
+            y: 60
+            width: 480
+            height: 348
+            styles: deckblatt
+            scrollable: false
+            hidden: true
+            clickable: true

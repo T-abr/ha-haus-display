@@ -45,6 +45,16 @@ script:
           else { call.set_state(true); call.set_brightness(b / 100.0f); }
           call.perform();
 
+  # Bildschirmschoner zeigen (nach der eingestellten Zeit ohne Berührung oder über „Bildschirm ausruhen“ im Blatt „Mehr“)
+  - id: haus_schoner
+    then:
+      - lvgl.page.show: seite_start
+      - lambda: |-
+          hd::show(hd::ST_BOX, false);
+          hd::show(hd::SAVER, true);
+          hd::clock(id(haus_zeit).now(), hd::O(id(sv_uhr)), hd::O(id(sv_datum)));
+      - script.execute: haus_helligkeit
+
   # Berührung oder Alarm: hell für 30 s, dann wieder wie eingestellt
   - id: haus_wecken
     mode: restart
@@ -83,6 +93,7 @@ script:
           auto off = [](int i) { return !hd::DOCK[i] || lv_obj_has_flag(hd::DOCK[i], LV_OBJ_FLAG_HIDDEN); };
           id(seite_gute_nacht)->skip = true;
           id(seite_energie)->skip = off(1);
+          id(seite_laden)->skip = off(11);
           id(seite_klima)->skip = off(2);
           id(seite_haus)->skip = off(3);
           id(seite_termine)->skip = off(7);

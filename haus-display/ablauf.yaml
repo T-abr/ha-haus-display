@@ -35,12 +35,7 @@ interval:
           condition:
             lambda: return hd::saver_due();
           then:
-            - lvgl.page.show: seite_start
-            - lambda: |-
-                hd::show(hd::ST_BOX, false);
-                hd::show(hd::SAVER, true);
-                hd::clock(id(haus_zeit).now(), hd::O(id(sv_uhr)), hd::O(id(sv_datum)));
-            - script.execute: haus_helligkeit
+            - script.execute: haus_schoner
 
 touchscreen:
   - id: !extend haus_touch

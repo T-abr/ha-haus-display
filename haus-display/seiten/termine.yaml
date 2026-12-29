@@ -1,17 +1,19 @@
-# Haus Display – Seite Heute (bis 0.11.0 „Termine“): oben rechts das Wetter des Tages (Bereich heute, ab 0.12.0),
-# darunter Müll und Termine von heute und morgen als Liste (Bereich termine, ab 0.10.0).
-# Teil von haus-display/basis.yaml (ESPHome-Paket). Überschriften (z. B. „Morgen“) sind Zeilen ohne Fläche.
+# Haus Display – Seite Heute (bis 0.11.0 „Termine“): oben rechts das Wetter des Tages (Bereich heute, ab 0.12.0), darunter Müll und
+# Termine von heute und morgen als Liste (Bereich termine, ab 0.10.0). Überschriften (z. B. „Morgen“) sind Zeilen ohne
+# Fläche; Lage und Höhe der Zeilen setzt hd::apply_termine.
+# Teil von haus-display/basis.yaml (ESPHome-Paket).
 lvgl:
   pages:
-    # ---------- Heute ----------
     - id: seite_termine
       styles: seite
       scrollable: false
       on_swipe_left:
+        - lambda: hd::wisch();
         - lvgl.page.next:
             animation: MOVE_LEFT
             time: 200ms
       on_swipe_right:
+        - lambda: hd::wisch();
         - lvgl.page.previous:
             animation: MOVE_RIGHT
             time: 200ms
@@ -19,49 +21,43 @@ lvgl:
         - lambda: hd::dock(7);
       widgets:
         - label:
-            x: 18
-            y: 14
-            styles: symbol_24
-            text_color: 0x63c7ff
-            text: "\U000F00ED"
-        - label:
-            x: 48
-            y: 14
-            styles: wert_22
-            text: "Heute"
-        # Wetter des Tages: Symbol, Temperatur jetzt, Tief/Hoch und Regen; rechtsbündig, Breite nach Inhalt
+            x: 20
+            y: 11
+            styles: titel_34
+            text: Heute
+        # Tipp öffnet die Seite Wetter, wenn sie im Dock steht (ab 0.12.0)
         - obj:
             id: hz_wetter
             align: TOP_RIGHT
-            x: -14
-            y: 12
+            x: -20
+            y: 14
             width: SIZE_CONTENT
-            height: 30
+            height: 38
             styles: leer
-            hidden: true
             scrollable: false
-            # Tipp öffnet die Seite Wetter, wenn sie im Dock steht (ab 0.12.0)
-            on_click:
-              - if:
-                  condition:
-                    lambda: return hd::DOCK[8] && !lv_obj_has_flag(hd::DOCK[8], LV_OBJ_FLAG_HIDDEN);
-                  then:
-                    - lvgl.page.show: seite_wetter
             layout:
               type: flex
               flex_flow: ROW
               flex_align_main: END
               flex_align_cross: CENTER
               flex_align_track: CENTER
-              pad_column: 6
+              pad_column: 8
+            hidden: true
+            on_click:
+              - if:
+                  condition:
+                    lambda: return hd::dock_on(8);
+                  then:
+                    - lvgl.page.show: seite_wetter
             widgets:
               - label:
                   id: hz_icon
-                  styles: symbol_24
+                  styles: symbol_26
+                  text_color: 0x8cc8ff
                   text: ""
               - label:
                   id: hz_temp
-                  styles: wert_22
+                  styles: text_17
                   text: ""
               - label:
                   id: hz_text
@@ -70,16 +66,15 @@ lvgl:
         - label:
             id: tm_keine
             align: CENTER
-            hidden: true
-            styles: neben_16
-            text: "Heute und morgen nichts geplant"
+            styles: neben_17
+            text: Heute und morgen nichts geplant
         - obj:
             id: tm0
             x: 14
-            y: 58
+            y: 64
             width: 452
-            height: 38
-            styles: zeile
+            height: 36
+            styles: karte
             scrollable: false
             clickable: false
             hidden: true
@@ -87,45 +82,45 @@ lvgl:
               - obj:
                   id: tm0_strich
                   align: LEFT_MID
-                  width: 4
+                  x: 16
+                  width: 6
                   height: 22
-                  radius: 2
-                  border_width: 0
-                  bg_opa: COVER
-                  bg_color: 0x5aa0ff
-                  clickable: false
+                  styles: karte
                   scrollable: false
+                  clickable: false
+                  radius: 3
+                  bg_color: 0x8cc8ff
               - label:
                   id: tm0_zeit
                   align: LEFT_MID
-                  x: 12
-                  width: 78
+                  x: 34
+                  width: 74
                   long_mode: DOT
-                  styles: neben_15
+                  styles: text_17
                   text: ""
               - label:
                   id: tm0_titel
                   align: LEFT_MID
-                  x: 94
-                  width: 240
+                  x: 112
+                  width: 310
                   long_mode: DOT
-                  styles: text_16
+                  styles: text_17
                   text: ""
               - label:
                   id: tm0_kal
-                  align: RIGHT_MID
-                  width: 96
+                  align: LEFT_MID
+                  x: 112
+                  width: 310
                   long_mode: DOT
-                  text_align: RIGHT
-                  styles: neben_13
+                  styles: neben_15
                   text: ""
         - obj:
             id: tm1
             x: 14
-            y: 100
+            y: 106
             width: 452
-            height: 38
-            styles: zeile
+            height: 36
+            styles: karte
             scrollable: false
             clickable: false
             hidden: true
@@ -133,45 +128,45 @@ lvgl:
               - obj:
                   id: tm1_strich
                   align: LEFT_MID
-                  width: 4
+                  x: 16
+                  width: 6
                   height: 22
-                  radius: 2
-                  border_width: 0
-                  bg_opa: COVER
-                  bg_color: 0x5aa0ff
-                  clickable: false
+                  styles: karte
                   scrollable: false
+                  clickable: false
+                  radius: 3
+                  bg_color: 0x8cc8ff
               - label:
                   id: tm1_zeit
                   align: LEFT_MID
-                  x: 12
-                  width: 78
+                  x: 34
+                  width: 74
                   long_mode: DOT
-                  styles: neben_15
+                  styles: text_17
                   text: ""
               - label:
                   id: tm1_titel
                   align: LEFT_MID
-                  x: 94
-                  width: 240
+                  x: 112
+                  width: 310
                   long_mode: DOT
-                  styles: text_16
+                  styles: text_17
                   text: ""
               - label:
                   id: tm1_kal
-                  align: RIGHT_MID
-                  width: 96
+                  align: LEFT_MID
+                  x: 112
+                  width: 310
                   long_mode: DOT
-                  text_align: RIGHT
-                  styles: neben_13
+                  styles: neben_15
                   text: ""
         - obj:
             id: tm2
             x: 14
-            y: 142
+            y: 148
             width: 452
-            height: 38
-            styles: zeile
+            height: 36
+            styles: karte
             scrollable: false
             clickable: false
             hidden: true
@@ -179,45 +174,45 @@ lvgl:
               - obj:
                   id: tm2_strich
                   align: LEFT_MID
-                  width: 4
+                  x: 16
+                  width: 6
                   height: 22
-                  radius: 2
-                  border_width: 0
-                  bg_opa: COVER
-                  bg_color: 0x5aa0ff
-                  clickable: false
+                  styles: karte
                   scrollable: false
+                  clickable: false
+                  radius: 3
+                  bg_color: 0x8cc8ff
               - label:
                   id: tm2_zeit
                   align: LEFT_MID
-                  x: 12
-                  width: 78
+                  x: 34
+                  width: 74
                   long_mode: DOT
-                  styles: neben_15
+                  styles: text_17
                   text: ""
               - label:
                   id: tm2_titel
                   align: LEFT_MID
-                  x: 94
-                  width: 240
+                  x: 112
+                  width: 310
                   long_mode: DOT
-                  styles: text_16
+                  styles: text_17
                   text: ""
               - label:
                   id: tm2_kal
-                  align: RIGHT_MID
-                  width: 96
+                  align: LEFT_MID
+                  x: 112
+                  width: 310
                   long_mode: DOT
-                  text_align: RIGHT
-                  styles: neben_13
+                  styles: neben_15
                   text: ""
         - obj:
             id: tm3
             x: 14
-            y: 184
+            y: 190
             width: 452
-            height: 38
-            styles: zeile
+            height: 36
+            styles: karte
             scrollable: false
             clickable: false
             hidden: true
@@ -225,45 +220,45 @@ lvgl:
               - obj:
                   id: tm3_strich
                   align: LEFT_MID
-                  width: 4
+                  x: 16
+                  width: 6
                   height: 22
-                  radius: 2
-                  border_width: 0
-                  bg_opa: COVER
-                  bg_color: 0x5aa0ff
-                  clickable: false
+                  styles: karte
                   scrollable: false
+                  clickable: false
+                  radius: 3
+                  bg_color: 0x8cc8ff
               - label:
                   id: tm3_zeit
                   align: LEFT_MID
-                  x: 12
-                  width: 78
+                  x: 34
+                  width: 74
                   long_mode: DOT
-                  styles: neben_15
+                  styles: text_17
                   text: ""
               - label:
                   id: tm3_titel
                   align: LEFT_MID
-                  x: 94
-                  width: 240
+                  x: 112
+                  width: 310
                   long_mode: DOT
-                  styles: text_16
+                  styles: text_17
                   text: ""
               - label:
                   id: tm3_kal
-                  align: RIGHT_MID
-                  width: 96
+                  align: LEFT_MID
+                  x: 112
+                  width: 310
                   long_mode: DOT
-                  text_align: RIGHT
-                  styles: neben_13
+                  styles: neben_15
                   text: ""
         - obj:
             id: tm4
             x: 14
-            y: 226
+            y: 232
             width: 452
-            height: 38
-            styles: zeile
+            height: 36
+            styles: karte
             scrollable: false
             clickable: false
             hidden: true
@@ -271,45 +266,45 @@ lvgl:
               - obj:
                   id: tm4_strich
                   align: LEFT_MID
-                  width: 4
+                  x: 16
+                  width: 6
                   height: 22
-                  radius: 2
-                  border_width: 0
-                  bg_opa: COVER
-                  bg_color: 0x5aa0ff
-                  clickable: false
+                  styles: karte
                   scrollable: false
+                  clickable: false
+                  radius: 3
+                  bg_color: 0x8cc8ff
               - label:
                   id: tm4_zeit
                   align: LEFT_MID
-                  x: 12
-                  width: 78
+                  x: 34
+                  width: 74
                   long_mode: DOT
-                  styles: neben_15
+                  styles: text_17
                   text: ""
               - label:
                   id: tm4_titel
                   align: LEFT_MID
-                  x: 94
-                  width: 240
+                  x: 112
+                  width: 310
                   long_mode: DOT
-                  styles: text_16
+                  styles: text_17
                   text: ""
               - label:
                   id: tm4_kal
-                  align: RIGHT_MID
-                  width: 96
+                  align: LEFT_MID
+                  x: 112
+                  width: 310
                   long_mode: DOT
-                  text_align: RIGHT
-                  styles: neben_13
+                  styles: neben_15
                   text: ""
         - obj:
             id: tm5
             x: 14
-            y: 268
+            y: 274
             width: 452
-            height: 38
-            styles: zeile
+            height: 36
+            styles: karte
             scrollable: false
             clickable: false
             hidden: true
@@ -317,45 +312,45 @@ lvgl:
               - obj:
                   id: tm5_strich
                   align: LEFT_MID
-                  width: 4
+                  x: 16
+                  width: 6
                   height: 22
-                  radius: 2
-                  border_width: 0
-                  bg_opa: COVER
-                  bg_color: 0x5aa0ff
-                  clickable: false
+                  styles: karte
                   scrollable: false
+                  clickable: false
+                  radius: 3
+                  bg_color: 0x8cc8ff
               - label:
                   id: tm5_zeit
                   align: LEFT_MID
-                  x: 12
-                  width: 78
+                  x: 34
+                  width: 74
                   long_mode: DOT
-                  styles: neben_15
+                  styles: text_17
                   text: ""
               - label:
                   id: tm5_titel
                   align: LEFT_MID
-                  x: 94
-                  width: 240
+                  x: 112
+                  width: 310
                   long_mode: DOT
-                  styles: text_16
+                  styles: text_17
                   text: ""
               - label:
                   id: tm5_kal
-                  align: RIGHT_MID
-                  width: 96
+                  align: LEFT_MID
+                  x: 112
+                  width: 310
                   long_mode: DOT
-                  text_align: RIGHT
-                  styles: neben_13
+                  styles: neben_15
                   text: ""
         - obj:
             id: tm6
             x: 14
-            y: 310
+            y: 316
             width: 452
-            height: 38
-            styles: zeile
+            height: 36
+            styles: karte
             scrollable: false
             clickable: false
             hidden: true
@@ -363,45 +358,45 @@ lvgl:
               - obj:
                   id: tm6_strich
                   align: LEFT_MID
-                  width: 4
+                  x: 16
+                  width: 6
                   height: 22
-                  radius: 2
-                  border_width: 0
-                  bg_opa: COVER
-                  bg_color: 0x5aa0ff
-                  clickable: false
+                  styles: karte
                   scrollable: false
+                  clickable: false
+                  radius: 3
+                  bg_color: 0x8cc8ff
               - label:
                   id: tm6_zeit
                   align: LEFT_MID
-                  x: 12
-                  width: 78
+                  x: 34
+                  width: 74
                   long_mode: DOT
-                  styles: neben_15
+                  styles: text_17
                   text: ""
               - label:
                   id: tm6_titel
                   align: LEFT_MID
-                  x: 94
-                  width: 240
+                  x: 112
+                  width: 310
                   long_mode: DOT
-                  styles: text_16
+                  styles: text_17
                   text: ""
               - label:
                   id: tm6_kal
-                  align: RIGHT_MID
-                  width: 96
+                  align: LEFT_MID
+                  x: 112
+                  width: 310
                   long_mode: DOT
-                  text_align: RIGHT
-                  styles: neben_13
+                  styles: neben_15
                   text: ""
         - obj:
             id: tm7
             x: 14
-            y: 352
+            y: 358
             width: 452
-            height: 38
-            styles: zeile
+            height: 36
+            styles: karte
             scrollable: false
             clickable: false
             hidden: true
@@ -409,35 +404,35 @@ lvgl:
               - obj:
                   id: tm7_strich
                   align: LEFT_MID
-                  width: 4
+                  x: 16
+                  width: 6
                   height: 22
-                  radius: 2
-                  border_width: 0
-                  bg_opa: COVER
-                  bg_color: 0x5aa0ff
-                  clickable: false
+                  styles: karte
                   scrollable: false
+                  clickable: false
+                  radius: 3
+                  bg_color: 0x8cc8ff
               - label:
                   id: tm7_zeit
                   align: LEFT_MID
-                  x: 12
-                  width: 78
+                  x: 34
+                  width: 74
                   long_mode: DOT
-                  styles: neben_15
+                  styles: text_17
                   text: ""
               - label:
                   id: tm7_titel
                   align: LEFT_MID
-                  x: 94
-                  width: 240
+                  x: 112
+                  width: 310
                   long_mode: DOT
-                  styles: text_16
+                  styles: text_17
                   text: ""
               - label:
                   id: tm7_kal
-                  align: RIGHT_MID
-                  width: 96
+                  align: LEFT_MID
+                  x: 112
+                  width: 310
                   long_mode: DOT
-                  text_align: RIGHT
-                  styles: neben_13
+                  styles: neben_15
                   text: ""

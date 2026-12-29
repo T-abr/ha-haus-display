@@ -1,289 +1,401 @@
-# Haus Display – Obere Ebene: Dock (Seitenwahl unten, immer sichtbar) und Blatt „Mehr“.
-# Teil von haus-display/basis.yaml (ESPHome-Paket).
+# Haus Display – Obere Ebene: Dock (Seitenwahl unten, immer sichtbar, nur Symbole) und Blatt „Mehr“.
 # Wie am Handy: feste Plätze (Einstellung `dock_n`/`dock`), die übrigen eingeschalteten Seiten öffnet „Mehr“.
-# hd::dock_layout() verschiebt die vorhandenen Knöpfe zwischen Dock und Raster (keine Kopien, spart Speicher).
+# hd::dock_layout() verschiebt die vorhandenen Knöpfe zwischen Dock und Raster (keine Kopien, spart Speicher); den Namen
+# zeigen sie nur im Raster.
+# Teil von haus-display/basis.yaml (ESPHome-Paket).
 lvgl:
   top_layer:
     widgets:
-      # Blatt „Mehr“ über dem Dock; Tipp daneben schließt es
+      # Blatt „Mehr“ über der Seite; Tipp daneben schließt es
       - obj:
           id: dock_blatt
-          align: TOP_MID
+          x: 0
+          y: 0
           width: 480
-          height: 410
-          bg_color: 0x000000
-          bg_opa: 50%
-          border_width: 0
-          radius: 0
-          pad_all: 0
+          height: 408
+          styles: deckblatt
           scrollable: false
           hidden: true
           on_click:
             - lambda: hd::dock_more(false);
           widgets:
+            - label:
+                x: 20
+                y: 11
+                styles: titel_34
+                text: Weitere Seiten
+            # Flex-Raster setzt hd::dock_reg() (ESPHome verlangt zu `layout:` eigene Widgets)
             - obj:
                 id: dock_raster
-                align: BOTTOM_MID
-                width: 480
-                height: SIZE_CONTENT
-                bg_color: 0x0a0e17
-                bg_opa: 95%
-                border_width: 1
-                border_side: TOP
-                border_color: 0xffffff
-                border_opa: 9%
-                radius: 0
-                pad_all: 8
+                x: 14
+                y: 72
+                width: 452
+                height: 336
+                styles: leer
                 scrollable: false
-                # Flex-Raster setzt hd::dock_reg() (ESPHome verlangt zu `layout:` eigene Widgets)
+                clickable: false
+            - button:
+                id: dock_ruhe
+                x: 14
+                y: 336
+                width: 452
+                height: 56
+                styles: karte
+                radius: 28
+                hidden: true
+                on_click:
+                  - lambda: hd::dock_more(false);
+                  - script.execute: haus_schoner
+                pressed:
+                  bg_color: 0x22232e
+                widgets:
+                  - obj:
+                      align: CENTER
+                      width: SIZE_CONTENT
+                      height: SIZE_CONTENT
+                      styles: leer
+                      scrollable: false
+                      clickable: false
+                      layout:
+                        type: flex
+                        flex_flow: ROW
+                        flex_align_cross: CENTER
+                        flex_align_track: CENTER
+                        pad_column: 12
+                      widgets:
+                        - label:
+                            styles: symbol_22
+                            text: "\U000F0425"
+                        - label:
+                            styles: text_17
+                            text: Bildschirm ausruhen
       - obj:
           id: dock
-          align: BOTTOM_MID
-          width: 480
-          height: 70
-          bg_color: 0x0a0e17
-          bg_opa: 85%
-          border_width: 1
-          border_side: TOP
-          border_color: 0xffffff
-          border_opa: 9%
-          radius: 0
-          pad_all: 6
+          x: 14
+          y: 410
+          width: 452
+          height: 60
+          styles: karte
           scrollable: false
+          clickable: false
+          radius: 30
+          pad_all: 4
           layout:
             type: flex
             flex_flow: ROW
-            flex_align_main: SPACE_EVENLY
+            flex_align_main: SPACE_BETWEEN
             flex_align_cross: CENTER
+            pad_column: 4
           widgets:
             - button:
                 id: dock_start
-                width: 92
-                height: 56
-                styles: dockknopf
+                width: 84
+                height: 52
+                styles: karte
                 hidden: false
-                widgets:
-                  - label:
-                      align: TOP_MID
-                      y: 2
-                      styles: symbol_24
-                      text: "\U000F056E"
-                  - label:
-                      align: BOTTOM_MID
-                      styles: text_13
-                      text: "Start"
                 on_click:
                   - lvgl.page.show: seite_start
-            - button:
-                id: dock_energie
-                width: 92
-                height: 56
-                styles: dockknopf
-                hidden: true
+                pressed:
+                  bg_color: 0x22232e
                 widgets:
                   - label:
-                      align: TOP_MID
-                      y: 2
-                      styles: symbol_24
+                      align: CENTER
+                      styles: symbol_26
+                      text: "\U000F02DE"
+                  - label:
+                      align: BOTTOM_MID
+                      y: -14
+                      width: 132
+                      long_mode: DOT
+                      text_align: CENTER
+                      styles: text_17
+                      hidden: true
+                      text: Start
+            - button:
+                id: dock_energie
+                width: 84
+                height: 52
+                styles: karte
+                hidden: true
+                on_click:
+                  - lvgl.page.show: seite_energie
+                pressed:
+                  bg_color: 0x22232e
+                widgets:
+                  - label:
+                      align: CENTER
+                      styles: symbol_26
                       text: "\U000F0241"
                   - label:
                       align: BOTTOM_MID
-                      styles: text_13
-                      text: "Energie"
-                on_click:
-                  - lvgl.page.show: seite_energie
+                      y: -14
+                      width: 132
+                      long_mode: DOT
+                      text_align: CENTER
+                      styles: text_17
+                      hidden: true
+                      text: Energie
             - button:
-                id: dock_wetter
-                width: 92
-                height: 56
-                styles: dockknopf
+                id: dock_laden
+                width: 84
+                height: 52
+                styles: karte
                 hidden: true
+                on_click:
+                  - lvgl.page.show: seite_laden
+                pressed:
+                  bg_color: 0x22232e
                 widgets:
                   - label:
-                      align: TOP_MID
-                      y: 2
-                      styles: symbol_24
-                      text: "\U000F0595"
+                      align: CENTER
+                      styles: symbol_26
+                      text: "\U000F010B"
                   - label:
                       align: BOTTOM_MID
-                      styles: text_13
-                      text: "Wetter"
-                on_click:
-                  - lvgl.page.show: seite_wetter
+                      y: -14
+                      width: 132
+                      long_mode: DOT
+                      text_align: CENTER
+                      styles: text_17
+                      hidden: true
+                      text: Laden
             - button:
                 id: dock_klima
-                width: 92
-                height: 56
-                styles: dockknopf
+                width: 84
+                height: 52
+                styles: karte
                 hidden: true
+                on_click:
+                  - lvgl.page.show: seite_klima
+                pressed:
+                  bg_color: 0x22232e
                 widgets:
                   - label:
-                      align: TOP_MID
-                      y: 2
-                      styles: symbol_24
+                      align: CENTER
+                      styles: symbol_26
                       text: "\U000F050F"
                   - label:
                       align: BOTTOM_MID
-                      styles: text_13
-                      text: "Klima"
-                on_click:
-                  - lvgl.page.show: seite_klima
+                      y: -14
+                      width: 132
+                      long_mode: DOT
+                      text_align: CENTER
+                      styles: text_17
+                      hidden: true
+                      text: Klima
             - button:
                 id: dock_haus
-                width: 92
-                height: 56
-                styles: dockknopf
+                width: 84
+                height: 52
+                styles: karte
                 hidden: true
-                widgets:
-                  - label:
-                      align: TOP_MID
-                      y: 2
-                      styles: symbol_24
-                      text: "\U000F068A"
-                  - label:
-                      align: BOTTOM_MID
-                      styles: text_13
-                      text: "Haus"
                 on_click:
                   - lvgl.page.show: seite_haus
-            - button:
-                id: dock_termine
-                width: 92
-                height: 56
-                styles: dockknopf
-                hidden: true
+                pressed:
+                  bg_color: 0x22232e
                 widgets:
                   - label:
-                      align: TOP_MID
-                      y: 2
-                      styles: symbol_24
+                      align: CENTER
+                      styles: symbol_26
+                      text: "\U000F02DC"
+                  - label:
+                      align: BOTTOM_MID
+                      y: -14
+                      width: 132
+                      long_mode: DOT
+                      text_align: CENTER
+                      styles: text_17
+                      hidden: true
+                      text: Haus
+            - button:
+                id: dock_termine
+                width: 84
+                height: 52
+                styles: karte
+                hidden: true
+                on_click:
+                  - lvgl.page.show: seite_termine
+                pressed:
+                  bg_color: 0x22232e
+                widgets:
+                  - label:
+                      align: CENTER
+                      styles: symbol_26
                       text: "\U000F00ED"
                   - label:
                       align: BOTTOM_MID
-                      styles: text_13
-                      text: "Heute"
-                on_click:
-                  - lvgl.page.show: seite_termine
+                      y: -14
+                      width: 132
+                      long_mode: DOT
+                      text_align: CENTER
+                      styles: text_17
+                      hidden: true
+                      text: Heute
             - button:
-                id: dock_einkauf
-                width: 92
-                height: 56
-                styles: dockknopf
+                id: dock_wetter
+                width: 84
+                height: 52
+                styles: karte
                 hidden: true
+                on_click:
+                  - lvgl.page.show: seite_wetter
+                pressed:
+                  bg_color: 0x22232e
                 widgets:
                   - label:
-                      align: TOP_MID
-                      y: 2
-                      styles: symbol_24
+                      align: CENTER
+                      styles: symbol_26
+                      text: "\U000F0595"
+                  - label:
+                      align: BOTTOM_MID
+                      y: -14
+                      width: 132
+                      long_mode: DOT
+                      text_align: CENTER
+                      styles: text_17
+                      hidden: true
+                      text: Wetter
+            - button:
+                id: dock_einkauf
+                width: 84
+                height: 52
+                styles: karte
+                hidden: true
+                on_click:
+                  - lvgl.page.show: seite_einkauf
+                pressed:
+                  bg_color: 0x22232e
+                widgets:
+                  - label:
+                      align: CENTER
+                      styles: symbol_26
                       text: "\U000F0110"
                   - label:
                       align: BOTTOM_MID
-                      styles: text_13
-                      text: "Einkauf"
-                on_click:
-                  - lvgl.page.show: seite_einkauf
+                      y: -14
+                      width: 132
+                      long_mode: DOT
+                      text_align: CENTER
+                      styles: text_17
+                      hidden: true
+                      text: Einkauf
             - button:
                 id: dock_musik
-                width: 92
-                height: 56
-                styles: dockknopf
+                width: 84
+                height: 52
+                styles: karte
                 hidden: true
+                on_click:
+                  - lvgl.page.show: seite_musik
+                pressed:
+                  bg_color: 0x22232e
                 widgets:
                   - label:
-                      align: TOP_MID
-                      y: 2
-                      styles: symbol_24
+                      align: CENTER
+                      styles: symbol_26
                       text: "\U000F075A"
                   - label:
                       align: BOTTOM_MID
-                      styles: text_13
-                      text: "Musik"
-                on_click:
-                  - lvgl.page.show: seite_musik
+                      y: -14
+                      width: 132
+                      long_mode: DOT
+                      text_align: CENTER
+                      styles: text_17
+                      hidden: true
+                      text: Musik
             - button:
                 id: dock_e0
-                width: 92
-                height: 56
-                styles: dockknopf
+                width: 84
+                height: 52
+                styles: karte
                 hidden: true
-                widgets:
-                  - label:
-                      id: dock_e0_icon
-                      align: TOP_MID
-                      y: 2
-                      styles: symbol_24
-                      text: "\U000F056E"
-                  - label:
-                      id: dock_e0_name
-                      align: BOTTOM_MID
-                      width: 84
-                      long_mode: DOT
-                      text_align: CENTER
-                      styles: text_13
-                      text: ""
                 on_click:
                   - lvgl.page.show: seite_eigen_0
+                pressed:
+                  bg_color: 0x22232e
+                widgets:
+                  - label:
+                      align: CENTER
+                      styles: symbol_26
+                      text: "\U000F056E"
+                  - label:
+                      align: BOTTOM_MID
+                      y: -14
+                      width: 132
+                      long_mode: DOT
+                      text_align: CENTER
+                      styles: text_17
+                      hidden: true
+                      text: ""
             - button:
                 id: dock_e1
-                width: 92
-                height: 56
-                styles: dockknopf
+                width: 84
+                height: 52
+                styles: karte
                 hidden: true
-                widgets:
-                  - label:
-                      id: dock_e1_icon
-                      align: TOP_MID
-                      y: 2
-                      styles: symbol_24
-                      text: "\U000F056E"
-                  - label:
-                      id: dock_e1_name
-                      align: BOTTOM_MID
-                      width: 84
-                      long_mode: DOT
-                      text_align: CENTER
-                      styles: text_13
-                      text: ""
                 on_click:
                   - lvgl.page.show: seite_eigen_1
-            - button:
-                id: dock_e2
-                width: 92
-                height: 56
-                styles: dockknopf
-                hidden: true
+                pressed:
+                  bg_color: 0x22232e
                 widgets:
                   - label:
-                      id: dock_e2_icon
-                      align: TOP_MID
-                      y: 2
-                      styles: symbol_24
+                      align: CENTER
+                      styles: symbol_26
                       text: "\U000F056E"
                   - label:
-                      id: dock_e2_name
                       align: BOTTOM_MID
-                      width: 84
+                      y: -14
+                      width: 132
                       long_mode: DOT
                       text_align: CENTER
-                      styles: text_13
+                      styles: text_17
+                      hidden: true
                       text: ""
+            - button:
+                id: dock_e2
+                width: 84
+                height: 52
+                styles: karte
+                hidden: true
                 on_click:
                   - lvgl.page.show: seite_eigen_2
-            - button:
-                id: dock_mehr
-                width: 92
-                height: 56
-                styles: dockknopf
-                hidden: true
+                pressed:
+                  bg_color: 0x22232e
                 widgets:
                   - label:
-                      align: TOP_MID
-                      y: 2
-                      styles: symbol_24
+                      align: CENTER
+                      styles: symbol_26
+                      text: "\U000F056E"
+                  - label:
+                      align: BOTTOM_MID
+                      y: -14
+                      width: 132
+                      long_mode: DOT
+                      text_align: CENTER
+                      styles: text_17
+                      hidden: true
+                      text: ""
+            - button:
+                id: dock_mehr
+                width: 84
+                height: 52
+                styles: karte
+                hidden: true
+                on_click:
+                  - lambda: hd::dock_more(!hd::dock_more_open());
+                pressed:
+                  bg_color: 0x22232e
+                widgets:
+                  - label:
+                      align: CENTER
+                      styles: symbol_26
                       text: "\U000F01D8"
                   - label:
                       align: BOTTOM_MID
-                      styles: text_13
-                      text: "Mehr"
-                on_click:
-                  - lambda: hd::dock_more(!hd::dock_more_open());
+                      y: -14
+                      width: 132
+                      long_mode: DOT
+                      text_align: CENTER
+                      styles: text_17
+                      hidden: true
+                      text: Mehr

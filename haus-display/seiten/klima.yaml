@@ -1,17 +1,18 @@
-# Haus Display – Seite Klima.
+# Haus Display – Seite Klima: je Raum ein Balken von 16 bis 24 Grad mit Strich für die Solltemperatur (ab 0.16.0). Die Zeilen legt
+# hd::reg_rooms an; ein Tipp öffnet den Drehregler bzw. ohne Thermostat die Detailansicht.
 # Teil von haus-display/basis.yaml (ESPHome-Paket).
 lvgl:
   pages:
-    # ---------- Klima ----------
     - id: seite_klima
       styles: seite
       scrollable: false
-      # Wischen: nächste bzw. vorige Seite im Dock (ausgeblendete Seiten überspringt haus_seiten)
       on_swipe_left:
+        - lambda: hd::wisch();
         - lvgl.page.next:
             animation: MOVE_LEFT
             time: 200ms
       on_swipe_right:
+        - lambda: hd::wisch();
         - lvgl.page.previous:
             animation: MOVE_RIGHT
             time: 200ms
@@ -19,243 +20,50 @@ lvgl:
         - lambda: hd::dock(2);
       widgets:
         - label:
-            x: 18
+            x: 20
+            y: 11
+            styles: titel_34
+            text: Klima
+        - obj:
+            id: kl_lueftung
+            align: TOP_RIGHT
+            x: -20
             y: 14
-            styles: symbol_24
-            text_color: 0xff8a3d
-            text: "\U000F050F"
-        - label:
-            x: 48
-            y: 14
-            styles: wert_22
-            text: "Raumklima"
+            width: SIZE_CONTENT
+            height: 38
+            styles: leer
+            scrollable: false
+            clickable: false
+            layout:
+              type: flex
+              flex_flow: ROW
+              flex_align_main: END
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
+              pad_column: 8
+            hidden: true
+            widgets:
+              - label:
+                  id: kl_lueftung_icon
+                  styles: symbol_22
+                  text_color: 0x5ee3a1
+                  text: "\U000F0210"
+              - label:
+                  id: kl_lueftung_text
+                  styles: neben_17
+                  text: ""
+        - obj:
+            id: rm_karte
+            x: 14
+            y: 66
+            width: 452
+            height: 334
+            styles: karte
+            scrollable: false
+            clickable: false
         - label:
             id: rm_keine
             align: CENTER
+            styles: neben_17
             hidden: true
-            styles: neben_16
-            text: "Keine Räume mit Temperatur"
-        - obj:
-            id: rm0
-            x: 14
-            y: 58
-            width: 452
-            height: 38
-            styles: zeile
-            scrollable: false
-            hidden: true
-            widgets:
-              - label:
-                  id: rm0_name
-                  align: LEFT_MID
-                  width: 250
-                  long_mode: DOT
-                  styles: text_16
-                  text: ""
-              - label:
-                  id: rm0_hum
-                  align: RIGHT_MID
-                  x: -86
-                  styles: neben_15
-                  text: ""
-              - label:
-                  id: rm0_temp
-                  align: RIGHT_MID
-                  styles: wert_19
-                  text: ""
-        - obj:
-            id: rm1
-            x: 14
-            y: 100
-            width: 452
-            height: 38
-            styles: zeile
-            scrollable: false
-            hidden: true
-            widgets:
-              - label:
-                  id: rm1_name
-                  align: LEFT_MID
-                  width: 250
-                  long_mode: DOT
-                  styles: text_16
-                  text: ""
-              - label:
-                  id: rm1_hum
-                  align: RIGHT_MID
-                  x: -86
-                  styles: neben_15
-                  text: ""
-              - label:
-                  id: rm1_temp
-                  align: RIGHT_MID
-                  styles: wert_19
-                  text: ""
-        - obj:
-            id: rm2
-            x: 14
-            y: 142
-            width: 452
-            height: 38
-            styles: zeile
-            scrollable: false
-            hidden: true
-            widgets:
-              - label:
-                  id: rm2_name
-                  align: LEFT_MID
-                  width: 250
-                  long_mode: DOT
-                  styles: text_16
-                  text: ""
-              - label:
-                  id: rm2_hum
-                  align: RIGHT_MID
-                  x: -86
-                  styles: neben_15
-                  text: ""
-              - label:
-                  id: rm2_temp
-                  align: RIGHT_MID
-                  styles: wert_19
-                  text: ""
-        - obj:
-            id: rm3
-            x: 14
-            y: 184
-            width: 452
-            height: 38
-            styles: zeile
-            scrollable: false
-            hidden: true
-            widgets:
-              - label:
-                  id: rm3_name
-                  align: LEFT_MID
-                  width: 250
-                  long_mode: DOT
-                  styles: text_16
-                  text: ""
-              - label:
-                  id: rm3_hum
-                  align: RIGHT_MID
-                  x: -86
-                  styles: neben_15
-                  text: ""
-              - label:
-                  id: rm3_temp
-                  align: RIGHT_MID
-                  styles: wert_19
-                  text: ""
-        - obj:
-            id: rm4
-            x: 14
-            y: 226
-            width: 452
-            height: 38
-            styles: zeile
-            scrollable: false
-            hidden: true
-            widgets:
-              - label:
-                  id: rm4_name
-                  align: LEFT_MID
-                  width: 250
-                  long_mode: DOT
-                  styles: text_16
-                  text: ""
-              - label:
-                  id: rm4_hum
-                  align: RIGHT_MID
-                  x: -86
-                  styles: neben_15
-                  text: ""
-              - label:
-                  id: rm4_temp
-                  align: RIGHT_MID
-                  styles: wert_19
-                  text: ""
-        - obj:
-            id: rm5
-            x: 14
-            y: 268
-            width: 452
-            height: 38
-            styles: zeile
-            scrollable: false
-            hidden: true
-            widgets:
-              - label:
-                  id: rm5_name
-                  align: LEFT_MID
-                  width: 250
-                  long_mode: DOT
-                  styles: text_16
-                  text: ""
-              - label:
-                  id: rm5_hum
-                  align: RIGHT_MID
-                  x: -86
-                  styles: neben_15
-                  text: ""
-              - label:
-                  id: rm5_temp
-                  align: RIGHT_MID
-                  styles: wert_19
-                  text: ""
-        - obj:
-            id: rm6
-            x: 14
-            y: 310
-            width: 452
-            height: 38
-            styles: zeile
-            scrollable: false
-            hidden: true
-            widgets:
-              - label:
-                  id: rm6_name
-                  align: LEFT_MID
-                  width: 250
-                  long_mode: DOT
-                  styles: text_16
-                  text: ""
-              - label:
-                  id: rm6_hum
-                  align: RIGHT_MID
-                  x: -86
-                  styles: neben_15
-                  text: ""
-              - label:
-                  id: rm6_temp
-                  align: RIGHT_MID
-                  styles: wert_19
-                  text: ""
-        - obj:
-            id: rm7
-            x: 14
-            y: 352
-            width: 452
-            height: 38
-            styles: zeile
-            scrollable: false
-            hidden: true
-            widgets:
-              - label:
-                  id: rm7_name
-                  align: LEFT_MID
-                  width: 250
-                  long_mode: DOT
-                  styles: text_16
-                  text: ""
-              - label:
-                  id: rm7_hum
-                  align: RIGHT_MID
-                  x: -86
-                  styles: neben_15
-                  text: ""
-              - label:
-                  id: rm7_temp
-                  align: RIGHT_MID
-                  styles: wert_19
-                  text: ""
+            text: Keine Räume mit Temperatur

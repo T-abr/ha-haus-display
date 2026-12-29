@@ -1,149 +1,107 @@
-# Haus Display – Obere Ebene: Klingel-Overlay.
+# Haus Display – Obere Ebene: Klingel-Overlay (wie im Panel): Kamerabild, Tür öffnen, schließt von selbst.
 # Teil von haus-display/basis.yaml (ESPHome-Paket).
 lvgl:
   top_layer:
     widgets:
-      # ---------- Klingel (wie das Overlay im Panel): Kamerabild, Tür öffnen, schließt von selbst ----------
       - obj:
           id: klingel
+          x: 0
+          y: 0
           width: 480
           height: 480
-          align: CENTER
-          hidden: true
-          bg_color: 0x05070c
-          bg_opa: 80%
-          border_width: 0
-          radius: 0
-          pad_all: 0
+          styles: deckblatt
           scrollable: false
+          hidden: true
           on_click:
             - lambda: hd::bell_close();
           widgets:
             - obj:
-                align: CENTER
-                width: 464
-                height: 464
-                bg_color: 0x1c2233
-                bg_opa: COVER
-                border_color: 0xffffff
-                border_opa: 12%
-                border_width: 1
-                radius: 22
-                pad_all: 16
+                x: 24
+                y: 14
+                width: 432
+                height: 243
+                styles: karte
                 scrollable: false
+                clickable: false
+                clip_corner: true
                 widgets:
-                  - obj:
-                      x: 0
-                      y: 0
-                      width: 44
-                      height: 44
-                      radius: 14
-                      bg_color: 0x5aa0ff
-                      bg_opa: 18%
-                      border_width: 0
-                      pad_all: 0
-                      clickable: false
-                      scrollable: false
-                      widgets:
-                        - label:
-                            id: kl_icon
-                            align: CENTER
-                            styles: symbol_24
-                            text_color: 0x5aa0ff
-                            text: ""
                   - label:
-                      id: kl_titel
-                      x: 56
-                      y: -1
-                      width: 300
-                      long_mode: DOT
-                      styles: wert_22
-                      text: "Es klingelt"
-                  - label:
-                      id: kl_sub
-                      x: 56
-                      y: 27
-                      width: 300
-                      long_mode: DOT
+                      id: kl_keine
+                      align: CENTER
                       styles: neben_15
                       text: ""
-                  - button:
-                      align: TOP_RIGHT
-                      width: 44
-                      height: 44
-                      styles: knopf
-                      pad_all: 0
-                      on_click:
-                        - lambda: hd::bell_close();
-                      widgets:
-                        - label:
-                            align: CENTER
-                            styles: symbol_24
-                            text: !lambda return std::string(hd::icon("close"));
-                  - obj:
-                      x: 0
-                      y: 58
-                      width: 432
-                      height: 243
-                      radius: 14
-                      bg_color: 0x0b0f19
-                      bg_opa: COVER
-                      border_width: 0
-                      pad_all: 0
-                      clip_corner: true
-                      clickable: false
-                      scrollable: false
-                      widgets:
-                        - label:
-                            id: kl_keine
-                            align: CENTER
-                            styles: neben_15
-                            text: ""
-                        - image:
-                            id: kl_bild
-                            align: CENTER
-                            hidden: true
-                            src: klingel_bild
-                  - label:
-                      id: kl_zeit
-                      align: TOP_RIGHT
-                      y: 310
-                      styles: neben_13
-                      text: ""
-                  - button:
-                      id: kl_tuer
-                      align: BOTTOM_LEFT
-                      width: 206
-                      height: 60
-                      styles: knopf
+                  - image:
+                      id: kl_bild
+                      align: CENTER
                       hidden: true
-                      on_click:
-                        - lambda: |-
-                            if (hd::bell_door_tap()) id(haus_tippen).execute("klingel:tuer");
-                            else id(haus_klingel_entschaerfen).execute();
-                      widgets:
-                        - label:
-                            id: kl_tuer_text
-                            align: CENTER
-                            width: 190
-                            text_align: CENTER
-                            long_mode: WRAP
-                            styles: wert_16
-                            text: "Tür öffnen"
-                  - button:
-                      align: BOTTOM_RIGHT
-                      width: 206
-                      height: 60
-                      radius: 12
-                      bg_color: 0x5aa0ff
-                      bg_opa: COVER
-                      border_width: 0
-                      shadow_width: 0
-                      on_click:
-                        - lambda: hd::bell_close();
-                      widgets:
-                        - label:
-                            align: CENTER
-                            styles: wert_16
-                            text_color: 0x06142b
-                            text: "Schließen"
+                      src: klingel_bild
+            - label:
+                id: kl_titel
+                x: 24
+                y: 266
+                width: 300
+                long_mode: DOT
+                styles: titel_34
+                text: Es klingelt
+            - label:
+                id: kl_sub
+                x: 24
+                y: 314
+                width: 300
+                long_mode: DOT
+                styles: neben_17
+                text: ""
+            - label:
+                id: kl_zeit
+                align: TOP_RIGHT
+                x: -24
+                y: 282
+                styles: neben_15
+                text: ""
+            - button:
+                id: kl_tuer
+                x: 14
+                y: 376
+                width: 286
+                height: 84
+                styles: knopf
+                bg_color: 0x5ee3a1
+                radius: 30
+                hidden: true
+                on_click:
+                  - lambda: |-
+                      if (hd::bell_door_tap()) id(haus_tippen).execute("klingel:tuer");
+                      else id(haus_klingel_entschaerfen).execute();
+                widgets:
+                  - label:
+                      align: LEFT_MID
+                      x: 24
+                      styles: symbol_26
+                      text_color: 0x062a17
+                      text: "\U000F0FC6"
+                  - label:
+                      id: kl_tuer_text
+                      align: LEFT_MID
+                      x: 62
+                      width: 212
+                      long_mode: WRAP
+                      styles: wert_22
+                      text_color: 0x062a17
+                      text: Tür öffnen
+            - button:
+                align: TOP_RIGHT
+                x: -14
+                y: 376
+                width: 156
+                height: 84
+                styles: karte2
+                radius: 30
+                on_click:
+                  - lambda: hd::bell_close();
+                pressed:
+                  bg_color: 0x30333f
+                widgets:
+                  - label:
+                      align: CENTER
+                      styles: wert_22
+                      text: Zu

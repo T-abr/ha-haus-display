@@ -10,6 +10,7 @@
 #include <type_traits>
 #include <functional>
 #include <cstdlib>
+#include <cmath>
 #include <ArduinoJson.h>
 
 namespace hd {
@@ -181,13 +182,44 @@ inline const char *icon(const char *name) {
   return "?";
 }
 
+// Farben im Design „Dunkel“. Die Integration schickt für alle Displays (auch das NSPanel) die Farben des bisherigen
+// Designs; hier werden sie durch die passenden neuen ersetzt, eigene Farben (z. B. der Kalender) bleiben.
+struct Tausch { uint32_t alt, neu; };
+static const Tausch PALETTE[] = {{0xffc457, 0xffc95c}, {0x63c7ff, 0x8cc8ff}, {0x4fd18b, 0x5ee3a1}, {0xff6b5b, 0xff8a65}, {0xff8a3d, 0xff9d66},
+                                 {0x5aa0ff, 0x8cc8ff}, {0xb39cff, 0xc9b8ff}, {0x9aa3b2, 0xa4a9b6}, {0xa3a9b4, 0xa4a9b6}, {0xeef2f8, 0xffffff}};
+inline uint32_t neu(uint32_t rgb) {
+  for (const auto &p : PALETTE)
+    if (p.alt == rgb) return p.neu;
+  return rgb;
+}
 inline lv_color_t color(const char *hex, lv_color_t fallback) {
   if (hex == nullptr || hex[0] != '#' || std::strlen(hex) != 7) return fallback;
-  return lv_color_hex(std::strtoul(hex + 1, nullptr, 16));
+  return lv_color_hex(neu(std::strtoul(hex + 1, nullptr, 16)));
+}
+/** Farbige Abschnitte „#rrggbb Text#“ (Felder vr/sr) auf die neuen Farben umstellen */
+inline std::string recolor(const char *txt) {
+  std::string s = txt ? txt : "";
+  for (size_t i = s.find('#'); i != std::string::npos; i = s.find('#', i + 1)) {
+    if (i + 7 >= s.size() || s[i + 7] != ' ') continue;
+    char *end = nullptr;
+    std::string hex = s.substr(i + 1, 6);
+    uint32_t v = std::strtoul(hex.c_str(), &end, 16);
+    if (*end != 0) continue;
+    char buf[8];
+    snprintf(buf, sizeof(buf), "%06x", (unsigned) neu(v));
+    s.replace(i + 1, 6, buf);
+    i += 7;
+  }
+  return s;
 }
 
-const lv_color_t C_TEXT = lv_color_hex(0xeef2f8), C_DIM = lv_color_hex(0xa3a9b4), C_WARM = lv_color_hex(0xffc457),
-                 C_ACCENT = lv_color_hex(0x5aa0ff), C_OK = lv_color_hex(0x4fd18b), C_ALERT = lv_color_hex(0xff6b5b);
+const lv_color_t C_TEXT = lv_color_hex(0xffffff), C_DIM = lv_color_hex(0xa4a9b6), C_WARM = lv_color_hex(0xffc95c),
+                 C_ACCENT = lv_color_hex(0x8cc8ff), C_OK = lv_color_hex(0x5ee3a1), C_ALERT = lv_color_hex(0xff8a65),
+                 C_HEAT = lv_color_hex(0xff9d66);
+// Flächen: Seite, Karte, Karte auf Karte (auch gedrückt), Bahn und Knopf; Text und Nebentext auf warmer Fläche bzw. auf Alarm
+const lv_color_t C_BG = lv_color_hex(0x0b0c10), C_T1 = lv_color_hex(0x181820), C_T2 = lv_color_hex(0x22232e), C_T3 = lv_color_hex(0x30333f),
+                 C_DARK = lv_color_hex(0x1c1608), C_DARK2 = lv_color_hex(0x4a3a10), C_ALDARK = lv_color_hex(0x2a0b05),
+                 C_FENSTER = lv_color_hex(0x2b3a4d), C_BEHANG = lv_color_hex(0xc2c7d2);
 
 // LVGL kürzt mit long_mode DOT nur, wenn die Höhe feststeht; bei Höhe „Inhalt“ bricht der Text um und läuft
 // über das Label darunter (z. B. langer Termin über die zweite Zeile der Kachel). Daher einzeilig festlegen.
@@ -226,12 +258,44 @@ inline void style_num(lv_obj_t *o, lv_style_prop_t p, int32_t n, lv_style_select
 }
 inline void fg(lv_obj_t *o, lv_color_t c) { style_color(o, LV_STYLE_TEXT_COLOR, c); }
 
+// Stile aus oberflaeche/stile.yaml für Widgets, die hier in C++ entstehen (grundlagen.yaml meldet sie an)
+struct Stile { lv_style_t *leer, *karte, *text_15, *neben_15, *text_17, *wert_22, *symbol_22, *symbol_26; };
+static Stile ST;
+/** Fläche ohne Rahmen und Bildlauf; tippbar nur auf Wunsch */
+inline lv_obj_t *flaeche(lv_obj_t *p, int x, int y, int w, int h, lv_color_t bg, int radius, bool tippbar = false) {
+  lv_obj_t *o = lv_obj_create(p);
+  lv_obj_remove_style_all(o);
+  lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE);
+  if (!tippbar) lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_set_pos(o, x, y);
+  lv_obj_set_size(o, w, h);
+  lv_obj_set_style_bg_color(o, bg, 0);
+  lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
+  lv_obj_set_style_radius(o, radius, 0);
+  if (tippbar) lv_obj_set_style_bg_color(o, C_T2, LV_STATE_PRESSED);
+  return o;
+}
+/** Einzeiliger Text, gekürzt auf die Breite w (0 = nach Inhalt) */
+inline lv_obj_t *schrift(lv_obj_t *p, lv_style_t *st, int x, int y, int w, const char *txt = "", lv_text_align_t al = LV_TEXT_ALIGN_LEFT) {
+  lv_obj_t *l = lv_label_create(p);
+  lv_obj_add_style(l, st, 0);
+  lv_obj_set_pos(l, x, y);
+  if (w > 0) {
+    lv_label_set_long_mode(l, LV_LABEL_LONG_DOT);
+    lv_obj_set_width(l, w);
+    lv_obj_set_style_text_align(l, al, 0);
+    one_line(l);
+  }
+  lv_label_set_text(l, txt);
+  return l;
+}
+
 // ---------- angemeldete Widgets ----------
 struct Tile { lv_obj_t *box, *icon, *name, *value, *sub, *bar, *under; };
 struct Row { lv_obj_t *box, *icon, *name, *sub, *btn, *btn_label; };
-struct Room { lv_obj_t *box, *name, *temp, *hum, *dot; };  // dot: CO₂-Punkt (ab 0.12.0)
+struct Room { lv_obj_t *box, *name, *temp, *hum, *dot, *bahn, *strich; };  // dot: CO₂-Punkt (ab 0.12.0), Balken mit Soll-Strich (ab 0.16.0)
 struct ETile { lv_obj_t *box, *icon, *name, *value, *sub; };
-struct EPage { lv_obj_t *icon, *title, *empty; };
+struct EPage { lv_obj_t *title, *empty; };
 struct TRow { lv_obj_t *box, *strich, *zeit, *titel, *kal; };
 static TRow TROWS[8];
 
@@ -243,7 +307,8 @@ static ETile ET[3][6];             // eigene Seiten: je bis zu sechs Kacheln
 static EPage EP[3];
 struct Luft { lv_obj_t *box, *icon, *value; };
 static Luft LUFT;                  // CO₂-Ampel im Kopf der Raumseite (nur eigene Seite 1)
-static lv_obj_t *DOCK[11];         // start, energie, klima, haus, eigene Seiten 1–3, termine = „Heute“ (im Dock nach haus), wetter (nach energie), einkauf (nach Heute), musik (nach Einkauf, ab 0.13.0)
+static const int SEITEN = 12;
+static lv_obj_t *DOCK[SEITEN];         // start, energie, klima, haus, eigene Seiten 1–3, termine = „Heute“ (im Dock nach haus), wetter (nach energie), einkauf (nach Heute), musik (nach Einkauf, ab 0.13.0), laden (nach energie, ab 0.16.0)
 static lv_obj_t *MODE_BTN[4];      // zuhause, nacht, abwesend, urlaub
 static lv_obj_t *ALERT_LBL[4];
 // „Was war los?“ auf der Seite Haus (ab 0.11.0): Überschrift und bis zu vier Zeilen (Uhrzeit, Symbol, Text)
@@ -341,21 +406,9 @@ inline void reg_tile(int k, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *name, lv_obj_
 inline void reg_row(int i, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *name, lv_obj_t *sub, lv_obj_t *btn, lv_obj_t *bl) {
   GN[i] = {box, ic, name, sub, btn, bl};
 }
-inline void reg_room(int i, lv_obj_t *box, lv_obj_t *name, lv_obj_t *temp, lv_obj_t *hum) {
-  // CO₂-Punkt links neben der Feuchte, in C++ statt acht Widgets in YAML
-  lv_obj_t *d = lv_obj_create(box);
-  lv_obj_remove_style_all(d);
-  lv_obj_remove_flag(d, (lv_obj_flag_t) (LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE));
-  lv_obj_set_size(d, 10, 10);
-  lv_obj_set_style_radius(d, 5, 0);
-  lv_obj_set_style_bg_opa(d, LV_OPA_COVER, 0);
-  lv_obj_align(d, LV_ALIGN_RIGHT_MID, -140, 0);
-  lv_obj_add_flag(d, LV_OBJ_FLAG_HIDDEN);
-  ROOMS[i] = {box, name, temp, hum, d};
-}
 inline void reg_trow(int i, lv_obj_t *box, lv_obj_t *strich, lv_obj_t *zeit, lv_obj_t *titel, lv_obj_t *kal) { TROWS[i] = {box, strich, zeit, titel, kal}; }
 inline void reg_los(int i, lv_obj_t *box, lv_obj_t *zeit, lv_obj_t *ic, lv_obj_t *txt) { LOS[i] = {box, zeit, ic, txt}; }
-inline void reg_page(int p, lv_obj_t *ic, lv_obj_t *title, lv_obj_t *empty) { EP[p] = {ic, title, empty}; }
+inline void reg_page(int p, lv_obj_t *title, lv_obj_t *empty) { EP[p] = {title, empty}; }
 inline void reg_luft(lv_obj_t *box, lv_obj_t *ic, lv_obj_t *value) { LUFT = {box, ic, value}; }
 inline void reg_etile(int p, int k, lv_obj_t *box, lv_obj_t *ic, lv_obj_t *name, lv_obj_t *value, lv_obj_t *sub) { ET[p][k] = {box, ic, name, value, sub}; }
 
@@ -365,65 +418,67 @@ inline bool parse(const std::string &s, JsonDocument &doc) {
   return !deserializeJson(doc, s);
 }
 
+inline void thermo_hide();  // Drehregler für die Solltemperatur (unten)
 inline void detail_hide();  // Detailansicht (unten): Seitenwechsel und „Mehr“ schließen sie
 // Dock wie am Handy: DOCK_N feste Plätze (Wunsch-Reihenfolge DOCK_FIX, Rest aufgefüllt in DOCK_ORDER), die übrigen
 // eingeschalteten Seiten stehen im Blatt „Mehr“. Passen alle (höchstens eine mehr als feste Plätze), gibt es kein „Mehr“.
 // Eingeschaltet = Knopf nicht versteckt (apply_settings/apply_custom); Wischen (haus_seiten) prüft dasselbe.
-static lv_obj_t *DOCK_MORE = nullptr, *DOCK_SHEET = nullptr, *DOCK_GRID = nullptr;
-static const int8_t DOCK_ORDER[11] = {0, 1, 8, 2, 3, 7, 9, 10, 4, 5, 6};  // Reihenfolge der Seiten (wie DISPLAY_PAGES)
+static lv_obj_t *DOCK_MORE = nullptr, *DOCK_SHEET = nullptr, *DOCK_GRID = nullptr, *DOCK_RUHE = nullptr;
+static const int8_t DOCK_ORDER[SEITEN] = {0, 1, 11, 8, 2, 3, 7, 9, 10, 4, 5, 6};  // Reihenfolge der Seiten (wie DISPLAY_PAGES)
 static int DOCK_N = 4;
 static int8_t DOCK_FIX[5] = {-1, -1, -1, -1, -1};
 static int DOCK_ACTIVE = 0;
 inline bool dock_on(int k) { return DOCK[k] && !lv_obj_has_flag(DOCK[k], LV_OBJ_FLAG_HIDDEN); }
 inline bool dock_more_open() { return DOCK_SHEET && !lv_obj_has_flag(DOCK_SHEET, LV_OBJ_FLAG_HIDDEN); }
+inline void dock_mark();
 inline void dock_more(bool open) {
   open = open && DOCK_MORE && !lv_obj_has_flag(DOCK_MORE, LV_OBJ_FLAG_HIDDEN);
-  if (open) detail_hide();
+  if (open) detail_hide(), thermo_hide();
   show(DOCK_SHEET, open);
+  dock_mark();
 }
-inline void dock_width(lv_obj_t *b, int w) {
-  if (lv_obj_get_width(b) == w) return;
-  lv_obj_set_width(b, w);
-  if (lv_obj_get_child_count(b) > 1) {
-    lv_obj_t *l = lv_obj_get_child(b, 1);
-    lv_label_set_long_mode(l, LV_LABEL_LONG_DOT);
-    lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_width(l, w - 6);
-  }
+/** Knopf im Dock (nur Symbol) bzw. im Blatt „Mehr“ (Karte mit Symbol und Name) */
+inline void dock_knopf(lv_obj_t *b, int w, int h, bool blatt) {
+  style_num(b, LV_STYLE_WIDTH, w);
+  style_num(b, LV_STYLE_HEIGHT, h);
+  style_num(b, LV_STYLE_RADIUS, blatt ? 24 : h / 2);
+  lv_obj_align(lv_obj_get_child(b, 0), LV_ALIGN_CENTER, 0, blatt ? -14 : 0);
+  show(lv_obj_get_child(b, 1), blatt);
 }
-inline void dock_mark();
 inline void dock_layout() {
   if (DOCK_MORE == nullptr || DOCK_GRID == nullptr) return;
   lv_obj_t *bar = lv_obj_get_parent(DOCK_MORE);
   int n = 0;
   for (int8_t k : DOCK_ORDER)
     if (dock_on(k)) n++;
-  bool fix[11] = {};
-  int8_t list[11];
+  bool fix[SEITEN] = {};
+  int8_t list[SEITEN];
   int nf = 0;
   int want = n <= DOCK_N + 1 ? n : DOCK_N;
   for (int8_t k : DOCK_FIX)
-    if (nf < want && k >= 0 && k < 11 && !fix[k] && dock_on(k)) fix[k] = true, list[nf++] = k;
+    if (nf < want && k >= 0 && k < SEITEN && !fix[k] && dock_on(k)) fix[k] = true, list[nf++] = k;
   for (int8_t k : DOCK_ORDER)
     if (nf < want && !fix[k] && dock_on(k)) fix[k] = true, list[nf++] = k;
   bool more = nf < n;
   int cnt = nf + (more ? 1 : 0);
-  int w = cnt <= 4 ? 92 : 464 / cnt - 4;
+  int w = std::min(108, (444 - 4 * (cnt - 1)) / std::max(1, cnt));
   for (int i = 0; i < nf; i++) {
     lv_obj_t *b = DOCK[list[i]];
     if (lv_obj_get_parent(b) != bar) lv_obj_set_parent(b, bar);
     lv_obj_move_to_index(b, i);
-    dock_width(b, w);
+    dock_knopf(b, w, 52, false);
   }
+  int hoch = n - nf > 6 ? 102 : 112;  // mehr als zwei Reihen: etwas flacher
   for (int8_t k : DOCK_ORDER) {
     if (fix[k] || !dock_on(k)) continue;
     if (lv_obj_get_parent(DOCK[k]) != DOCK_GRID) lv_obj_set_parent(DOCK[k], DOCK_GRID);
     lv_obj_move_to_index(DOCK[k], -1);  // ans Ende: Raster in Seitenreihenfolge
-    dock_width(DOCK[k], 111);
+    dock_knopf(DOCK[k], 144, hoch, true);
   }
   show(DOCK_MORE, more);
   lv_obj_move_to_index(DOCK_MORE, -1);
-  dock_width(DOCK_MORE, w);
+  dock_knopf(DOCK_MORE, w, 52, false);
+  show(DOCK_RUHE, SAVER_MIN > 0 && n - nf <= 6);  // „Bildschirm ausruhen“ nur mit Bildschirmschoner
   if (!more) dock_more(false);
   dock_mark();
 }
@@ -432,33 +487,42 @@ inline void dock_reg() {
   if (DOCK_GRID) {
     lv_obj_set_flex_flow(DOCK_GRID, LV_FLEX_FLOW_ROW_WRAP);
     lv_obj_set_flex_align(DOCK_GRID, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
-    lv_obj_set_style_pad_row(DOCK_GRID, 6, 0);
-    lv_obj_set_style_pad_column(DOCK_GRID, 6, 0);
+    lv_obj_set_style_pad_row(DOCK_GRID, 10, 0);
+    lv_obj_set_style_pad_column(DOCK_GRID, 10, 0);
   }
   for (lv_obj_t *b : DOCK)
     if (b) lv_obj_add_event_cb(b, [](lv_event_t *) { dock_more(false); }, LV_EVENT_CLICKED, nullptr);
   dock_layout();
 }
 
-// Dock: aktive Seite hervorheben (Fläche hell, Symbol blau, Text weiß), die anderen grau; liegt sie im Blatt, „Mehr“
+// Dock: aktive Seite als weiße Pille mit dunklem Symbol, die anderen nur als Symbol; liegt sie im Blatt, „Mehr“
 inline void mark(lv_obj_t *b, bool on) {
   if (b == nullptr) return;
-  style_color(b, LV_STYLE_BG_COLOR, lv_color_hex(0xffffff));
-  style_num(b, LV_STYLE_BG_OPA, on ? LV_OPA_10 : LV_OPA_TRANSP);
+  bool blatt = DOCK_GRID && lv_obj_get_parent(b) == DOCK_GRID;
+  style_color(b, LV_STYLE_BG_COLOR, on ? C_TEXT : C_T1);
   uint32_t n = lv_obj_get_child_count(b);
-  for (uint32_t j = 0; j < n; j++)
-    fg(lv_obj_get_child(b, j), on ? (j == 0 ? C_ACCENT : C_TEXT) : C_DIM);
+  for (uint32_t j = 0; j < n; j++) fg(lv_obj_get_child(b, j), on ? C_BG : C_TEXT);
+  style_num(b, LV_STYLE_BG_OPA, on || blatt ? LV_OPA_COVER : LV_OPA_TRANSP);
 }
 inline void dock_mark() {
-  for (int k = 0; k < 11; k++) mark(DOCK[k], k == DOCK_ACTIVE);
+  for (int k = 0; k < SEITEN; k++) mark(DOCK[k], k == DOCK_ACTIVE && !dock_more_open());
   lv_obj_t *a = DOCK[DOCK_ACTIVE];
-  mark(DOCK_MORE, a && DOCK_GRID && lv_obj_get_parent(a) == DOCK_GRID);
+  mark(DOCK_MORE, dock_more_open() || a && DOCK_GRID && lv_obj_get_parent(a) == DOCK_GRID);
 }
 inline void dock(int active) {
   detail_hide();
+  thermo_hide();
   dock_more(false);
   DOCK_ACTIVE = active;
   dock_mark();
+}
+// Startseite (ab 0.16.0): vier Kacheln oder Regler des Raums, je Display in der Visualisierung gewählt
+static bool START_REGLER = false, RAUM_DA = false;
+static lv_obj_t *START_KACHELN = nullptr, *START_RAUM = nullptr;
+inline void start_zeigen() {
+  bool regler = START_REGLER && RAUM_DA;  // ohne Raum bleiben die Kacheln
+  show(START_KACHELN, !regler);
+  show(START_RAUM, regler);
 }
 /** einstellungen: Seiten im Dock (feste Plätze `dock_n`/`dock`), Helligkeit, Hinweis. Liefert die gewünschte Helligkeit in %. */
 inline int apply_settings(const std::string &s) {
@@ -473,42 +537,46 @@ inline int apply_settings(const std::string &s) {
     show(DOCK[k], on);
   }
   // Seite „Termine“ (ab 0.10.0) steht im Dock nach „Haus“, „Wetter“ (ab 0.11.0) nach „Energie“, „Einkauf“ (ab 0.12.0) nach „Heute“,
-  // „Musik“ (ab 0.13.0) nach „Einkauf“
-  bool tm = false, wx = false, ek = false, mu = false;
+  // „Musik“ (ab 0.13.0) nach „Einkauf“, „Laden“ (ab 0.16.0) nach „Energie“
+  bool la = false, tm = false, wx = false, ek = false, mu = false;
   for (JsonVariant p : pages) {
     const char *k = p.as<const char *>() ? p.as<const char *>() : "";
     if (std::strcmp(k, "termine") == 0) tm = true;
     if (std::strcmp(k, "wetter") == 0) wx = true;
     if (std::strcmp(k, "einkauf") == 0) ek = true;
     if (std::strcmp(k, "musik") == 0) mu = true;
+    if (std::strcmp(k, "laden") == 0) la = true;
   }
   show(DOCK[7], tm);
   show(DOCK[8], wx);
   show(DOCK[9], ek);
   show(DOCK[10], mu);
+  show(DOCK[11], la);
   // Feste Plätze (ab 0.14.0): Anzahl 3–5 und Seiten-Schlüssel je Platz; fehlt `dock`, gilt die Seitenreihenfolge
-  static const char *DK[11] = {"start", "energie", "klima", "haus", "eigen:0", "eigen:1", "eigen:2", "termine", "wetter", "einkauf", "musik"};
+  static const char *DK[SEITEN] = {"start", "energie", "klima", "haus", "eigen:0", "eigen:1", "eigen:2", "termine", "wetter", "einkauf", "musik", "laden"};
   DOCK_N = std::max(3, std::min(5, (int) (doc["dock_n"] | 4)));
   JsonArray fx = doc["dock"].as<JsonArray>();
   for (int i = 0; i < 5; i++) {
     DOCK_FIX[i] = -1;
     const char *key = i < (int) fx.size() ? fx[i].as<const char *>() : nullptr;
-    for (int k = 0; key && k < 11; k++)
+    for (int k = 0; key && k < SEITEN; k++)
       if (std::strcmp(key, DK[k]) == 0) DOCK_FIX[i] = k;
   }
+  SAVER_MIN = doc["schoner"] | 0;
   dock_layout();
+  START_REGLER = std::strcmp(doc["start"] | "", "regler") == 0;
+  start_zeigen();
   BRIGHT_DAY = doc["hell_tag"] | 80;
   BRIGHT_NIGHT = doc["hell_nacht"] | 10;
   WAKE = doc["wecken"] | true;
   HINT_ON = doc["hinweis"] | true;
   NIGHT = doc["nacht"] | false;
-  SAVER_MIN = doc["schoner"] | 0;
   SAVER_BRIGHT = doc["schoner_hell"] | 20;
   return NIGHT ? BRIGHT_NIGHT : BRIGHT_DAY;
 }
 
 inline void apply_head(const std::string &s, lv_obj_t *w_icon, lv_obj_t *w_temp, lv_obj_t *w_more, lv_obj_t *w_chip,
-                       lv_obj_t *m_icon, lv_obj_t *m_name) {
+                       lv_obj_t *m_icon, lv_obj_t *m_name, lv_obj_t *l_box, lv_obj_t *l_icon, lv_obj_t *l_text) {
   JsonDocument doc;
   if (!parse(s, doc)) return;
   JsonObject w = doc["wetter"];
@@ -522,6 +590,12 @@ inline void apply_head(const std::string &s, lv_obj_t *w_icon, lv_obj_t *w_temp,
   text(m_icon, icon(m["i"] | "home"));
   fg(m_icon, color(m["f"], C_OK));
   text(m_name, m["n"] | "");
+  JsonObject l = doc["lueftung"];  // Seite Klima: Stufe der Lüftung (ab 0.16.0)
+  show(l_box, !l.isNull());
+  if (!l.isNull()) {
+    fg(l_icon, color(l["f"], C_OK));
+    text(l_text, l["t"] | "");
+  }
   MODE = m["k"] | "zuhause";
   for (int k = 0; k < 4; k++) {
     static const char *MODES[4] = {"zuhause", "nacht", "abwesend", "urlaub"};
@@ -557,13 +631,21 @@ inline void apply_tiles(const std::string &s) {
     read_act(TILE_ACT[k], o);
     pending_clear(t.value);
     show(t.box, true);
+    // Eingeschaltetes Licht (an, ab 0.16.0): Fläche warm, Schrift dunkel
+    bool an = o["an"] | false;
+    style_color(t.box, LV_STYLE_BG_COLOR, an ? C_WARM : C_T1);
     text(t.icon, icon(o["i"]));
-    fg(t.icon, color(o["f"], C_DIM));
+    fg(t.icon, an ? C_DARK : color(o["f"], C_DIM));
     text(t.name, o["n"] | "");
-    text(t.value, o["vr"].is<const char *>() ? o["vr"].as<const char *>() : (o["v"] | ""));
-    fg(t.value, color(o["vf"], C_TEXT));
-    text(t.sub, o["sr"].is<const char *>() ? o["sr"].as<const char *>() : (o["s"] | ""));
-    text(t.under, o["u"] | "");
+    fg(t.name, an ? C_DARK2 : C_DIM);
+    text(t.value, !an && o["vr"].is<const char *>() ? recolor(o["vr"]).c_str() : (o["v"] | ""));
+    fg(t.value, an ? C_DARK : color(o["vf"], C_TEXT));
+    text(t.sub, !an && o["sr"].is<const char *>() ? recolor(o["sr"]).c_str() : (o["s"] | ""));
+    fg(t.sub, an ? C_DARK2 : C_DIM);
+    const char *u = o["u"] | "";
+    text(t.under, u);
+    fg(t.under, an ? C_DARK2 : C_DIM);
+    style_num(t.name, LV_STYLE_WIDTH, u[0] ? 72 : 158);  // rechts daneben die kleine Zeile (u)
     int b = o["b"] | -1;
     show(t.bar, b >= 0);
     if (b >= 0 && t.bar) {
@@ -571,9 +653,8 @@ inline void apply_tiles(const std::string &s) {
       style_color(t.bar, LV_STYLE_BG_COLOR, color(o["bf"], C_OK), LV_PART_INDICATOR);
     }
     bool hot = o["hot"] | false;
-    style_color(t.box, LV_STYLE_BORDER_COLOR, hot ? lv_color_hex(0xf2c230) : lv_color_hex(0xffffff));
-    style_num(t.box, LV_STYLE_BORDER_OPA, hot ? LV_OPA_COVER : 23);
-    style_num(t.box, LV_STYLE_BORDER_WIDTH, hot ? 2 : 1);
+    style_color(t.box, LV_STYLE_BORDER_COLOR, C_WARM);
+    style_num(t.box, LV_STYLE_BORDER_WIDTH, hot ? 2 : 0);
   }
 }
 
@@ -581,7 +662,7 @@ inline void apply_tiles(const std::string &s) {
 inline void apply_luft(JsonVariant l) {
   bool on = l.is<JsonObject>() && (l["v"] | "")[0] != 0;
   show(LUFT.box, on);
-  if (EP[0].title) style_num(EP[0].title, LV_STYLE_WIDTH, on ? 290 : 410);
+  if (EP[0].title) style_num(EP[0].title, LV_STYLE_WIDTH, on ? 290 : 440);
   if (!on) return;
   lv_color_t c = color(l["f"], C_DIM);
   text(LUFT.icon, icon(l["i"] | "molecule-co2"));
@@ -608,10 +689,9 @@ inline void apply_custom(const std::string &s) {
       text(lv_obj_get_child(DOCK[4 + p], 0), ic);
       text(lv_obj_get_child(DOCK[4 + p], 1), pg["n"] | "");
     }
-    text(EP[p].icon, ic);
     text(EP[p].title, pg["n"] | "");
     JsonArray ks = pg["k"].as<JsonArray>();
-    show(EP[p].empty, ks.size() == 0);
+    show(EP[p].empty, ks.size() == 0 && !(p == 0 && RAUM_DA));
     for (int k = 0; k < 6; k++) {
       ETile &t = ET[p][k];
       if (k >= (int) ks.size()) { show(t.box, false); continue; }
@@ -661,7 +741,7 @@ inline void apply_saver(const std::string &s) {
 }
 
 // ---------- Klingel (wie das Overlay im Panel) ----------
-static lv_obj_t *BELL = nullptr, *BELL_ICON = nullptr, *BELL_TITLE = nullptr, *BELL_SUB = nullptr, *BELL_COUNT = nullptr,
+static lv_obj_t *BELL = nullptr, *BELL_TITLE = nullptr, *BELL_SUB = nullptr, *BELL_COUNT = nullptr,
                 *BELL_IMG = nullptr, *BELL_NONE = nullptr, *BELL_DOOR = nullptr, *BELL_DOOR_LBL = nullptr;
 static int BELL_N = 0, BELL_CLOSED = 0;  // n der Integration; zuletzt am Display geschlossen
 static long BELL_UNTIL = 0;               // Unix-Zeit, zu der das Overlay schließt
@@ -685,7 +765,6 @@ inline bool apply_bell(const std::string &s) {
   }
   int n = doc["n"] | 0;
   bool neu = n != BELL_N && n != BELL_CLOSED;
-  text(BELL_ICON, icon("doorbell-video"));
   text(BELL_TITLE, doc["t"] | "Es klingelt");
   text(BELL_SUB, doc["s"] | "");
   BELL_URL = doc["bild"] | "";
@@ -740,6 +819,7 @@ inline void bell_disarm() {
 
 // ---------- Alarm-Vollbild: offener Alarm füllt den Bildschirm, Quittieren und 1 h stumm am Gerät ----------
 static lv_obj_t *ALARM = nullptr, *AL_ICON = nullptr, *AL_TITLE = nullptr, *AL_SUB = nullptr, *AL_MORE = nullptr;
+static const lv_font_t *AL_FONT = nullptr, *AL_FONT_KLEIN = nullptr;
 static std::string ALARM_KEY;  // Schlüssel der gezeigten Meldung (k)
 inline bool alarm_on() { return ALARM && !lv_obj_has_flag(ALARM, LV_OBJ_FLAG_HIDDEN); }
 /** alarm: {k, t, s, i, mehr} | null. true = neue Meldung (Display wecken). */
@@ -753,7 +833,14 @@ inline bool apply_alarm(const std::string &s) {
   std::string k = doc["k"] | "";
   bool neu = k != ALARM_KEY;
   ALARM_KEY = k;
-  text(AL_ICON, icon(doc["i"] | "alarm-light"));
+  // Symbol groß, wenn die große Schrift es enthält (schriften.yaml, mdi_88)
+  const char *ic = icon(doc["i"] | "alarm-light");
+  uint32_t cp = 0;  // MDI-Symbole sind immer vier Bytes UTF-8
+  if (std::strlen(ic) == 4) cp = (ic[0] & 7u) << 18 | (ic[1] & 63u) << 12 | (ic[2] & 63u) << 6 | (ic[3] & 63u);
+  lv_font_glyph_dsc_t g;
+  bool gross = AL_FONT && lv_font_get_glyph_dsc(AL_FONT, &g, cp, 0) && !g.is_placeholder;
+  lv_obj_set_style_text_font(AL_ICON, gross ? AL_FONT : AL_FONT_KLEIN, 0);
+  text(AL_ICON, ic);
   text(AL_TITLE, doc["t"] | "Alarm");
   text(AL_SUB, doc["s"] | "");
   int mehr = doc["mehr"] | 0;
@@ -825,8 +912,9 @@ inline void pin_dots() {
   size_t n = std::max<size_t>(4, PIN_VAL.size());
   for (size_t i = 0; i < n; i++) {
     if (i) s += "  ";
-    s += i < PIN_VAL.size() ? "•" : "·";
+    s += i < PIN_VAL.size() ? "•" : "#4a5060 •#";
   }
+  if (PIN_DOTS) lv_label_set_recolor(PIN_DOTS, true);
   text(PIN_DOTS, s.c_str());
 }
 inline void pin_close() {
@@ -888,84 +976,182 @@ inline void apply_hint(const std::string &s, lv_obj_t *box, lv_obj_t *ic, lv_obj
   lv_color_t c = color(doc["f"], C_WARM);
   text(ic, icon(doc["i"]));
   fg(ic, c);
-  style_color(box, LV_STYLE_BORDER_COLOR, c);
-  style_color(box, LV_STYLE_BG_COLOR, c);
   text(title, doc["n"] | "");
   text(sub, doc["s"] | "");
   const char *k = doc["knopf"] | "";
   show(btn, k[0] != 0);
   text(bl, k);
+  style_num(title, LV_STYLE_WIDTH, k[0] ? 250 : 380);
+  style_num(sub, LV_STYLE_WIDTH, k[0] ? 250 : 380);
   HINT_TARGET = doc["ziel"] | "";
 }
 
-inline void apply_energy(const std::string &s, lv_obj_t *pv, lv_obj_t *grid, lv_obj_t *grid_n, lv_obj_t *bat, lv_obj_t *bat_n,
-                         lv_obj_t *house, lv_obj_t *l_pv, lv_obj_t *l_grid, lv_obj_t *l_bat, lv_obj_t *l_house,
-                         lv_obj_t *k0n, lv_obj_t *k0v, lv_obj_t *k1n, lv_obj_t *k1v, lv_obj_t *k2n, lv_obj_t *k2v,
-                         lv_obj_t *none) {
+// Seite Energie: Karten Solar, Netz, Akku, Haus und Auto (ab 0.16.0) mit Linien zum Haus; der Punkt in der Mitte der Linie
+// zeigt, dass Strom fließt (vorn = zum Haus hin)
+struct Knoten { lv_obj_t *box, *linie, *wert, *name, *punkt; };
+static Knoten EK[5];  // pv, netz, akku, auto, haus (ohne Linie)
+inline void reg_knoten(int i, lv_obj_t *box, lv_obj_t *linie, lv_obj_t *wert, lv_obj_t *name, uint32_t rgb) {
+  lv_obj_t *p = nullptr;
+  if (linie) {
+    p = flaeche(lv_obj_get_parent(linie), 0, 0, 10, 10, lv_color_hex(rgb), 5);
+    lv_obj_move_to_index(p, 4);  // über den vier Linien, unter den Karten
+  }
+  EK[i] = {box, linie, wert, name, p};
+}
+inline void knoten(int i, const char *wert, const char *name, int fluss) {
+  Knoten &k = EK[i];
+  bool on = wert[0] != 0;
+  show(k.box, on);
+  show(k.linie, on);
+  show(k.punkt, on && fluss != 0);
+  if (!on) return;
+  text(k.wert, wert);
+  if (name) text(k.name, name);
+  if (!k.linie) return;
+  style_num(k.linie, LV_STYLE_LINE_OPA, fluss != 0 ? LV_OPA_50 : LV_OPA_20);
+  bool links = i == 0 || i == 2, oben = i < 2;
+  int d = fluss > 0 ? 4 : -4;  // zum Haus hin bzw. weg davon
+  lv_obj_set_pos(k.punkt, (links ? 153 + d : 299 - d) - 5, (oben ? 86 + d / 2 : 164 - d / 2) - 5);
+}
+inline void apply_energy(const std::string &s, lv_obj_t *jetzt, lv_obj_t *k0n, lv_obj_t *k0v, lv_obj_t *k1n, lv_obj_t *k1v, lv_obj_t *k2n,
+                         lv_obj_t *k2v, lv_obj_t *none) {
   JsonDocument doc;
   if (!parse(s, doc)) return;
   bool has = doc["pv"].is<const char *>();
   show(none, !has);
-  text(pv, doc["pv"] | "–");
-  text(grid, doc["netz"] | "–");
-  text(grid_n, doc["netz_n"] | "Netz");
-  text(bat, doc["akku"] | "–");
-  text(bat_n, doc["akku_n"] | "Akku");
-  text(house, doc["haus"] | "–");
-  JsonObject f = doc["fluss"];
-  lv_obj_t *lines[4] = {l_pv, l_grid, l_bat, l_house};
-  const char *keys[4] = {"pv", "netz", "akku", "haus"};
-  for (int i = 0; i < 4; i++)
-    style_num(lines[i], LV_STYLE_LINE_OPA, (f[keys[i]] | 0) != 0 ? LV_OPA_COVER : 60);
+  JsonObject f = doc["fluss"], a = doc["auto"];
+  knoten(0, has ? doc["pv"] | "–" : "", nullptr, f["pv"] | 0);
+  knoten(1, has ? doc["netz"] | "–" : "", doc["netz_n"] | "Netz", f["netz"] | 0);
+  knoten(2, has ? doc["akku"] | "–" : "", doc["akku_n"] | "Akku", -(f["akku"] | 0));  // 1 = lädt, also vom Haus weg
+  knoten(3, a["v"] | "", a["n"] | "Auto", -(a["an"] | 0));
+  knoten(4, has ? doc["haus"] | "–" : "", nullptr, 1);
+  text(jetzt, doc["jetzt"] | "");
+  // Mengen des Tages (ab Visualisierung mit „tag“), sonst wie bisher Autarkie und Eigenverbrauch
   lv_obj_t *kn[3] = {k0n, k1n, k2n}, *kv[3] = {k0v, k1v, k2v};
-  JsonArray kpi = doc["kpi"].as<JsonArray>();
+  JsonArray kpi = doc["tag"].is<JsonArray>() ? doc["tag"].as<JsonArray>() : doc["kpi"].as<JsonArray>();
   for (int i = 0; i < 3; i++) {
     text(kn[i], i < (int) kpi.size() ? (kpi[i][0] | "") : "");
     text(kv[i], i < (int) kpi.size() ? (kpi[i][1] | "") : "");
   }
 }
 
+// Seite Klima (ab 0.16.0): je Raum Balken von 16 bis 24 Grad, Strich = Solltemperatur
+static lv_obj_t *ROOM_CARD = nullptr;
+static std::string ROOM_Z[8];  // Ziel beim Antippen: Drehregler oder Detailansicht
+static const int KLIMA_X = 148, KLIMA_W = 150;
+static std::function<void(const std::string &)> TAP;  // an die Integration melden (Skript haus_tippen)
+inline int klima_x(int zehntel) { return std::max(0, std::min(KLIMA_W, (zehntel - 160) * KLIMA_W / 80)); }
+inline void reg_rooms(lv_obj_t *karte) {
+  ROOM_CARD = karte;
+  for (int i = 0; i < 8; i++) {
+    Room &r = ROOMS[i];
+    r.box = flaeche(karte, 6, 0, 440, 44, C_T1, 14, true);
+    r.name = schrift(r.box, ST.text_17, 10, 0, 120);
+    lv_obj_align(r.name, LV_ALIGN_LEFT_MID, 10, 0);
+    r.dot = flaeche(r.box, 0, 0, 8, 8, C_OK, 4);
+    lv_obj_align(r.dot, LV_ALIGN_LEFT_MID, 134, 0);
+    r.bahn = lv_bar_create(r.box);
+    lv_obj_remove_style_all(r.bahn);
+    lv_obj_remove_flag(r.bahn, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_size(r.bahn, KLIMA_W, 10);
+    lv_obj_align(r.bahn, LV_ALIGN_LEFT_MID, KLIMA_X, 0);
+    lv_bar_set_range(r.bahn, 0, KLIMA_W);
+    for (lv_style_selector_t p : {(lv_style_selector_t) LV_PART_MAIN, (lv_style_selector_t) LV_PART_INDICATOR}) {
+      lv_obj_set_style_bg_opa(r.bahn, LV_OPA_COVER, p);
+      lv_obj_set_style_radius(r.bahn, 5, p);
+    }
+    lv_obj_set_style_bg_color(r.bahn, C_T3, 0);
+    r.strich = flaeche(r.box, 0, 0, 4, 22, C_TEXT, 2);
+    r.hum = schrift(r.box, ST.neben_15, 0, 0, 54, "", LV_TEXT_ALIGN_RIGHT);
+    lv_obj_align(r.hum, LV_ALIGN_LEFT_MID, 302, 0);
+    r.temp = schrift(r.box, ST.wert_22, 0, 0, 72, "", LV_TEXT_ALIGN_RIGHT);
+    lv_obj_align(r.temp, LV_ALIGN_LEFT_MID, 358, 0);
+    lv_obj_add_event_cb(r.box, [](lv_event_t *e) {
+      const std::string &z = *static_cast<std::string *>(lv_event_get_user_data(e));
+      if (TAP && !z.empty()) TAP(z);
+    }, LV_EVENT_CLICKED, &ROOM_Z[i]);
+  }
+}
+/** klima: [{n, t, h, w, c, i, s, z}]; i/s (Ist und Soll in Zehntelgrad) und z (Ziel) nur mit Thermostat */
 inline void apply_rooms(const std::string &s, lv_obj_t *none) {
   JsonDocument doc;
   if (!parse(s, doc)) return;
   JsonArray arr = doc.as<JsonArray>();
   show(none, arr.size() == 0);
+  show(ROOM_CARD, arr.size() > 0);
+  int n = std::min(8, (int) arr.size()), hoch = n > 7 ? 41 : 46;
+  if (ROOM_CARD && n) style_num(ROOM_CARD, LV_STYLE_HEIGHT, n * hoch + 6);
   for (int i = 0; i < 8; i++) {
     Room &r = ROOMS[i];
-    if (i >= (int) arr.size()) { show(r.box, false); continue; }
+    if (i >= n) { show(r.box, false); continue; }
     JsonObject o = arr[i];
     show(r.box, true);
-    bool w = o["w"] | false;
+    lv_obj_set_pos(r.box, 6, 3 + i * hoch);
+    lv_obj_set_height(r.box, hoch);
+    const char *t = o["t"] | "";
     text(r.name, o["n"] | "");
-    text(r.temp, o["t"] | "");
+    text(r.temp, t);
     text(r.hum, o["h"] | "");
-    fg(r.hum, w ? C_WARM : C_DIM);
+    fg(r.hum, (o["w"] | false) ? C_WARM : C_DIM);
     const char *c = o["c"] | "";  // CO₂-Ampel des Raums (ab 0.12.0), leer ohne Fühler
     show(r.dot, c[0] != 0);
     if (c[0]) style_color(r.dot, LV_STYLE_BG_COLOR, color(c, C_DIM));
+    bool soll = o["s"].is<int>();
+    int ist = o["i"] | -1000;
+    if (ist == -1000) {  // ohne Thermostat: aus dem Text „21,3°“
+      std::string z = t;
+      std::replace(z.begin(), z.end(), ',', '.');
+      ist = (int) std::lround(std::strtod(z.c_str(), nullptr) * 10);
+    }
+    int d = soll ? ist - (o["s"] | 0) : 0;
+    lv_bar_set_value(r.bahn, klima_x(ist), LV_ANIM_OFF);
+    style_color(r.bahn, LV_STYLE_BG_COLOR, !soll ? C_DIM : d < -6 ? C_ACCENT : d > 6 ? C_HEAT : C_OK, LV_PART_INDICATOR);
+    show(r.strich, soll);
+    if (soll) lv_obj_align(r.strich, LV_ALIGN_LEFT_MID, KLIMA_X + klima_x(o["s"] | 0) - 2, 0);
+    ROOM_Z[i] = o["z"] | "";
+    if (ROOM_Z[i].empty()) ROOM_Z[i] = "detail:raum:" + std::to_string(i);
   }
 }
 
-/** termine: [{k: 1, t} | {z, t, s, f}] – Überschrift (z. B. „Morgen“) bzw. Termin (Uhrzeit, Titel, Kalender, Farbe) */
+/** termine: [{k: 1, t} | {z, t, s, f}] – Überschrift (z. B. „Morgen“) bzw. Termin (Uhrzeit, Titel, Kalender, Farbe).
+    Die Zeilen sind so hoch, dass alle über das Dock passen: bis fünf Termine zweizeilig, sonst einzeilig. */
 inline void apply_termine(const std::string &s, lv_obj_t *none) {
   JsonDocument doc;
   if (!parse(s, doc)) return;
   JsonArray arr = doc.as<JsonArray>();
   show(none, arr.size() == 0);
+  int n = std::min(8, (int) arr.size()), k = 0;
+  for (int i = 0; i < n; i++) k += (arr[i]["k"] | 0) == 1 ? 1 : 0;
+  int h = n > k ? std::min(58, (336 - k * 34) / (n - k) - 6) : 58, y = 64;
+  bool zwei = h >= 46;
   for (int i = 0; i < 8; i++) {
     TRow &r = TROWS[i];
-    if (i >= (int) arr.size()) { show(r.box, false); continue; }
+    if (i >= n) { show(r.box, false); continue; }
     JsonObject o = arr[i];
     bool head = (o["k"] | 0) == 1;
+    const char *kal = head ? "" : (o["s"] | "");
     show(r.box, true);
-    style_num(r.box, LV_STYLE_BG_OPA, head ? LV_OPA_TRANSP : 15);
-    style_num(r.box, LV_STYLE_BORDER_OPA, head ? LV_OPA_TRANSP : 23);
+    int hoch = head ? 28 : h;
+    lv_obj_set_y(r.box, y);
+    lv_obj_set_height(r.box, hoch);
+    y += hoch + 6;
+    style_num(r.box, LV_STYLE_BG_OPA, head ? LV_OPA_TRANSP : LV_OPA_COVER);
+    style_num(r.box, LV_STYLE_RADIUS, std::min(20, hoch / 2));
     show(r.strich, !head);
     if (!head) style_color(r.strich, LV_STYLE_BG_COLOR, color(o["f"], C_ACCENT));
+    show(r.zeit, !head);
     text(r.zeit, head ? "" : (o["z"] | ""));
     text(r.titel, o["t"] | "");
-    fg(r.titel, head ? C_ACCENT : C_TEXT);
-    text(r.kal, head ? "" : (o["s"] | ""));
+    fg(r.titel, head ? C_DIM : C_TEXT);
+    show(r.kal, kal[0] != 0);
+    text(r.kal, kal);
+    bool unten = zwei && kal[0];
+    lv_obj_set_width(r.titel, head ? 420 : zwei || !kal[0] ? 310 : 190);
+    lv_obj_align(r.titel, LV_ALIGN_LEFT_MID, head ? 6 : 112, unten ? -10 : 0);
+    lv_obj_set_width(r.kal, zwei ? 310 : 120);
+    lv_obj_set_style_text_align(r.kal, zwei ? LV_TEXT_ALIGN_LEFT : LV_TEXT_ALIGN_RIGHT, 0);
+    if (zwei) lv_obj_align(r.kal, LV_ALIGN_LEFT_MID, 112, 11);
+    else lv_obj_align(r.kal, LV_ALIGN_RIGHT_MID, -16, 0);
   }
 }
 
@@ -1024,9 +1210,10 @@ inline bool apply_house(const std::string &s, lv_obj_t *none, lv_obj_t *appl) {
     const char *lvl = m[i]["l"] | "info";
     if (std::strcmp(lvl, "alarm") == 0) alarms++;
     show(ALERT_LBL[i], true);
-    std::string t = std::string("\xe2\x80\xa2 ") + (m[i]["t"] | "");
-    text(ALERT_LBL[i], t.c_str());
-    fg(ALERT_LBL[i], std::strcmp(lvl, "alarm") == 0 ? C_ALERT : std::strcmp(lvl, "warn") == 0 ? C_WARM : C_DIM);
+    text(ALERT_LBL[i], m[i]["t"] | "");
+    bool al = std::strcmp(lvl, "alarm") == 0;
+    style_color(ALERT_LBL[i], LV_STYLE_BG_COLOR, al ? C_ALERT : C_T1);
+    fg(ALERT_LBL[i], al ? C_ALDARK : std::strcmp(lvl, "warn") == 0 ? C_WARM : C_TEXT);
   }
   show(none, m.size() == 0);
   std::string ap;
@@ -1036,12 +1223,13 @@ inline bool apply_house(const std::string &s, lv_obj_t *none, lv_obj_t *appl) {
   }
   text(appl, ap.c_str());
   show(appl, !ap.empty());
-  // „Was war los?“ steht in derselben Spalte darunter: insgesamt passen 7 Zeilen über das Dock (Meldungen bzw.
-  // „Keine Meldungen“, Geräte, Überschrift, Ereignisse), also so viele Ereignisse, wie noch Platz ist
+  // „Was war los?“ steht als Karte darunter und zeigt so viele Ereignisse, wie bis zum Dock Platz ist (230 Pixel,
+  // je Meldung bzw. Gerätezeile 46)
   JsonArray los = doc["los"].as<JsonArray>();
-  int used = std::max(1, std::min((int) m.size(), 4)) + (ap.empty() ? 0 : 1) + 1;
-  int n = std::min({(int) los.size(), 7 - used, 4});
+  int zeilen = std::max(1, std::min((int) m.size(), 4)) + (ap.empty() ? 0 : 1);
+  int n = std::max(0, std::min({(int) los.size(), (230 - zeilen * 46 - 42) / 32, 4}));
   show(LOS_HEAD, n > 0);
+  if (n > 0) style_num(LOS_HEAD, LV_STYLE_HEIGHT, 42 + n * 32);
   for (int i = 0; i < 4; i++) {
     LosRow &r = LOS[i];
     if (i >= n) { show(r.box, false); continue; }
@@ -1075,8 +1263,8 @@ inline void reg_bars(Bars &b, lv_obj_t *box, int w, int h, uint32_t rgb, int n =
     lv_obj_remove_style_all(o);
     lv_obj_remove_flag(o, (lv_obj_flag_t) (LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE));
     lv_obj_set_style_bg_color(o, lv_color_hex(rgb), 0);
-    lv_obj_set_style_bg_opa(o, LV_OPA_80, 0);
-    lv_obj_set_style_radius(o, 3, 0);
+    lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
+    lv_obj_set_style_radius(o, 5, 0);
     lv_obj_add_flag(o, LV_OBJ_FLAG_HIDDEN);
     b.bar[i] = o;
   }
@@ -1135,8 +1323,7 @@ inline void clock(esphome::ESPTime t, lv_obj_t *clk, lv_obj_t *date) {
 }
 
 // ---------- Antippen (ab 0.12.0): Ziel an die Integration, ohne on_click je Widget in YAML ----------
-// grundlagen.yaml setzt TAP auf das Skript haus_tippen; on_tap macht ein Widget antippbar (gedrückt etwas heller).
-static std::function<void(const std::string &)> TAP;
+// grundlagen.yaml setzt TAP (oben) auf das Skript haus_tippen; on_tap macht ein Widget antippbar (gedrückt etwas heller).
 static const int TAP_MAX = 40;
 static std::string TAP_Z[TAP_MAX];
 static int TAP_N = 0;
@@ -1144,7 +1331,7 @@ inline void on_tap(lv_obj_t *o, const char *ziel, bool pressed = true) {
   if (o == nullptr || TAP_N >= TAP_MAX) return;
   TAP_Z[TAP_N] = ziel;
   lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE);
-  if (pressed) lv_obj_set_style_bg_opa(o, LV_OPA_20, LV_STATE_PRESSED);
+  if (pressed) lv_obj_set_style_bg_color(o, C_T2, LV_STATE_PRESSED);
   lv_obj_add_event_cb(o, [](lv_event_t *e) {
     if (TAP) TAP(*static_cast<std::string *>(lv_event_get_user_data(e)));
   }, LV_EVENT_CLICKED, &TAP_Z[TAP_N]);
@@ -1155,27 +1342,26 @@ inline void on_tap(lv_obj_t *o, const char *ziel, bool pressed = true) {
 // Bereich detail {n, i, f, t, v, s, b, bf, bn, bx, be, k, z, knopf} | null. Säulen 0–100, negative in der zweiten
 // Farbe nach unten (Mittellinie), -1 bzw. ≤ -1000 = fehlt. Die Integration schickt die Karte nur nach einem Tipp.
 struct Detail {
-  lv_obj_t *box = nullptr, *icon = nullptr, *title = nullptr, *sub = nullptr, *value = nullptr, *chart = nullptr;
-  lv_obj_t *line[4] = {}, *kn[3] = {}, *kv[3] = {}, *btn[2] = {}, *btn_l[2] = {}, *axis[7] = {};
+  lv_obj_t *box = nullptr, *icon = nullptr, *title = nullptr, *sub = nullptr, *value = nullptr, *karte = nullptr, *chart = nullptr;
+  lv_obj_t *line[4] = {}, *kb[3] = {}, *kn[3] = {}, *kv[3] = {}, *btn[2] = {}, *btn_l[2] = {}, *axis[7] = {};
 };
 static Detail DET;
 static Bars DET_B;
 static int DETAIL_N = 0;
 static std::string DET_Z[2];
-static const int DET_W = 436, DET_H = 140;
+static const int DET_W = 416;
+static int DET_H = 112;  // mit Knöpfen niedriger
 inline bool detail_on() { return DET.box && !lv_obj_has_flag(DET.box, LV_OBJ_FLAG_HIDDEN); }
 inline void detail_hide() { show(DET.box, false); }
 /** Nach dem Anmelden der Widgets (grundlagen.yaml): Säulen und Achsenbeschriftung anlegen. */
 inline void reg_detail() {
   if (DET.chart == nullptr) return;
-  reg_bars(DET_B, DET.chart, DET_W, DET_H, 0x5aa0ff, BAR_MAX);
-  const lv_font_t *f = DET.kn[0] ? lv_obj_get_style_text_font(DET.kn[0], LV_PART_MAIN) : nullptr;
+  reg_bars(DET_B, DET.chart, DET_W, DET_H, 0x8cc8ff, BAR_MAX);
   for (auto &a : DET.axis) {
-    a = lv_label_create(DET.box);
-    if (f) lv_obj_set_style_text_font(a, f, 0);
-    lv_obj_set_style_text_color(a, C_DIM, 0);
+    a = lv_label_create(DET.karte);
+    lv_obj_add_style(a, ST.neben_15, 0);
     lv_obj_set_style_text_align(a, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_width(a, 44);
+    lv_obj_set_width(a, 48);
     lv_label_set_text(a, "");
     lv_obj_add_flag(a, LV_OBJ_FLAG_HIDDEN);
   }
@@ -1216,6 +1402,13 @@ inline bool apply_detail(const std::string &s) {
   text(DET.title, doc["t"] | "");
   text(DET.sub, doc["s"] | "");
   text(DET.value, doc["v"] | "");
+  // Karte mit Wert und Säulen, darunter Kennzahlen und Knöpfe; ohne Knöpfe bekommen die Säulen den Platz
+  bool knopf = doc["knopf"].as<JsonArray>().size() > 0, kenn = doc["k"].as<JsonArray>().size() > 0;
+  int hoch = 332 - (kenn ? 82 : 0) - (knopf ? 72 : 0);
+  DET_H = std::min(150, hoch - 100);
+  style_num(DET.karte, LV_STYLE_HEIGHT, hoch - 10);
+  style_num(DET.chart, LV_STYLE_HEIGHT, DET_H);
+  lv_obj_update_layout(DET.karte);
   JsonArray b = doc["b"].as<JsonArray>();
   bool chart = b.size() > 0;
   show(DET.chart, chart);
@@ -1227,7 +1420,7 @@ inline bool apply_detail(const std::string &s) {
     show(DET.axis[k], on);
     if (!on) continue;
     text(DET.axis[k], bx[k] | "");
-    lv_obj_set_pos(DET.axis[k], k * every * slot + slot / 2 - 22, lv_obj_get_y(DET.chart) + DET_H + 4);
+    lv_obj_set_pos(DET.axis[k], 18 + k * every * slot + slot / 2 - 24, lv_obj_get_y(DET.chart) + DET_H + 5);
   }
   JsonArray z = doc["z"].as<JsonArray>();
   for (int i = 0; i < 4; i++) {
@@ -1237,6 +1430,8 @@ inline bool apply_detail(const std::string &s) {
   }
   JsonArray k = doc["k"].as<JsonArray>();
   for (int i = 0; i < 3; i++) {
+    show(DET.kb[i], i < (int) k.size());
+    if (DET.kb[i]) lv_obj_set_y(DET.kb[i], 70 + hoch);
     text(DET.kn[i], i < (int) k.size() ? (k[i][0] | "") : "");
     text(DET.kv[i], i < (int) k.size() ? (k[i][1] | "") : "");
   }
@@ -1276,10 +1471,13 @@ inline void apply_einkauf(const std::string &s, lv_obj_t *title, lv_obj_t *none,
     SHOP_Z[i] = on ? (p[i]["ziel"] | "") : "";
     if (!on) continue;
     text(r.icon, icon("circle-outline"));
-    fg(r.icon, C_ACCENT);
+    fg(r.icon, C_DIM);
     text(r.text, p[i]["t"] | "");
     fg(r.text, C_TEXT);
-    text(r.sub, p[i]["s"] | "");
+    const char *sub = p[i]["s"] | "";
+    text(r.sub, sub);
+    show(r.sub, sub[0] != 0);
+    lv_obj_align(r.text, LV_ALIGN_LEFT_MID, 50, sub[0] ? -10 : 0);
   }
   int m = doc["mehr"] | 0;
   char buf[32] = "";
@@ -1404,6 +1602,7 @@ inline bool apply_musik(const std::string &s) {
   fg(MU.icon, MU_FARBE);
   style_color(MU.knopf[1], LV_STYLE_BG_COLOR, MU_FARBE);
   style_color(MU.balken, LV_STYLE_BG_COLOR, MU_FARBE, LV_PART_INDICATOR);
+  fg(MU.play_icon, lv_color_brightness(MU_FARBE) > 110 ? C_BG : C_TEXT);
   text(MU.titel, doc["n"] | "Musik");
   MU_PLAY = doc["play"] | false;
   // Raum und, wenn nichts läuft, der Zustand („Pause“, „bereit“ …)
@@ -1460,11 +1659,348 @@ inline void musik_image_error() {
   show(MU.bild, false);
 }
 
+/** Seite gewischt: den Rest der Berührung verwerfen, sonst löst das Loslassen noch einen Tipp auf der Kachel darunter aus. */
+inline void wisch() {
+  if (lv_indev_t *in = lv_indev_active()) lv_indev_wait_release(in);
+}
+
+// ---------- Säulen für Licht und Rollos (ab 0.16.0): Raumseite und Startseite „Regler“ ----------
+// Ziehen stellt (wert:<ziel>:<0–100> beim Loslassen), Tippen schaltet (<ziel>). Licht füllt sich von unten in Warm; beim
+// Rollo ist der gefüllte Teil das freie Fenster, darüber hängt der Behang.
+struct Saeule {
+  lv_obj_t *box, *bahn, *icon, *name, *wert;
+  std::string ziel;
+  int w, start_x, start_y;
+  bool pos, an, zieht;
+};
+static Saeule SL_START[3], SL_RAUM[4];
+inline void saeule_farben(Saeule &c, int v) {
+  bool dunkel = c.pos ? v < 22 : v > 18;  // liegt das Symbol auf der hellen Fläche?
+  fg(c.icon, dunkel ? C_DARK : C_TEXT);
+}
+inline void saeule_wert(Saeule &c, int v) {
+  char buf[16];
+  if (c.pos) snprintf(buf, sizeof(buf), v <= 0 ? "zu" : v >= 100 ? "offen" : "%d %%", v);
+  else snprintf(buf, sizeof(buf), v <= 0 ? "aus" : "%d %%", v);
+  text(c.wert, buf);
+  lv_bar_set_value(c.bahn, v, LV_ANIM_OFF);
+  saeule_farben(c, v);
+}
+inline void saeule_event(lv_event_t *e) {
+  Saeule &c = *static_cast<Saeule *>(lv_event_get_user_data(e));
+  lv_event_code_t code = lv_event_get_code(e);
+  lv_indev_t *in = lv_indev_active();
+  if (in == nullptr && code != LV_EVENT_PRESS_LOST) return;
+  lv_point_t p = {0, 0};
+  if (in) lv_indev_get_point(in, &p);
+  if (code == LV_EVENT_PRESSED) {
+    c.start_x = p.x;
+    c.start_y = p.y;
+    c.zieht = false;
+  } else if (code == LV_EVENT_PRESSING) {
+    if (c.w < 0) return;
+    int dy = std::abs(p.y - c.start_y);
+    if (!c.zieht && (dy < 10 || dy <= std::abs(p.x - c.start_x))) return;  // quer = Seite wechseln
+    c.zieht = true;
+    lv_area_t a;
+    lv_obj_get_coords(c.bahn, &a);
+    int h = lv_area_get_height(&a);
+    // oben und unten je 10 Pixel Rand, damit 0 und 100 leicht zu treffen sind; Schritte von 5
+    int v = ((int) a.y2 - 10 - (int) p.y) * 100 / std::max(1, h - 20);
+    c.w = (std::max(0, std::min(100, v)) + 2) / 5 * 5;
+    saeule_wert(c, c.w);
+  } else if (code == LV_EVENT_RELEASED || code == LV_EVENT_PRESS_LOST) {
+    if (c.ziel.empty()) return;
+    if (c.zieht) {
+      c.zieht = false;
+      if (TAP) TAP("wert:" + c.ziel + ":" + std::to_string(c.w));
+    } else if (code == LV_EVENT_RELEASED) {
+      text(c.wert, "…");
+      if (TAP) TAP(c.ziel);
+    }
+  }
+}
+inline void reg_saeule(Saeule &c, lv_obj_t *karte, int x, int y, int w, int h) {
+  c = Saeule();
+  c.box = flaeche(karte, x, y, w, h + 50, C_T1, 0);
+  c.bahn = lv_bar_create(c.box);
+  lv_obj_remove_style_all(c.bahn);
+  lv_obj_set_size(c.bahn, w, h);
+  lv_bar_set_range(c.bahn, 0, 100);
+  lv_obj_set_style_radius(c.bahn, 24, 0);
+  lv_obj_set_style_bg_opa(c.bahn, LV_OPA_COVER, 0);
+  lv_obj_set_style_bg_opa(c.bahn, LV_OPA_COVER, LV_PART_INDICATOR);
+  lv_obj_add_flag(c.bahn, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_event_cb(c.bahn, saeule_event, LV_EVENT_ALL, &c);
+  c.icon = schrift(c.bahn, ST.symbol_26, 0, 0, 0);
+  lv_obj_align(c.icon, LV_ALIGN_BOTTOM_MID, 0, -12);
+  c.name = schrift(c.box, ST.text_15, 0, h + 7, w, "", LV_TEXT_ALIGN_CENTER);
+  c.wert = schrift(c.box, ST.neben_15, 0, h + 26, w, "", LV_TEXT_ALIGN_CENTER);
+}
+inline void saeule_zeigen(Saeule &c, JsonVariant o) {
+  bool on = o.is<JsonObject>();
+  show(c.box, on);
+  if (!on) { c.ziel.clear(); return; }
+  std::string ziel = o["ziel"] | "";
+  if (c.zieht && ziel == c.ziel) return;  // wird gerade gezogen
+  c.zieht = false;
+  c.ziel = ziel;
+  c.pos = std::strcmp(o["wa"] | "", "pos") == 0;
+  c.an = o["an"] | false;
+  c.w = o["w"] | -1;
+  int v = c.w >= 0 ? c.w : c.an ? 100 : 0;
+  style_color(c.bahn, LV_STYLE_BG_COLOR, c.pos ? C_BEHANG : C_T2);
+  style_color(c.bahn, LV_STYLE_BG_COLOR, c.pos ? C_FENSTER : C_WARM, LV_PART_INDICATOR);
+  lv_bar_set_value(c.bahn, v, LV_ANIM_OFF);
+  text(c.icon, icon(o["i"]));
+  saeule_farben(c, v);
+  text(c.name, o["n"] | "");
+  text(c.wert, o["v"] | "");
+}
+// Kleine Karten daneben bzw. darunter: Klima des Raums, Szenen, Solar
+struct Karte { lv_obj_t *box, *icon, *name, *wert, *sub; std::string ziel; };
+static Karte RK[3], SK[2];  // Raumseite: Klima, zwei Knöpfe; Startseite: Solar, Klima
+static lv_obj_t *RAUM_FELD = nullptr;
+inline void reg_karte(Karte &k, lv_obj_t *p, int x, int y, int w, int h) {
+  k = Karte();
+  k.box = flaeche(p, x, y, w, h, C_T1, 24, true);
+  k.icon = schrift(k.box, ST.symbol_22, 14, 13, 0);
+  k.name = schrift(k.box, ST.neben_15, 44, 14, w - 56);
+  k.wert = schrift(k.box, ST.wert_22, 16, 37, w - 28);
+  k.sub = schrift(k.box, ST.neben_15, 16, 66, w - 28);
+  lv_obj_add_event_cb(k.box, [](lv_event_t *e) {
+    const std::string &z = static_cast<Karte *>(lv_event_get_user_data(e))->ziel;
+    if (TAP && !z.empty()) TAP(z);
+  }, LV_EVENT_CLICKED, &k);
+}
+inline void karte(Karte &k, const char *ic, lv_color_t f, const char *name, const char *wert, const char *sub, const char *ziel) {
+  text(k.icon, icon(ic));
+  fg(k.icon, f);
+  text(k.name, name);
+  text(k.wert, wert);
+  text(k.sub, sub);
+  k.ziel = ziel;
+}
+/** Säulen und Karten anlegen: feld = Fläche der Raumseite, start = Fläche der Startseite */
+inline void reg_raum(lv_obj_t *feld, lv_obj_t *start) {
+  RAUM_FELD = feld;
+  START_RAUM = start;
+  lv_obj_t *k = flaeche(feld, 14, 6, 452, 232, C_T1, 24);
+  for (int i = 0; i < 4; i++) reg_saeule(SL_RAUM[i], k, 14 + i * 108, 14, 100, 158);
+  for (int i = 0; i < 3; i++) reg_karte(RK[i], feld, 14 + i * 154, 248, 144, 92);
+  k = flaeche(start, 14, 0, 300, 212, C_T1, 24);
+  for (int i = 0; i < 3; i++) reg_saeule(SL_START[i], k, 12 + i * 96, 12, 84, 144);
+  for (int i = 0; i < 2; i++) reg_karte(SK[i], start, 324, i * 111, 142, 101);
+}
+/** Startseite „Regler“: Karte Solar aus dem Bereich energie */
+inline void start_solar(const std::string &s) {
+  JsonDocument doc;
+  if (!parse(s, doc)) return;
+  const char *akku = doc["akku"] | "";
+  std::string sub = akku[0] ? std::string("Akku ") + akku : std::string("Haus ") + (doc["haus"] | "–");
+  karte(SK[0], "solar-power-variant", C_WARM, "Solar", doc["pv"] | "–", sub.c_str(), "detail:pv");
+}
+/** raum: {n, s: [{i, n, v, w, wa, an, ziel}], klima: {t, s, ziel}, k: [{i, n, s, ziel}]} | null */
+inline void apply_raum(const std::string &s) {
+  JsonDocument doc;
+  RAUM_DA = parse(s, doc) && doc.is<JsonObject>();
+  show(RAUM_FELD, RAUM_DA);
+  JsonArray a = doc["s"].as<JsonArray>(), kn = doc["k"].as<JsonArray>();
+  for (int i = 0; i < 4; i++) saeule_zeigen(SL_RAUM[i], i < (int) a.size() ? JsonVariant(a[i]) : JsonVariant());
+  for (int i = 0; i < 3; i++) saeule_zeigen(SL_START[i], i < (int) a.size() ? JsonVariant(a[i]) : JsonVariant());
+  JsonObject t = doc["klima"];
+  show(RK[0].box, !t.isNull());
+  show(SK[1].box, !t.isNull());
+  if (!t.isNull()) {
+    karte(RK[0], "thermometer", C_HEAT, "Klima", t["t"] | "", t["s"] | "", t["ziel"] | "");
+    karte(SK[1], "thermometer", C_HEAT, "Raum", t["t"] | "", t["s"] | "", t["ziel"] | "");
+  }
+  for (int i = 0; i < 2; i++) {
+    bool on = i < (int) kn.size();
+    show(RK[1 + i].box, on);
+    if (on) karte(RK[1 + i], kn[i]["i"] | "star", C_WARM, kn[i]["s"] | "", kn[i]["n"] | "", "", kn[i]["ziel"] | "");
+  }
+  // Auf der Raumseite ersetzen die Säulen die Kacheln der ersten eigenen Seite
+  if (RAUM_DA) show(EP[0].empty, false);
+  start_zeigen();
+}
+
+// ---------- Drehregler für die Solltemperatur (ab 0.16.0): Bereich thermostat, Karte über der Seite ----------
+struct Thermo {
+  lv_obj_t *box, *titel, *bogen, *soll, *ist;
+  lv_obj_t *fakt[4], *f_icon[4], *f_wert[4], *f_name[4];
+};
+static Thermo TH;
+static int TH_N = 0, TH_SOLL = 0, TH_MIN = 50, TH_MAX = 300, TH_STEP = 5;
+static std::string TH_RAUM, TH_VERLAUF;
+static uint32_t TH_RUHE = 0;       // bis dahin gilt der hier gestellte Wert, nicht der (ältere) der Integration
+static lv_timer_t *TH_TIMER = nullptr;  // − / + sammeln, dann einmal schicken
+inline bool thermo_on() { return TH.box && !lv_obj_has_flag(TH.box, LV_OBJ_FLAG_HIDDEN); }
+inline void thermo_send() {
+  if (TH_RAUM.empty() || !TAP) return;
+  TH_RUHE = lv_tick_get() + 4000;
+  TAP("soll:" + TH_RAUM + ":" + std::to_string(TH_SOLL));
+}
+inline void thermo_hide() {
+  if (TH_TIMER && !lv_timer_get_paused(TH_TIMER)) {  // noch nicht geschickte Schritte nicht verlieren
+    lv_timer_pause(TH_TIMER);
+    thermo_send();
+  }
+  show(TH.box, false);
+}
+inline void thermo_wert(int v, bool bogen) {
+  TH_SOLL = std::max(TH_MIN, std::min(TH_MAX, v));
+  char buf[16];
+  snprintf(buf, sizeof(buf), "%d,%d°", TH_SOLL / 10, TH_SOLL % 10);
+  text(TH.soll, buf);
+  if (bogen) lv_arc_set_value(TH.bogen, TH_SOLL);
+}
+/** Knopf − bzw. +: einen Schritt des Thermostats weiter; geschickt wird 0,8 s nach dem letzten Tipp */
+inline void thermo_schritt(int richtung) {
+  thermo_wert(TH_SOLL + richtung * TH_STEP, true);
+  if (TH_TIMER == nullptr)
+    TH_TIMER = lv_timer_create([](lv_timer_t *t) { lv_timer_pause(t); thermo_send(); }, 800, nullptr);
+  lv_timer_reset(TH_TIMER);
+  lv_timer_resume(TH_TIMER);
+}
+/** Bogen gezogen: auf die Schritte des Thermostats runden */
+inline void thermo_zieht(int v) {
+  if (std::abs(v - TH_SOLL) * 2 < TH_STEP) return;
+  thermo_wert((v + TH_STEP / 2) / TH_STEP * TH_STEP, false);
+}
+inline void thermo_los() {
+  if (TH_TIMER) lv_timer_pause(TH_TIMER);
+  lv_arc_set_value(TH.bogen, TH_SOLL);
+  thermo_send();
+}
+/** thermostat: {n, r, t, ist, soll, min, max, step, heizt, w: [[Symbol, Farbe, Wert, Name]], verlauf} | null. true = neu geöffnet */
+inline bool apply_thermo(const std::string &s) {
+  JsonDocument doc;
+  if (!parse(s, doc) || !doc.is<JsonObject>()) {
+    show(TH.box, false);
+    return false;
+  }
+  int n = doc["n"] | 0;
+  bool neu = n != TH_N;
+  TH_N = n;
+  if (!neu && !thermo_on()) return false;  // geschlossen: nicht von selbst wieder öffnen
+  TH_RAUM = doc["r"] | "";
+  TH_VERLAUF = doc["verlauf"] | "";
+  TH_MIN = doc["min"] | 50;
+  TH_MAX = std::max(TH_MIN + 10, (int) (doc["max"] | 300));
+  TH_STEP = std::max(1, (int) (doc["step"] | 5));
+  text(TH.titel, doc["t"] | "");
+  text(TH.ist, doc["ist"] | "");
+  fg(TH.ist, (doc["heizt"] | false) ? C_HEAT : C_DIM);
+  bool gestellt = (int32_t) (TH_RUHE - lv_tick_get()) > 0 || lv_obj_has_state(TH.bogen, LV_STATE_PRESSED) || (TH_TIMER && !lv_timer_get_paused(TH_TIMER));
+  if (neu || !gestellt) {
+    lv_arc_set_range(TH.bogen, TH_MIN, TH_MAX);
+    thermo_wert(doc["soll"] | 200, true);
+  }
+  JsonArray w = doc["w"].as<JsonArray>();
+  for (int i = 0; i < 4; i++) {
+    bool on = i < (int) w.size();
+    show(TH.fakt[i], on);
+    if (!on) continue;
+    text(TH.f_icon[i], icon(w[i][0]));
+    fg(TH.f_icon[i], color(w[i][1], C_DIM));
+    text(TH.f_wert[i], w[i][2] | "");
+    text(TH.f_name[i], w[i][3] | "");
+  }
+  show(TH.box, true);
+  return neu;
+}
+
+// ---------- Seite „Laden“ (ab 0.16.0): Wallbox mit Ladestand, Abfahrt, Strompreis je Stunde und Lademodus ----------
+struct Laden {
+  lv_obj_t *feld, *leer, *st_icon, *st, *ring, *soc, *ziel, *p, *ab, *ab_s, *pr_t, *pr_v, *pr, *modi, *g_icon, *g, *g_s;
+  lv_obj_t *mb[5], *ml[5];
+};
+static Laden LA;
+static Bars LA_B;
+static std::string LA_MODUS[5];  // Option je Knopf
+static const int LA_W = 194, LA_H = 34, LA_N = 16;
+inline void reg_laden() {
+  reg_bars(LA_B, LA.pr, LA_W, LA_H, 0x30333f, LA_N);
+  for (int i = 0; i < 5; i++) {
+    LA.mb[i] = flaeche(LA.modi, 4, 4, 80, 46, C_T1, 23, true);
+    LA.ml[i] = schrift(LA.mb[i], ST.text_15, 0, 0, 72, "", LV_TEXT_ALIGN_CENTER);
+    lv_obj_align(LA.ml[i], LV_ALIGN_CENTER, 0, 0);
+    lv_obj_add_event_cb(LA.mb[i], [](lv_event_t *e) {
+      const std::string &o = *static_cast<std::string *>(lv_event_get_user_data(e));
+      if (TAP && !o.empty()) TAP("laden:modus:" + o);
+    }, LV_EVENT_CLICKED, &LA_MODUS[i]);
+  }
+}
+/** laden: siehe DISPLAY_PROTOKOLL.md; {leer} ohne Wallbox, null ohne die Seite */
+inline void apply_laden(const std::string &s) {
+  JsonDocument doc;
+  if (!parse(s, doc) || !doc.is<JsonObject>()) return;
+  const char *leer = doc["leer"] | "";
+  show(LA.feld, leer[0] == 0);
+  show(LA.leer, leer[0] != 0);
+  text(LA.leer, leer);
+  if (leer[0]) { text(LA.st, ""); show(LA.st_icon, false); return; }
+  lv_color_t f = color(doc["f"], C_OK);
+  show(LA.st_icon, true);
+  fg(LA.st_icon, f);
+  text(LA.st, doc["st"] | "");
+  fg(LA.st, f);
+  int soc = doc["soc"] | -1;
+  const char *p = doc["p"] | "", *name = doc["auto"] | "";
+  char buf[16];
+  snprintf(buf, sizeof(buf), soc >= 0 ? "%d %%" : "–", soc);
+  lv_arc_set_value(LA.ring, std::max(0, soc));
+  text(LA.soc, buf);
+  const char *ziel = doc["ziel"] | "";
+  text(LA.ziel, ziel[0] ? ziel : soc < 0 ? "Ladestand" : "");
+  text(LA.p, p[0] ? p : name);
+  fg(LA.p, p[0] ? C_HEAT : C_DIM);
+  const char *ab = doc["ab"] | "";
+  text(LA.ab, ab[0] ? ab : "nicht geplant");
+  text(LA.ab_s, doc["ab_s"] | "");
+  fg(LA.ab_s, color(doc["ab_f"], C_DIM));
+  text(LA.pr_t, doc["pr_t"] | "");
+  text(LA.pr_v, doc["pr_v"] | "");
+  JsonArray pr = doc["pr"].as<JsonArray>(), an = doc["pr_an"].as<JsonArray>();
+  int von = an[0] | -1, bis = an[1] | -1, slot = LA_W / LA_N;
+  for (int i = 0; i < LA_N; i++) {
+    int v = i < (int) pr.size() ? (pr[i] | -1) : -1;
+    show(LA_B.bar[i], v >= 0);
+    if (v < 0) continue;
+    int h = std::max(6, std::min(100, v) * LA_H / 100);
+    lv_obj_set_size(LA_B.bar[i], slot - 2, h);
+    lv_obj_set_pos(LA_B.bar[i], i * slot, LA_H - h);
+    style_color(LA_B.bar[i], LV_STYLE_BG_COLOR, von >= 0 && i >= von && i <= bis ? C_HEAT : C_T3);
+  }
+  JsonArray m = doc["modi"].as<JsonArray>();
+  std::string modus = doc["modus"] | "";
+  int n = std::min(5, (int) m.size()), w = n ? (444 - 4 * (n - 1)) / n : 80;
+  show(LA.modi, n > 0);
+  for (int i = 0; i < 5; i++) {
+    show(LA.mb[i], i < n);
+    LA_MODUS[i] = i < n ? (m[i][0] | "") : "";
+    if (i >= n) continue;
+    bool on = LA_MODUS[i] == modus;
+    lv_obj_set_pos(LA.mb[i], 4 + i * (w + 4), 4);
+    lv_obj_set_width(LA.mb[i], w);
+    lv_obj_set_width(LA.ml[i], w - 8);
+    style_color(LA.mb[i], LV_STYLE_BG_COLOR, on ? C_TEXT : C_T1);
+    text(LA.ml[i], m[i][1] | "");
+    fg(LA.ml[i], on ? C_BG : C_TEXT);
+  }
+  const char *g = doc["g"] | "";
+  show(LA.g_icon, g[0] != 0);
+  text(LA.g, g);
+  text(LA.g_s, doc["g_s"] | "");
+}
+
 // Nach 2 Minuten ohne Berührung zurück zur Startseite (ab 0.12.0); Detailansicht schließen
 static const uint32_t HOME_MS = 120000;
 inline bool home_due(lv_obj_t *start_screen) {
   if (lv_display_get_inactive_time(nullptr) < HOME_MS) return false;
   if (detail_on()) detail_hide();
+  thermo_hide();
   return lv_screen_active() != start_screen;
 }
 
