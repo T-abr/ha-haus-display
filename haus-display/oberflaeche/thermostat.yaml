@@ -1,0 +1,280 @@
+# Haus Display – Obere Ebene: Drehregler für die Solltemperatur (ab 0.16.0, Bereich `thermostat`). Ein Tipp auf einen Raum mit
+# Thermostat schickt thermo:<bereich>, die Integration antwortet mit dieser Karte. Bogen ziehen oder − / +; geschickt wird
+# beim Loslassen bzw. 0,8 s nach dem letzten Tipp (soll:<bereich>:<zehntel>). Ein Tipp auf die Werte rechts zeigt den Verlauf.
+# Teil von haus-display/basis.yaml (ESPHome-Paket).
+lvgl:
+  top_layer:
+    widgets:
+      - obj:
+          id: th
+          x: 0
+          y: 0
+          width: 480
+          height: 408
+          styles: deckblatt
+          scrollable: false
+          hidden: true
+          clickable: true
+          widgets:
+            - label:
+                id: th_titel
+                x: 20
+                y: 11
+                width: 380
+                long_mode: DOT
+                styles: titel_34
+                text: ""
+            - button:
+                align: TOP_RIGHT
+                x: -14
+                y: 14
+                width: 48
+                height: 48
+                styles: karte2
+                on_click:
+                  - lambda: hd::thermo_hide();
+                  - script.execute:
+                      id: haus_tippen
+                      ziel: "thermo:zu"
+                radius: 24
+                pressed:
+                  bg_color: 0x30333f
+                widgets:
+                  - label:
+                      align: CENTER
+                      styles: symbol_26
+                      text: "\U000F0156"
+            - obj:
+                x: 14
+                y: 76
+                width: 304
+                height: 322
+                styles: karte
+                scrollable: false
+                clickable: false
+                widgets:
+                  - arc:
+                      id: th_bogen
+                      x: 26
+                      y: 16
+                      width: 252
+                      height: 252
+                      min_value: 50
+                      max_value: 300
+                      value: 200
+                      start_angle: 135
+                      end_angle: 45
+                      adjustable: true
+                      arc_width: 18
+                      arc_color: 0x30333f
+                      arc_rounded: true
+                      bg_opa: TRANSP
+                      border_width: 0
+                      pad_all: 6
+                      indicator:
+                        arc_color: 0xff9d66
+                        arc_width: 18
+                        arc_rounded: true
+                      knob:
+                        bg_color: 0xffffff
+                        bg_opa: COVER
+                        pad_all: 5
+                        radius: 14
+                      on_value:
+                        - lambda: hd::thermo_zieht((int) x);
+                      on_release:
+                        - lambda: hd::thermo_los();
+                  - label:
+                      id: th_soll
+                      x: 26
+                      y: 86
+                      width: 252
+                      long_mode: CLIP
+                      text_align: CENTER
+                      styles: soll_64
+                      text: ""
+                  - label:
+                      id: th_ist
+                      x: 26
+                      y: 166
+                      width: 252
+                      long_mode: DOT
+                      text_align: CENTER
+                      styles: neben_17
+                      text: ""
+                  - button:
+                      x: 84
+                      y: 246
+                      width: 60
+                      height: 60
+                      styles: knopf
+                      on_click:
+                        - lambda: hd::thermo_schritt(-1);
+                      radius: 30
+                      widgets:
+                        - label:
+                            align: CENTER
+                            styles: symbol_26
+                            text: "\U000F0374"
+                  - button:
+                      x: 160
+                      y: 246
+                      width: 60
+                      height: 60
+                      styles: knopf
+                      on_click:
+                        - lambda: hd::thermo_schritt(1);
+                      radius: 30
+                      widgets:
+                        - label:
+                            align: CENTER
+                            styles: symbol_26
+                            text: "\U000F0415"
+            - obj:
+                id: th_f0
+                x: 328
+                y: 76
+                width: 138
+                height: 70
+                styles: karte
+                scrollable: false
+                radius: 22
+                hidden: true
+                on_click:
+                  - lambda: if (!hd::TH_VERLAUF.empty()) id(haus_tippen).execute(hd::TH_VERLAUF);
+                pressed:
+                  bg_color: 0x22232e
+                widgets:
+                  - label:
+                      id: th_f0_i
+                      align: LEFT_MID
+                      x: 14
+                      styles: symbol_26
+                      text: ""
+                  - label:
+                      id: th_f0_w
+                      x: 50
+                      y: 13
+                      width: 82
+                      long_mode: DOT
+                      styles: text_17
+                      text: ""
+                  - label:
+                      id: th_f0_n
+                      x: 50
+                      y: 36
+                      width: 82
+                      long_mode: DOT
+                      styles: neben_15
+                      text: ""
+            - obj:
+                id: th_f1
+                x: 328
+                y: 160
+                width: 138
+                height: 70
+                styles: karte
+                scrollable: false
+                radius: 22
+                hidden: true
+                on_click:
+                  - lambda: if (!hd::TH_VERLAUF.empty()) id(haus_tippen).execute(hd::TH_VERLAUF);
+                pressed:
+                  bg_color: 0x22232e
+                widgets:
+                  - label:
+                      id: th_f1_i
+                      align: LEFT_MID
+                      x: 14
+                      styles: symbol_26
+                      text: ""
+                  - label:
+                      id: th_f1_w
+                      x: 50
+                      y: 13
+                      width: 82
+                      long_mode: DOT
+                      styles: text_17
+                      text: ""
+                  - label:
+                      id: th_f1_n
+                      x: 50
+                      y: 36
+                      width: 82
+                      long_mode: DOT
+                      styles: neben_15
+                      text: ""
+            - obj:
+                id: th_f2
+                x: 328
+                y: 244
+                width: 138
+                height: 70
+                styles: karte
+                scrollable: false
+                radius: 22
+                hidden: true
+                on_click:
+                  - lambda: if (!hd::TH_VERLAUF.empty()) id(haus_tippen).execute(hd::TH_VERLAUF);
+                pressed:
+                  bg_color: 0x22232e
+                widgets:
+                  - label:
+                      id: th_f2_i
+                      align: LEFT_MID
+                      x: 14
+                      styles: symbol_26
+                      text: ""
+                  - label:
+                      id: th_f2_w
+                      x: 50
+                      y: 13
+                      width: 82
+                      long_mode: DOT
+                      styles: text_17
+                      text: ""
+                  - label:
+                      id: th_f2_n
+                      x: 50
+                      y: 36
+                      width: 82
+                      long_mode: DOT
+                      styles: neben_15
+                      text: ""
+            - obj:
+                id: th_f3
+                x: 328
+                y: 328
+                width: 138
+                height: 70
+                styles: karte
+                scrollable: false
+                radius: 22
+                hidden: true
+                on_click:
+                  - lambda: if (!hd::TH_VERLAUF.empty()) id(haus_tippen).execute(hd::TH_VERLAUF);
+                pressed:
+                  bg_color: 0x22232e
+                widgets:
+                  - label:
+                      id: th_f3_i
+                      align: LEFT_MID
+                      x: 14
+                      styles: symbol_26
+                      text: ""
+                  - label:
+                      id: th_f3_w
+                      x: 50
+                      y: 13
+                      width: 82
+                      long_mode: DOT
+                      styles: text_17
+                      text: ""
+                  - label:
+                      id: th_f3_n
+                      x: 50
+                      y: 36
+                      width: 82
+                      long_mode: DOT
+                      styles: neben_15
+                      text: ""

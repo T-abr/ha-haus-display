@@ -1,18 +1,18 @@
 # Haus Display – Seite Wetter (ab 0.11.0): Temperatur, Regen und PV-Prognose der nächsten 12 Stunden als kleine Kurven.
-# Teil von haus-display/basis.yaml (ESPHome-Paket). Inhalte: Bereich „wetter“ (DISPLAY_PROTOKOLL.md), gezeichnet von
-# hd::apply_wetter; die Säulen legt hd::reg_bars beim Start an (grundlagen.yaml).
+# Inhalte: Bereich „wetter“ (DISPLAY_PROTOKOLL.md), gezeichnet von hd::apply_wetter; die Säulen legt hd::reg_bars beim Start an.
+# Teil von haus-display/basis.yaml (ESPHome-Paket).
 lvgl:
   pages:
-    # ---------- Wetter ----------
     - id: seite_wetter
       styles: seite
       scrollable: false
-      # Wischen: nächste bzw. vorige Seite im Dock (ausgeblendete Seiten überspringt haus_seiten)
       on_swipe_left:
+        - lambda: hd::wisch();
         - lvgl.page.next:
             animation: MOVE_LEFT
             time: 200ms
       on_swipe_right:
+        - lambda: hd::wisch();
         - lvgl.page.previous:
             animation: MOVE_RIGHT
             time: 200ms
@@ -20,158 +20,224 @@ lvgl:
         - lambda: hd::dock(8);
       widgets:
         - label:
-            id: wx_icon
-            x: 18
-            y: 14
-            styles: symbol_24
-            text_color: 0xffc457
-            text: "\U000F0595"
-        - label:
-            x: 48
-            y: 14
-            styles: wert_22
-            text: "Wetter"
-        - label:
-            id: wx_jetzt
-            align: TOP_RIGHT
-            x: -16
-            y: 18
-            width: 240
-            long_mode: DOT
-            text_align: RIGHT
-            styles: text_16
-            text: ""
-        - label:
-            id: wx_keine
-            x: 14
-            y: 180
-            styles: neben_15
-            hidden: true
-            text: "Keine stündliche Vorhersage"
-        # Temperatur (Linie)
-        - label:
-            x: 14
-            y: 60
-            styles: neben_13
-            text: "Temperatur"
-        - label:
-            id: wx_t_v
-            align: TOP_RIGHT
-            x: -14
-            y: 58
-            styles: text_15
-            text: ""
+            x: 20
+            y: 11
+            styles: titel_34
+            text: Wetter
         - obj:
-            id: wx_t_box
-            x: 14
-            y: 80
-            width: 452
-            height: 76
-            styles: kurve
-            clickable: false
+            align: TOP_RIGHT
+            x: -20
+            y: 14
+            width: SIZE_CONTENT
+            height: 38
+            styles: leer
             scrollable: false
+            clickable: false
+            layout:
+              type: flex
+              flex_flow: ROW
+              flex_align_main: END
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
+              pad_column: 8
             widgets:
-              - line:
-                  id: wx_t_line
-                  x: 0
-                  y: 0
-                  hidden: true
-                  line_width: 3
-                  line_color: 0xff8a3d
-                  line_rounded: true
-                  points:
-                    - 0, 0
-                    - 1, 0
-        # Regen (Säulen)
-        - label:
-            x: 14
-            y: 170
-            styles: neben_13
-            text: "Regen"
-        - label:
-            id: wx_r_v
-            align: TOP_RIGHT
-            x: -14
-            y: 168
-            styles: text_15
-            text: ""
+              - label:
+                  id: wx_icon
+                  styles: symbol_26
+                  text_color: 0xffc95c
+                  text: "\U000F0595"
+              - label:
+                  id: wx_jetzt
+                  styles: text_17
+                  text: ""
         - obj:
-            id: wx_r_box
             x: 14
-            y: 192
+            y: 66
             width: 452
-            height: 52
-            styles: kurve
-            clickable: false
+            height: 112
+            styles: karte
             scrollable: false
-        # PV-Prognose (Säulen)
-        - label:
-            x: 14
-            y: 258
-            styles: neben_13
-            text: "PV-Prognose"
-        - label:
-            id: wx_p_v
-            align: TOP_RIGHT
-            x: -14
-            y: 256
-            styles: text_15
-            text: ""
-        - obj:
-            id: wx_p_box
-            x: 14
-            y: 280
-            width: 452
-            height: 76
-            styles: kurve
             clickable: false
-            scrollable: false
-        # Stunden (jede zweite), mittig unter ihrer Säule: Breite 452 / 12 = 37 je Stunde
+            widgets:
+              - label:
+                  x: 16
+                  y: 11
+                  styles: symbol_22
+                  text_color: 0xff9d66
+                  text: "\U000F050F"
+              - label:
+                  x: 47
+                  y: 12
+                  styles: neben_15
+                  text: Temperatur
+              - label:
+                  id: wx_t_v
+                  align: TOP_RIGHT
+                  x: -16
+                  y: 10
+                  width: 220
+                  long_mode: DOT
+                  text_align: RIGHT
+                  styles: text_17
+                  text: ""
+              - obj:
+                  id: wx_t_box
+                  x: 16
+                  y: 42
+                  width: 420
+                  height: 60
+                  styles: leer
+                  scrollable: false
+                  clickable: false
+                  widgets:
+                    - line:
+                        id: wx_t_line
+                        x: 0
+                        y: 0
+                        hidden: true
+                        line_width: 3
+                        line_color: 0xff9d66
+                        line_rounded: true
+                        points:
+                          - 0, 0
+                          - 1, 0
         - label:
             id: wx_h0
-            x: 18
-            y: 362
-            width: 30
+            x: 24
+            y: 180
+            width: 47
+            long_mode: DOT
             text_align: CENTER
-            styles: neben_13
+            styles: neben_15
             text: ""
         - label:
             id: wx_h1
-            x: 92
-            y: 362
-            width: 30
+            x: 94
+            y: 180
+            width: 47
+            long_mode: DOT
             text_align: CENTER
-            styles: neben_13
+            styles: neben_15
             text: ""
         - label:
             id: wx_h2
-            x: 166
-            y: 362
-            width: 30
+            x: 164
+            y: 180
+            width: 47
+            long_mode: DOT
             text_align: CENTER
-            styles: neben_13
+            styles: neben_15
             text: ""
         - label:
             id: wx_h3
-            x: 240
-            y: 362
-            width: 30
+            x: 234
+            y: 180
+            width: 47
+            long_mode: DOT
             text_align: CENTER
-            styles: neben_13
+            styles: neben_15
             text: ""
         - label:
             id: wx_h4
-            x: 314
-            y: 362
-            width: 30
+            x: 304
+            y: 180
+            width: 47
+            long_mode: DOT
             text_align: CENTER
-            styles: neben_13
+            styles: neben_15
             text: ""
         - label:
             id: wx_h5
-            x: 388
-            y: 362
-            width: 30
+            x: 374
+            y: 180
+            width: 47
+            long_mode: DOT
             text_align: CENTER
-            styles: neben_13
+            styles: neben_15
             text: ""
+        - obj:
+            x: 14
+            y: 202
+            width: 452
+            height: 94
+            styles: karte
+            scrollable: false
+            clickable: false
+            widgets:
+              - label:
+                  x: 16
+                  y: 11
+                  styles: symbol_22
+                  text_color: 0x8cc8ff
+                  text: "\U000F058C"
+              - label:
+                  x: 47
+                  y: 12
+                  styles: neben_15
+                  text: Regen
+              - label:
+                  id: wx_r_v
+                  align: TOP_RIGHT
+                  x: -16
+                  y: 10
+                  width: 220
+                  long_mode: DOT
+                  text_align: RIGHT
+                  styles: text_17
+                  text: ""
+              - obj:
+                  id: wx_r_box
+                  x: 16
+                  y: 38
+                  width: 420
+                  height: 46
+                  styles: leer
+                  scrollable: false
+                  clickable: false
+        - obj:
+            x: 14
+            y: 306
+            width: 452
+            height: 94
+            styles: karte
+            scrollable: false
+            clickable: false
+            widgets:
+              - label:
+                  x: 16
+                  y: 11
+                  styles: symbol_22
+                  text_color: 0xffc95c
+                  text: "\U000F1A73"
+              - label:
+                  x: 47
+                  y: 12
+                  styles: neben_15
+                  text: PV-Prognose
+              - label:
+                  id: wx_p_v
+                  align: TOP_RIGHT
+                  x: -16
+                  y: 10
+                  width: 220
+                  long_mode: DOT
+                  text_align: RIGHT
+                  styles: text_17
+                  text: ""
+              - obj:
+                  id: wx_p_box
+                  x: 16
+                  y: 38
+                  width: 420
+                  height: 46
+                  styles: leer
+                  scrollable: false
+                  clickable: false
+        - label:
+            id: wx_keine
+            align: TOP_LEFT
+            x: 20
+            y: 48
+            styles: neben_15
+            hidden: true
+            text: Keine stündliche Vorhersage

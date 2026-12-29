@@ -1,322 +1,348 @@
-# Haus Display – Seite Gute Nacht.
+# Haus Display – Seite Gute Nacht (Check vor „Nacht“ und „Abwesend“). Das Dock ist hier ausgeblendet, unten stehen die Knöpfe.
 # Teil von haus-display/basis.yaml (ESPHome-Paket).
 lvgl:
   pages:
-    # ---------- Gute Nacht ----------
     - id: seite_gute_nacht
       styles: seite
       scrollable: false
       on_load:
-        - lambda: hd::dock(0);
+        - lambda: |-
+            hd::dock(0);
+            hd::show(hd::O(id(dock)), false);
+      on_unload:
+        - lambda: hd::show(hd::O(id(dock)), true);
       widgets:
-        - obj:
-            x: 16
+        - label:
+            x: 20
+            y: 11
+            styles: titel_34
+            text: Gute Nacht
+        - label:
+            id: gn_sub
+            x: 212
+            y: 24
+            width: 196
+            long_mode: DOT
+            styles: neben_15
+            text: ""
+        - button:
+            align: TOP_RIGHT
+            x: -14
             y: 14
-            width: 44
-            height: 44
-            styles: symbolfeld
-            scrollable: false
+            width: 48
+            height: 48
+            styles: karte2
+            on_click:
+              - lambda: hd::PENDING_MODE.clear();
+              - lvgl.page.show: seite_start
+            radius: 24
+            pressed:
+              bg_color: 0x30333f
             widgets:
               - label:
                   align: CENTER
-                  styles: symbol_24
-                  text_color: 0xffc457
-                  text: "\U000F0594"
-        - label:
-            x: 72
-            y: 12
-            styles: wert_22
-            text: "Gute Nacht"
-        - label:
-            id: gn_sub
-            x: 72
-            y: 40
-            styles: neben_15
-            text: ""
+                  styles: symbol_26
+                  text: "\U000F0156"
         - obj:
             id: gn0
             x: 14
-            y: 86
+            y: 70
             width: 452
-            height: 46
-            styles: zeile
+            height: 56
+            styles: karte
             scrollable: false
+            clickable: false
             hidden: true
             widgets:
               - label:
                   id: gn0_icon
-                  x: 0
                   align: LEFT_MID
-                  styles: symbol_20
-                  text_color: 0xffc457
+                  x: 18
+                  styles: symbol_26
+                  text_color: 0xffc95c
                   text: "?"
               - label:
                   id: gn0_name
-                  x: 30
-                  y: -1
-                  width: 290
+                  x: 57
+                  y: 7
+                  width: 260
                   long_mode: DOT
-                  styles: text_16
+                  styles: text_17
                   text: ""
               - label:
                   id: gn0_sub
-                  x: 30
-                  y: 19
-                  width: 290
+                  x: 57
+                  y: 30
+                  width: 260
                   long_mode: DOT
-                  styles: neben_13
+                  styles: neben_15
                   text: ""
               - button:
                   id: gn0_btn
                   align: RIGHT_MID
-                  height: 32
+                  x: -6
+                  width: SIZE_CONTENT
+                  height: 44
                   styles: knopf
+                  radius: 22
+                  pad_left: 18
+                  pad_right: 18
+                  on_click:
+                    - lambda: if (!hd::GN_TARGET[0].empty()) id(haus_tippen).execute(hd::GN_TARGET[0]);
                   widgets:
                     - label:
                         id: gn0_btn_label
                         align: CENTER
-                        styles: text_15
+                        styles: text_17
                         text: ""
-                  on_click:
-                    - lambda: if (!hd::GN_TARGET[0].empty()) id(haus_tippen).execute(hd::GN_TARGET[0]);
         - obj:
             id: gn1
             x: 14
-            y: 136
+            y: 132
             width: 452
-            height: 46
-            styles: zeile
+            height: 56
+            styles: karte
             scrollable: false
+            clickable: false
             hidden: true
             widgets:
               - label:
                   id: gn1_icon
-                  x: 0
                   align: LEFT_MID
-                  styles: symbol_20
-                  text_color: 0xffc457
+                  x: 18
+                  styles: symbol_26
+                  text_color: 0xffc95c
                   text: "?"
               - label:
                   id: gn1_name
-                  x: 30
-                  y: -1
-                  width: 290
+                  x: 57
+                  y: 7
+                  width: 260
                   long_mode: DOT
-                  styles: text_16
+                  styles: text_17
                   text: ""
               - label:
                   id: gn1_sub
-                  x: 30
-                  y: 19
-                  width: 290
+                  x: 57
+                  y: 30
+                  width: 260
                   long_mode: DOT
-                  styles: neben_13
+                  styles: neben_15
                   text: ""
               - button:
                   id: gn1_btn
                   align: RIGHT_MID
-                  height: 32
+                  x: -6
+                  width: SIZE_CONTENT
+                  height: 44
                   styles: knopf
+                  radius: 22
+                  pad_left: 18
+                  pad_right: 18
+                  on_click:
+                    - lambda: if (!hd::GN_TARGET[1].empty()) id(haus_tippen).execute(hd::GN_TARGET[1]);
                   widgets:
                     - label:
                         id: gn1_btn_label
                         align: CENTER
-                        styles: text_15
+                        styles: text_17
                         text: ""
-                  on_click:
-                    - lambda: if (!hd::GN_TARGET[1].empty()) id(haus_tippen).execute(hd::GN_TARGET[1]);
         - obj:
             id: gn2
             x: 14
-            y: 186
+            y: 194
             width: 452
-            height: 46
-            styles: zeile
+            height: 56
+            styles: karte
             scrollable: false
+            clickable: false
             hidden: true
             widgets:
               - label:
                   id: gn2_icon
-                  x: 0
                   align: LEFT_MID
-                  styles: symbol_20
-                  text_color: 0xffc457
+                  x: 18
+                  styles: symbol_26
+                  text_color: 0xffc95c
                   text: "?"
               - label:
                   id: gn2_name
-                  x: 30
-                  y: -1
-                  width: 290
+                  x: 57
+                  y: 7
+                  width: 260
                   long_mode: DOT
-                  styles: text_16
+                  styles: text_17
                   text: ""
               - label:
                   id: gn2_sub
-                  x: 30
-                  y: 19
-                  width: 290
+                  x: 57
+                  y: 30
+                  width: 260
                   long_mode: DOT
-                  styles: neben_13
+                  styles: neben_15
                   text: ""
               - button:
                   id: gn2_btn
                   align: RIGHT_MID
-                  height: 32
+                  x: -6
+                  width: SIZE_CONTENT
+                  height: 44
                   styles: knopf
+                  radius: 22
+                  pad_left: 18
+                  pad_right: 18
+                  on_click:
+                    - lambda: if (!hd::GN_TARGET[2].empty()) id(haus_tippen).execute(hd::GN_TARGET[2]);
                   widgets:
                     - label:
                         id: gn2_btn_label
                         align: CENTER
-                        styles: text_15
+                        styles: text_17
                         text: ""
-                  on_click:
-                    - lambda: if (!hd::GN_TARGET[2].empty()) id(haus_tippen).execute(hd::GN_TARGET[2]);
         - obj:
             id: gn3
             x: 14
-            y: 236
+            y: 256
             width: 452
-            height: 46
-            styles: zeile
+            height: 56
+            styles: karte
             scrollable: false
+            clickable: false
             hidden: true
             widgets:
               - label:
                   id: gn3_icon
-                  x: 0
                   align: LEFT_MID
-                  styles: symbol_20
-                  text_color: 0xffc457
+                  x: 18
+                  styles: symbol_26
+                  text_color: 0xffc95c
                   text: "?"
               - label:
                   id: gn3_name
-                  x: 30
-                  y: -1
-                  width: 290
+                  x: 57
+                  y: 7
+                  width: 260
                   long_mode: DOT
-                  styles: text_16
+                  styles: text_17
                   text: ""
               - label:
                   id: gn3_sub
-                  x: 30
-                  y: 19
-                  width: 290
+                  x: 57
+                  y: 30
+                  width: 260
                   long_mode: DOT
-                  styles: neben_13
+                  styles: neben_15
                   text: ""
               - button:
                   id: gn3_btn
                   align: RIGHT_MID
-                  height: 32
+                  x: -6
+                  width: SIZE_CONTENT
+                  height: 44
                   styles: knopf
+                  radius: 22
+                  pad_left: 18
+                  pad_right: 18
+                  on_click:
+                    - lambda: if (!hd::GN_TARGET[3].empty()) id(haus_tippen).execute(hd::GN_TARGET[3]);
                   widgets:
                     - label:
                         id: gn3_btn_label
                         align: CENTER
-                        styles: text_15
+                        styles: text_17
                         text: ""
-                  on_click:
-                    - lambda: if (!hd::GN_TARGET[3].empty()) id(haus_tippen).execute(hd::GN_TARGET[3]);
         - obj:
             id: gn4
             x: 14
-            y: 286
+            y: 318
             width: 452
-            height: 46
-            styles: zeile
+            height: 56
+            styles: karte
             scrollable: false
+            clickable: false
             hidden: true
             widgets:
               - label:
                   id: gn4_icon
-                  x: 0
                   align: LEFT_MID
-                  styles: symbol_20
-                  text_color: 0xffc457
+                  x: 18
+                  styles: symbol_26
+                  text_color: 0xffc95c
                   text: "?"
               - label:
                   id: gn4_name
-                  x: 30
-                  y: -1
-                  width: 290
+                  x: 57
+                  y: 7
+                  width: 260
                   long_mode: DOT
-                  styles: text_16
+                  styles: text_17
                   text: ""
               - label:
                   id: gn4_sub
-                  x: 30
-                  y: 19
-                  width: 290
+                  x: 57
+                  y: 30
+                  width: 260
                   long_mode: DOT
-                  styles: neben_13
+                  styles: neben_15
                   text: ""
               - button:
                   id: gn4_btn
                   align: RIGHT_MID
-                  height: 32
+                  x: -6
+                  width: SIZE_CONTENT
+                  height: 44
                   styles: knopf
+                  radius: 22
+                  pad_left: 18
+                  pad_right: 18
+                  on_click:
+                    - lambda: if (!hd::GN_TARGET[4].empty()) id(haus_tippen).execute(hd::GN_TARGET[4]);
                   widgets:
                     - label:
                         id: gn4_btn_label
                         align: CENTER
-                        styles: text_15
+                        styles: text_17
                         text: ""
-                  on_click:
-                    - lambda: if (!hd::GN_TARGET[4].empty()) id(haus_tippen).execute(hd::GN_TARGET[4]);
         - label:
             id: gn_more
-            x: 16
-            y: 336
-            styles: neben_13
+            align: TOP_MID
+            y: 384
+            width: 440
+            long_mode: DOT
+            text_align: CENTER
+            styles: neben_15
             text: ""
         - button:
             x: 14
-            y: 350
-            width: 110
-            height: 50
+            y: 410
+            width: 221
+            height: 56
             styles: knopf
-            widgets:
-              - label:
-                  align: CENTER
-                  styles: text_15
-                  text: "Abbrechen"
-            on_click:
-              - lambda: hd::PENDING_MODE.clear();
-              - lvgl.page.show: seite_start
-        - button:
-            x: 132
-            y: 350
-            width: 150
-            height: 50
-            styles: knopf
-            widgets:
-              - label:
-                  align: CENTER
-                  styles: text_15
-                  text: "Alles schließen"
+            radius: 28
             on_click:
               - script.execute:
                   id: haus_tippen
                   ziel: gn_alle
-        - button:
-            x: 290
-            y: 350
-            width: 176
-            height: 50
-            bg_color: 0x5aa0ff
-            bg_opa: COVER
-            radius: 14
-            shadow_width: 0
             widgets:
               - label:
-                  id: gn_go_label
                   align: CENTER
-                  styles: wert_16
-                  text_color: 0x06142b
-                  text: "Nacht einschalten"
+                  styles: text_17
+                  text: Alles schließen
+        - button:
+            x: 245
+            y: 410
+            width: 221
+            height: 56
+            styles: knopf_hell
             on_click:
               - lambda: |-
                   std::string m = hd::PENDING_MODE.empty() ? "nacht" : hd::PENDING_MODE;
                   hd::PENDING_MODE.clear();
                   id(haus_tippen).execute(std::string("modus:") + m);
               - lvgl.page.show: seite_start
+            widgets:
+              - label:
+                  id: gn_go_label
+                  align: CENTER
+                  styles: text_17
+                  text: Nacht einschalten

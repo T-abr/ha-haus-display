@@ -1,17 +1,18 @@
-# Haus Display – Seite Haus.
+# Haus Display – Seite Haus: Hausmodus, Meldungen, fertige Geräte und „Was war los?“ (ab 0.11.0) untereinander. Ausgeblendete Zeilen
+# rücken nach, hd::apply_house zeigt nur so viele Ereignisse, wie bis zum Dock Platz ist.
 # Teil von haus-display/basis.yaml (ESPHome-Paket).
 lvgl:
   pages:
-    # ---------- Haus ----------
     - id: seite_haus
       styles: seite
       scrollable: false
-      # Wischen: nächste bzw. vorige Seite im Dock (ausgeblendete Seiten überspringt haus_seiten)
       on_swipe_left:
+        - lambda: hd::wisch();
         - lvgl.page.next:
             animation: MOVE_LEFT
             time: 200ms
       on_swipe_right:
+        - lambda: hd::wisch();
         - lvgl.page.previous:
             animation: MOVE_RIGHT
             time: 200ms
@@ -19,306 +20,329 @@ lvgl:
         - lambda: hd::dock(3);
       widgets:
         - label:
-            x: 18
-            y: 14
-            styles: symbol_24
-            text_color: 0x5aa0ff
-            text: "\U000F068A"
-        - label:
-            x: 48
-            y: 14
-            styles: wert_22
-            text: "Haus"
+            x: 20
+            y: 11
+            styles: titel_34
+            text: Haus
         - button:
             id: mode_zuhause
             x: 14
-            y: 58
-            width: 220
-            height: 56
+            y: 66
+            width: 107
+            height: 92
             styles: modusknopf
             checkable: false
+            checked:
+              bg_color: 0xffffff
+              text_color: 0x0b0c10
+            on_click:
+              - lambda: id(haus_tippen).execute(std::string("modus:zuhause"));
             widgets:
               - label:
-                  x: 14
-                  align: LEFT_MID
-                  styles: symbol_24
+                  align: CENTER
+                  y: -14
+                  styles: symbol_26
                   text: "\U000F0826"
               - label:
-                  x: 50
-                  align: LEFT_MID
-                  styles: wert_19
-                  text: "Zuhause"
-            on_click:
-              - lambda: |-
-                  std::string m = "zuhause";
-                  if ((m == "nacht" || m == "abwesend") && hd::GN_OPEN > 0 && hd::MODE != m) {
-                    hd::PENDING_MODE = m;
-                    id(haus_gute_nacht_neu).execute();
-                  } else {
-                    id(haus_tippen).execute(std::string("modus:") + m);
-                  }
+                  align: CENTER
+                  y: 20
+                  styles: text_15
+                  text: Zuhause
         - button:
             id: mode_nacht
-            x: 246
-            y: 58
-            width: 220
-            height: 56
+            x: 129
+            y: 66
+            width: 107
+            height: 92
             styles: modusknopf
             checkable: false
-            widgets:
-              - label:
-                  x: 14
-                  align: LEFT_MID
-                  styles: symbol_24
-                  text: "\U000F0594"
-              - label:
-                  x: 50
-                  align: LEFT_MID
-                  styles: wert_19
-                  text: "Nacht"
+            checked:
+              bg_color: 0xffffff
+              text_color: 0x0b0c10
             on_click:
               - lambda: |-
                   std::string m = "nacht";
-                  if ((m == "nacht" || m == "abwesend") && hd::GN_OPEN > 0 && hd::MODE != m) {
+                  if (hd::GN_OPEN > 0 && hd::MODE != m) {
                     hd::PENDING_MODE = m;
                     id(haus_gute_nacht_neu).execute();
                   } else {
                     id(haus_tippen).execute(std::string("modus:") + m);
                   }
-        - button:
-            id: mode_abwesend
-            x: 14
-            y: 122
-            width: 220
-            height: 56
-            styles: modusknopf
-            checkable: false
             widgets:
               - label:
-                  x: 14
-                  align: LEFT_MID
-                  styles: symbol_24
-                  text: "\U000F0F9B"
+                  align: CENTER
+                  y: -14
+                  styles: symbol_26
+                  text: "\U000F0594"
               - label:
-                  x: 50
-                  align: LEFT_MID
-                  styles: wert_19
-                  text: "Abwesend"
+                  align: CENTER
+                  y: 20
+                  styles: text_15
+                  text: Nacht
+        - button:
+            id: mode_abwesend
+            x: 244
+            y: 66
+            width: 107
+            height: 92
+            styles: modusknopf
+            checkable: false
+            checked:
+              bg_color: 0xffffff
+              text_color: 0x0b0c10
             on_click:
               - lambda: |-
                   std::string m = "abwesend";
-                  if ((m == "nacht" || m == "abwesend") && hd::GN_OPEN > 0 && hd::MODE != m) {
+                  if (hd::GN_OPEN > 0 && hd::MODE != m) {
                     hd::PENDING_MODE = m;
                     id(haus_gute_nacht_neu).execute();
                   } else {
                     id(haus_tippen).execute(std::string("modus:") + m);
                   }
-        - button:
-            id: mode_urlaub
-            x: 246
-            y: 122
-            width: 220
-            height: 56
-            styles: modusknopf
-            checkable: false
             widgets:
               - label:
-                  x: 14
-                  align: LEFT_MID
-                  styles: symbol_24
+                  align: CENTER
+                  y: -14
+                  styles: symbol_26
+                  text: "\U000F0F9B"
+              - label:
+                  align: CENTER
+                  y: 20
+                  styles: text_15
+                  text: Abwesend
+        - button:
+            id: mode_urlaub
+            x: 359
+            y: 66
+            width: 107
+            height: 92
+            styles: modusknopf
+            checkable: false
+            checked:
+              bg_color: 0xffffff
+              text_color: 0x0b0c10
+            on_click:
+              - lambda: id(haus_tippen).execute(std::string("modus:urlaub"));
+            widgets:
+              - label:
+                  align: CENTER
+                  y: -14
+                  styles: symbol_26
                   text: "\U000F001D"
               - label:
-                  x: 50
-                  align: LEFT_MID
-                  styles: wert_19
-                  text: "Urlaub"
-            on_click:
-              - lambda: |-
-                  std::string m = "urlaub";
-                  if ((m == "nacht" || m == "abwesend") && hd::GN_OPEN > 0 && hd::MODE != m) {
-                    hd::PENDING_MODE = m;
-                    id(haus_gute_nacht_neu).execute();
-                  } else {
-                    id(haus_tippen).execute(std::string("modus:") + m);
-                  }
-        # Meldungen, fertige Geräte und „Was war los?“ (ab 0.11.0) untereinander: ausgeblendete Zeilen rücken nach,
-        # hd::apply_house zeigt nur so viele Ereignisse, wie bis zum Dock Platz ist (7 Zeilen)
+                  align: CENTER
+                  y: 20
+                  styles: text_15
+                  text: Urlaub
         - obj:
             x: 14
-            y: 190
+            y: 168
             width: 452
-            height: 214
+            height: 232
             styles: leer
             scrollable: false
             clickable: false
             layout:
               type: flex
               flex_flow: COLUMN
-              pad_row: 8
+              pad_row: 6
             widgets:
               - label:
                   id: al_keine
-                  styles: text_15
-                  text_color: 0x4fd18b
-                  text: "Keine Meldungen"
+                  width: 452
+                  long_mode: DOT
+                  styles: meldezeile
+                  text_color: 0x5ee3a1
+                  height: 40
+                  text: Keine Meldungen
               - label:
                   id: al0
                   width: 452
                   long_mode: DOT
-                  styles: text_15
+                  styles: meldezeile
+                  height: 40
                   hidden: true
                   text: ""
               - label:
                   id: al1
                   width: 452
                   long_mode: DOT
-                  styles: text_15
+                  styles: meldezeile
+                  height: 40
                   hidden: true
                   text: ""
               - label:
                   id: al2
                   width: 452
                   long_mode: DOT
-                  styles: text_15
+                  styles: meldezeile
+                  height: 40
                   hidden: true
                   text: ""
               - label:
                   id: al3
                   width: 452
                   long_mode: DOT
-                  styles: text_15
+                  styles: meldezeile
+                  height: 40
                   hidden: true
                   text: ""
               - label:
                   id: haus_geraete
                   width: 452
                   long_mode: DOT
-                  styles: text_15
-                  text_color: 0x4fd18b
+                  styles: meldezeile
+                  text_color: 0x5ee3a1
+                  height: 40
                   hidden: true
                   text: ""
-              - label:
+              - obj:
                   id: los_kopf
-                  styles: neben_13
-                  hidden: true
-                  text: "Was war los?"
-              - obj:
-                  id: los0
                   width: 452
-                  height: 24
-                  styles: leer
-                  hidden: true
+                  height: 170
+                  styles: karte
                   scrollable: false
                   clickable: false
-                  widgets:
-                    - label:
-                        id: los0_zeit
-                        align: LEFT_MID
-                        width: 96
-                        long_mode: DOT
-                        styles: neben_13
-                        text: ""
-                    - label:
-                        id: los0_icon
-                        x: 98
-                        align: LEFT_MID
-                        styles: symbol_20_grau
-                        text: ""
-                    - label:
-                        id: los0_text
-                        x: 128
-                        align: LEFT_MID
-                        width: 324
-                        long_mode: DOT
-                        styles: text_15
-                        text: ""
-              - obj:
-                  id: los1
-                  width: 452
-                  height: 24
-                  styles: leer
                   hidden: true
-                  scrollable: false
-                  clickable: false
                   widgets:
                     - label:
-                        id: los1_zeit
-                        align: LEFT_MID
-                        width: 96
-                        long_mode: DOT
-                        styles: neben_13
-                        text: ""
-                    - label:
-                        id: los1_icon
-                        x: 98
-                        align: LEFT_MID
-                        styles: symbol_20_grau
-                        text: ""
-                    - label:
-                        id: los1_text
-                        x: 128
-                        align: LEFT_MID
-                        width: 324
-                        long_mode: DOT
-                        styles: text_15
-                        text: ""
-              - obj:
-                  id: los2
-                  width: 452
-                  height: 24
-                  styles: leer
-                  hidden: true
-                  scrollable: false
-                  clickable: false
-                  widgets:
-                    - label:
-                        id: los2_zeit
-                        align: LEFT_MID
-                        width: 96
-                        long_mode: DOT
-                        styles: neben_13
-                        text: ""
-                    - label:
-                        id: los2_icon
-                        x: 98
-                        align: LEFT_MID
-                        styles: symbol_20_grau
-                        text: ""
-                    - label:
-                        id: los2_text
-                        x: 128
-                        align: LEFT_MID
-                        width: 324
-                        long_mode: DOT
-                        styles: text_15
-                        text: ""
-              - obj:
-                  id: los3
-                  width: 452
-                  height: 24
-                  styles: leer
-                  hidden: true
-                  scrollable: false
-                  clickable: false
-                  widgets:
-                    - label:
-                        id: los3_zeit
-                        align: LEFT_MID
-                        width: 96
-                        long_mode: DOT
-                        styles: neben_13
-                        text: ""
-                    - label:
-                        id: los3_icon
-                        x: 98
-                        align: LEFT_MID
-                        styles: symbol_20_grau
-                        text: ""
-                    - label:
-                        id: los3_text
-                        x: 128
-                        align: LEFT_MID
-                        width: 324
-                        long_mode: DOT
-                        styles: text_15
-                        text: ""
+                        x: 16
+                        y: 12
+                        styles: neben_15
+                        text: "Was war los?"
+                    - obj:
+                        id: los0
+                        x: 16
+                        y: 38
+                        width: 420
+                        height: 30
+                        styles: leer
+                        scrollable: false
+                        clickable: false
+                        hidden: true
+                        widgets:
+                          - label:
+                              id: los0_icon
+                              align: LEFT_MID
+                              x: 0
+                              styles: symbol_22_grau
+                              text: ""
+                          - label:
+                              id: los0_text
+                              align: LEFT_MID
+                              x: 34
+                              width: 270
+                              long_mode: DOT
+                              styles: text_17
+                              text: ""
+                          - label:
+                              id: los0_zeit
+                              align: RIGHT_MID
+                              x: 0
+                              width: 112
+                              long_mode: DOT
+                              text_align: RIGHT
+                              styles: neben_15
+                              text: ""
+                    - obj:
+                        id: los1
+                        x: 16
+                        y: 70
+                        width: 420
+                        height: 30
+                        styles: leer
+                        scrollable: false
+                        clickable: false
+                        hidden: true
+                        widgets:
+                          - label:
+                              id: los1_icon
+                              align: LEFT_MID
+                              x: 0
+                              styles: symbol_22_grau
+                              text: ""
+                          - label:
+                              id: los1_text
+                              align: LEFT_MID
+                              x: 34
+                              width: 270
+                              long_mode: DOT
+                              styles: text_17
+                              text: ""
+                          - label:
+                              id: los1_zeit
+                              align: RIGHT_MID
+                              x: 0
+                              width: 112
+                              long_mode: DOT
+                              text_align: RIGHT
+                              styles: neben_15
+                              text: ""
+                    - obj:
+                        id: los2
+                        x: 16
+                        y: 102
+                        width: 420
+                        height: 30
+                        styles: leer
+                        scrollable: false
+                        clickable: false
+                        hidden: true
+                        widgets:
+                          - label:
+                              id: los2_icon
+                              align: LEFT_MID
+                              x: 0
+                              styles: symbol_22_grau
+                              text: ""
+                          - label:
+                              id: los2_text
+                              align: LEFT_MID
+                              x: 34
+                              width: 270
+                              long_mode: DOT
+                              styles: text_17
+                              text: ""
+                          - label:
+                              id: los2_zeit
+                              align: RIGHT_MID
+                              x: 0
+                              width: 112
+                              long_mode: DOT
+                              text_align: RIGHT
+                              styles: neben_15
+                              text: ""
+                    - obj:
+                        id: los3
+                        x: 16
+                        y: 134
+                        width: 420
+                        height: 30
+                        styles: leer
+                        scrollable: false
+                        clickable: false
+                        hidden: true
+                        widgets:
+                          - label:
+                              id: los3_icon
+                              align: LEFT_MID
+                              x: 0
+                              styles: symbol_22_grau
+                              text: ""
+                          - label:
+                              id: los3_text
+                              align: LEFT_MID
+                              x: 34
+                              width: 270
+                              long_mode: DOT
+                              styles: text_17
+                              text: ""
+                          - label:
+                              id: los3_zeit
+                              align: RIGHT_MID
+                              x: 0
+                              width: 112
+                              long_mode: DOT
+                              text_align: RIGHT
+                              styles: neben_15
+                              text: ""

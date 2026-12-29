@@ -31,14 +31,15 @@ api:
               id(haus_helligkeit).execute();
               id(haus_seiten).execute();
             } else if (bereich == "kopf") {
-              hd::apply_head(x, hd::O(id(w_icon)), hd::O(id(w_temp)), hd::O(id(w_more)), hd::O(id(w_chip)), hd::O(id(m_icon)), hd::O(id(m_name)));
+              hd::apply_head(x, hd::O(id(w_icon)), hd::O(id(w_temp)), hd::O(id(w_more)), hd::O(id(w_chip)), hd::O(id(m_icon)), hd::O(id(m_name)),
+                             hd::O(id(kl_lueftung)), hd::O(id(kl_lueftung_icon)), hd::O(id(kl_lueftung_text)));
             } else if (bereich == "kacheln") {
               hd::apply_tiles(x);
             } else if (bereich == "hinweis") {
               hd::apply_hint(x, hd::O(id(hint)), hd::O(id(hint_icon)), hd::O(id(hint_title)), hd::O(id(hint_sub)), hd::O(id(hint_btn)), hd::O(id(hint_btn_label)));
             } else if (bereich == "energie") {
-              hd::apply_energy(x, hd::O(id(en_pv)), hd::O(id(en_netz)), hd::O(id(en_netz_n)), hd::O(id(en_akku)), hd::O(id(en_akku_n)),
-                hd::O(id(en_haus)), hd::O(id(el_pv)), hd::O(id(el_netz)), hd::O(id(el_akku)), hd::O(id(el_haus)),
+              hd::start_solar(x);
+              hd::apply_energy(x, hd::O(id(en_jetzt)),
                 hd::O(id(kpi0_n)), hd::O(id(kpi0_v)), hd::O(id(kpi1_n)), hd::O(id(kpi1_v)), hd::O(id(kpi2_n)), hd::O(id(kpi2_v)), hd::O(id(en_keine)));
             } else if (bereich == "wetter") {
               hd::apply_wetter(x, hd::O(id(wx_icon)), hd::O(id(wx_jetzt)), hd::O(id(wx_t_v)), hd::O(id(wx_r_v)), hd::O(id(wx_p_v)), hd::O(id(wx_keine)));
@@ -67,6 +68,12 @@ api:
             } else if (bereich == "eigene") {
               hd::apply_custom(x);
               id(haus_seiten).execute();
+            } else if (bereich == "raum") {
+              hd::apply_raum(x);
+            } else if (bereich == "laden") {
+              hd::apply_laden(x);
+            } else if (bereich == "thermostat") {
+              if (hd::apply_thermo(x)) id(haus_wecken).execute();
             } else if (bereich == "haus") {
               if (hd::apply_house(x, hd::O(id(al_keine)), hd::O(id(haus_geraete)))) id(haus_wecken).execute();
             } else if (bereich == "detail") {

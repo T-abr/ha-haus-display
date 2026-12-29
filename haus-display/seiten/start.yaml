@@ -1,498 +1,499 @@
-# Haus Display – Seite Start.
+# Haus Display – Seite Start: Uhr, Wetter und Hausmodus, darunter je nach Einstellung vier Kacheln oder die Regler des Raums
+# (Säulen und Karten legt hd::reg_raum an), unten die Hinweiszeile.
 # Teil von haus-display/basis.yaml (ESPHome-Paket).
 lvgl:
   pages:
-    # ---------- Start ----------
     - id: seite_start
       styles: seite
       scrollable: false
-      # Wischen: nächste bzw. vorige Seite im Dock (ausgeblendete Seiten überspringt haus_seiten)
       on_swipe_left:
+        - lambda: hd::wisch();
         - lvgl.page.next:
             animation: MOVE_LEFT
             time: 200ms
       on_swipe_right:
+        - lambda: hd::wisch();
         - lvgl.page.previous:
             animation: MOVE_RIGHT
             time: 200ms
       on_load:
         - lambda: hd::dock(0);
       widgets:
+        # Tipp öffnet die Seite „Heute“, wenn sie im Dock steht (ab 0.12.0)
         - label:
             id: uhr
             x: 18
-            y: 10
-            text_font: r300_64
-            text: "--:--"
+            y: -3
+            styles: uhr_84
             clickable: true
-            # Tipp öffnet die Seite „Heute“, wenn sie im Dock steht (ab 0.12.0)
             on_click:
               - if:
                   condition:
-                    lambda: return hd::DOCK[7] && !lv_obj_has_flag(hd::DOCK[7], LV_OBJ_FLAG_HIDDEN);
+                    lambda: return hd::dock_on(7);
                   then:
                     - lvgl.page.show: seite_termine
+            text: "--:--"
         - label:
             id: datum
-            x: 20
-            y: 80
-            styles: neben_15
-            text: ""
+            x: 22
+            y: 88
+            styles: neben_17
             clickable: true
-            # Tipp öffnet die Seite „Heute“, wenn sie im Dock steht (ab 0.12.0)
             on_click:
               - if:
                   condition:
-                    lambda: return hd::DOCK[7] && !lv_obj_has_flag(hd::DOCK[7], LV_OBJ_FLAG_HIDDEN);
+                    lambda: return hd::dock_on(7);
                   then:
                     - lvgl.page.show: seite_termine
-        - obj:
+            text: ""
+        # Tipp aufs Wetter öffnet die Seite Wetter (wenn sie im Dock steht)
+        - button:
             id: w_chip
             align: TOP_RIGHT
             x: -14
             y: 14
-            width: 168
+            width: SIZE_CONTENT
             height: 40
-            styles: chip
-            scrollable: false
-            # Tipp aufs Wetter öffnet die Seite Wetter (wenn sie im Dock steht)
+            styles: karte
+            radius: 20
+            pad_left: 12
+            pad_right: 15
+            layout:
+              type: flex
+              flex_flow: ROW
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
+              pad_column: 8
             on_click:
               - if:
                   condition:
-                    lambda: return hd::DOCK[8] && !lv_obj_has_flag(hd::DOCK[8], LV_OBJ_FLAG_HIDDEN);
+                    lambda: return hd::dock_on(8);
                   then:
                     - lvgl.page.show: seite_wetter
+            pressed:
+              bg_color: 0x22232e
             widgets:
               - label:
                   id: w_icon
-                  x: 10
-                  align: LEFT_MID
-                  styles: symbol_20
-                  text_color: 0xffc457
+                  styles: symbol_22
+                  text_color: 0xffc95c
                   text: "?"
               - label:
                   id: w_temp
-                  x: 40
-                  align: LEFT_MID
-                  styles: text_16
+                  styles: text_17
                   text: ""
               - label:
                   id: w_more
-                  x: -12
-                  align: RIGHT_MID
-                  styles: neben_13
+                  styles: neben_15
                   text: ""
         - button:
             id: m_chip
             align: TOP_RIGHT
             x: -14
-            y: 64
-            width: 132
+            y: 62
+            width: SIZE_CONTENT
             height: 40
-            styles: chip
-            scrollable: false
+            styles: karte
+            radius: 20
+            pad_left: 12
+            pad_right: 15
+            layout:
+              type: flex
+              flex_flow: ROW
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
+              pad_column: 8
+            on_click:
+              - lvgl.page.show: seite_haus
+            pressed:
+              bg_color: 0x22232e
             widgets:
               - label:
                   id: m_icon
-                  x: 10
-                  align: LEFT_MID
-                  styles: symbol_20
-                  text_color: 0x4fd18b
+                  styles: symbol_22
+                  text_color: 0x5ee3a1
                   text: "?"
               - label:
                   id: m_name
-                  x: 40
-                  align: LEFT_MID
-                  styles: text_16
+                  styles: text_17
                   text: ""
-            on_click:
-              - lvgl.page.show: seite_haus
         - obj:
-            id: t0
-            x: 14
-            y: 112
-            width: 220
-            height: 106
-            styles: kachel
+            id: start_kacheln
+            x: 0
+            y: 122
+            width: 480
+            height: 216
+            styles: leer
             scrollable: false
-            pressed:
-              bg_opa: 14%
-            # Tipp: Kacheln mit eigener Seite öffnen sie, alle anderen meldet die Integration (schaltet entity:-Kacheln)
-            # langer Druck: Helligkeit bzw. Rollo-Position stellen (nur wenn die Integration w schickt)
-            on_long_press:
-              - lambda: hd::stell_open(hd::TILE_ACT[0], hd::TILES[0].name, "kachel:0");
-            on_click:
-              - if:
-                  condition:
-                    lambda: return !hd::take_long();
-                  then:
+            clickable: false
+            widgets:
+              # Tipp: Kacheln mit eigener Seite öffnen sie, alle anderen meldet die Integration (schaltet entity:-Kacheln);
+              # langer Druck: Helligkeit bzw. Rollo-Position stellen (nur wenn die Integration w schickt)
+              - obj:
+                  id: t0
+                  x: 14
+                  y: 0
+                  width: 221
+                  height: 104
+                  styles: karte
+                  scrollable: false
+                  on_long_press:
+                    - lambda: hd::stell_open(hd::TILE_ACT[0], hd::TILES[0].name, "kachel:0");
+                  on_click:
                     - if:
                         condition:
-                          lambda: return hd::tile_page(0, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) > 0;
+                          lambda: return !hd::take_long();
                         then:
-                          - script.execute:
-                              id: haus_seite_zeigen
-                              seite: !lambda return hd::tile_page(0, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus)));
-                        else:
-                          - lambda: hd::tap_feedback(hd::TILES[0].value, hd::TILE_ACT[0]);
-                          - script.execute:
-                              id: haus_tippen
-                              ziel: "kachel:0"
-            widgets:
-              - obj:
-                  x: 0
-                  y: 0
-                  width: 34
-                  height: 34
-                  styles: symbolfeld
-                  clickable: false  # Tipp gehört der Kachel
-                  scrollable: false
+                          - if:
+                              condition:
+                                lambda: return hd::tile_page(0, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) > 0;
+                              then:
+                                - script.execute:
+                                    id: haus_seite_zeigen
+                                    seite: !lambda return hd::tile_page(0, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus)));
+                              else:
+                                - lambda: hd::tap_feedback(hd::TILES[0].value, hd::TILE_ACT[0]);
+                                - script.execute:
+                                    id: haus_tippen
+                                    ziel: "kachel:0"
+                  pressed:
+                    bg_color: 0x22232e
                   widgets:
                     - label:
                         id: t0_icon
-                        align: CENTER
-                        styles: symbol_20
+                        x: 14
+                        y: 13
+                        styles: symbol_22
                         text: "?"
-              - label:
-                  id: t0_name
-                  x: 44
+                    - label:
+                        id: t0_name
+                        x: 45
+                        y: 14
+                        width: 158
+                        long_mode: DOT
+                        styles: neben_15
+                        text: ""
+                    - label:
+                        id: t0_under
+                        align: TOP_RIGHT
+                        x: -14
+                        y: 14
+                        width: 82
+                        long_mode: DOT
+                        text_align: RIGHT
+                        styles: neben_15
+                        text: ""
+                    - label:
+                        id: t0_value
+                        x: 16
+                        y: 38
+                        width: 191
+                        long_mode: DOT
+                        styles: wert_22
+                        text: ""
+                    - label:
+                        id: t0_sub
+                        x: 16
+                        y: 67
+                        width: 191
+                        long_mode: DOT
+                        styles: neben_15
+                        text: ""
+                    - bar:
+                        id: t0_bar
+                        clickable: false
+                        x: 16
+                        y: 91
+                        width: 189
+                        height: 6
+                        min_value: 0
+                        max_value: 100
+                        value: 0
+                        bg_color: 0x30333f
+                        bg_opa: COVER
+                        radius: 3
+                        indicator:
+                          radius: 3
+                          bg_color: 0x5ee3a1
+              - obj:
+                  id: t1
+                  x: 245
                   y: 0
-                  styles: neben_13
-                  text: ""
-              - label:
-                  id: t0_value
-                  x: 44
-                  y: 15
-                  width: 150
-                  long_mode: DOT
-                  styles: wert_19
-                  text: ""
-              - label:
-                  id: t0_sub
-                  x: 0
-                  y: 38
-                  width: 196
-                  long_mode: DOT
-                  styles: neben_15
-                  text: ""
-              - bar:
-                  id: t0_bar
-                  clickable: false
-                  x: 0
-                  y: 58
-                  width: 196
-                  height: 5
-                  min_value: 0
-                  max_value: 100
-                  value: 0
-                  bg_color: 0xffffff
-                  bg_opa: 10%
-                  radius: 3
-                  indicator:
-                    radius: 3
-                    bg_color: 0x4fd18b
-              - label:
-                  id: t0_under
-                  x: 0
-                  y: 64
-                  width: 196
-                  long_mode: DOT
-                  styles: neben_13
-                  text: ""
-        - obj:
-            id: t1
-            x: 246
-            y: 112
-            width: 220
-            height: 106
-            styles: kachel
-            scrollable: false
-            pressed:
-              bg_opa: 14%
-            # Tipp: Kacheln mit eigener Seite öffnen sie, alle anderen meldet die Integration (schaltet entity:-Kacheln)
-            # langer Druck: Helligkeit bzw. Rollo-Position stellen (nur wenn die Integration w schickt)
-            on_long_press:
-              - lambda: hd::stell_open(hd::TILE_ACT[1], hd::TILES[1].name, "kachel:1");
-            on_click:
-              - if:
-                  condition:
-                    lambda: return !hd::take_long();
-                  then:
+                  width: 221
+                  height: 104
+                  styles: karte
+                  scrollable: false
+                  on_long_press:
+                    - lambda: hd::stell_open(hd::TILE_ACT[1], hd::TILES[1].name, "kachel:1");
+                  on_click:
                     - if:
                         condition:
-                          lambda: return hd::tile_page(1, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) > 0;
+                          lambda: return !hd::take_long();
                         then:
-                          - script.execute:
-                              id: haus_seite_zeigen
-                              seite: !lambda return hd::tile_page(1, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus)));
-                        else:
-                          - lambda: hd::tap_feedback(hd::TILES[1].value, hd::TILE_ACT[1]);
-                          - script.execute:
-                              id: haus_tippen
-                              ziel: "kachel:1"
-            widgets:
-              - obj:
-                  x: 0
-                  y: 0
-                  width: 34
-                  height: 34
-                  styles: symbolfeld
-                  clickable: false  # Tipp gehört der Kachel
-                  scrollable: false
+                          - if:
+                              condition:
+                                lambda: return hd::tile_page(1, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) > 0;
+                              then:
+                                - script.execute:
+                                    id: haus_seite_zeigen
+                                    seite: !lambda return hd::tile_page(1, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus)));
+                              else:
+                                - lambda: hd::tap_feedback(hd::TILES[1].value, hd::TILE_ACT[1]);
+                                - script.execute:
+                                    id: haus_tippen
+                                    ziel: "kachel:1"
+                  pressed:
+                    bg_color: 0x22232e
                   widgets:
                     - label:
                         id: t1_icon
-                        align: CENTER
-                        styles: symbol_20
+                        x: 14
+                        y: 13
+                        styles: symbol_22
                         text: "?"
-              - label:
-                  id: t1_name
-                  x: 44
-                  y: 0
-                  styles: neben_13
-                  text: ""
-              - label:
-                  id: t1_value
-                  x: 44
-                  y: 15
-                  width: 150
-                  long_mode: DOT
-                  styles: wert_19
-                  text: ""
-              - label:
-                  id: t1_sub
-                  x: 0
-                  y: 38
-                  width: 196
-                  long_mode: DOT
-                  styles: neben_15
-                  text: ""
-              - bar:
-                  id: t1_bar
-                  clickable: false
-                  x: 0
-                  y: 58
-                  width: 196
-                  height: 5
-                  min_value: 0
-                  max_value: 100
-                  value: 0
-                  bg_color: 0xffffff
-                  bg_opa: 10%
-                  radius: 3
-                  indicator:
-                    radius: 3
-                    bg_color: 0x4fd18b
-              - label:
-                  id: t1_under
-                  x: 0
-                  y: 64
-                  width: 196
-                  long_mode: DOT
-                  styles: neben_13
-                  text: ""
-        - obj:
-            id: t2
-            x: 14
-            y: 228
-            width: 220
-            height: 106
-            styles: kachel
-            scrollable: false
-            pressed:
-              bg_opa: 14%
-            # Tipp: Kacheln mit eigener Seite öffnen sie, alle anderen meldet die Integration (schaltet entity:-Kacheln)
-            # langer Druck: Helligkeit bzw. Rollo-Position stellen (nur wenn die Integration w schickt)
-            on_long_press:
-              - lambda: hd::stell_open(hd::TILE_ACT[2], hd::TILES[2].name, "kachel:2");
-            on_click:
-              - if:
-                  condition:
-                    lambda: return !hd::take_long();
-                  then:
+                    - label:
+                        id: t1_name
+                        x: 45
+                        y: 14
+                        width: 158
+                        long_mode: DOT
+                        styles: neben_15
+                        text: ""
+                    - label:
+                        id: t1_under
+                        align: TOP_RIGHT
+                        x: -14
+                        y: 14
+                        width: 82
+                        long_mode: DOT
+                        text_align: RIGHT
+                        styles: neben_15
+                        text: ""
+                    - label:
+                        id: t1_value
+                        x: 16
+                        y: 38
+                        width: 191
+                        long_mode: DOT
+                        styles: wert_22
+                        text: ""
+                    - label:
+                        id: t1_sub
+                        x: 16
+                        y: 67
+                        width: 191
+                        long_mode: DOT
+                        styles: neben_15
+                        text: ""
+                    - bar:
+                        id: t1_bar
+                        clickable: false
+                        x: 16
+                        y: 91
+                        width: 189
+                        height: 6
+                        min_value: 0
+                        max_value: 100
+                        value: 0
+                        bg_color: 0x30333f
+                        bg_opa: COVER
+                        radius: 3
+                        indicator:
+                          radius: 3
+                          bg_color: 0x5ee3a1
+              - obj:
+                  id: t2
+                  x: 14
+                  y: 112
+                  width: 221
+                  height: 104
+                  styles: karte
+                  scrollable: false
+                  on_long_press:
+                    - lambda: hd::stell_open(hd::TILE_ACT[2], hd::TILES[2].name, "kachel:2");
+                  on_click:
                     - if:
                         condition:
-                          lambda: return hd::tile_page(2, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) > 0;
+                          lambda: return !hd::take_long();
                         then:
-                          - script.execute:
-                              id: haus_seite_zeigen
-                              seite: !lambda return hd::tile_page(2, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus)));
-                        else:
-                          - lambda: hd::tap_feedback(hd::TILES[2].value, hd::TILE_ACT[2]);
-                          - script.execute:
-                              id: haus_tippen
-                              ziel: "kachel:2"
-            widgets:
-              - obj:
-                  x: 0
-                  y: 0
-                  width: 34
-                  height: 34
-                  styles: symbolfeld
-                  clickable: false  # Tipp gehört der Kachel
-                  scrollable: false
+                          - if:
+                              condition:
+                                lambda: return hd::tile_page(2, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) > 0;
+                              then:
+                                - script.execute:
+                                    id: haus_seite_zeigen
+                                    seite: !lambda return hd::tile_page(2, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus)));
+                              else:
+                                - lambda: hd::tap_feedback(hd::TILES[2].value, hd::TILE_ACT[2]);
+                                - script.execute:
+                                    id: haus_tippen
+                                    ziel: "kachel:2"
+                  pressed:
+                    bg_color: 0x22232e
                   widgets:
                     - label:
                         id: t2_icon
-                        align: CENTER
-                        styles: symbol_20
+                        x: 14
+                        y: 13
+                        styles: symbol_22
                         text: "?"
-              - label:
-                  id: t2_name
-                  x: 44
-                  y: 0
-                  styles: neben_13
-                  text: ""
-              - label:
-                  id: t2_value
-                  x: 44
-                  y: 15
-                  width: 150
-                  long_mode: DOT
-                  styles: wert_19
-                  text: ""
-              - label:
-                  id: t2_sub
-                  x: 0
-                  y: 38
-                  width: 196
-                  long_mode: DOT
-                  styles: neben_15
-                  text: ""
-              - bar:
-                  id: t2_bar
-                  clickable: false
-                  x: 0
-                  y: 58
-                  width: 196
-                  height: 5
-                  min_value: 0
-                  max_value: 100
-                  value: 0
-                  bg_color: 0xffffff
-                  bg_opa: 10%
-                  radius: 3
-                  indicator:
-                    radius: 3
-                    bg_color: 0x4fd18b
-              - label:
-                  id: t2_under
-                  x: 0
-                  y: 64
-                  width: 196
-                  long_mode: DOT
-                  styles: neben_13
-                  text: ""
-        - obj:
-            id: t3
-            x: 246
-            y: 228
-            width: 220
-            height: 106
-            styles: kachel
-            scrollable: false
-            pressed:
-              bg_opa: 14%
-            # Tipp: Kacheln mit eigener Seite öffnen sie, alle anderen meldet die Integration (schaltet entity:-Kacheln)
-            # langer Druck: Helligkeit bzw. Rollo-Position stellen (nur wenn die Integration w schickt)
-            on_long_press:
-              - lambda: hd::stell_open(hd::TILE_ACT[3], hd::TILES[3].name, "kachel:3");
-            on_click:
-              - if:
-                  condition:
-                    lambda: return !hd::take_long();
-                  then:
+                    - label:
+                        id: t2_name
+                        x: 45
+                        y: 14
+                        width: 158
+                        long_mode: DOT
+                        styles: neben_15
+                        text: ""
+                    - label:
+                        id: t2_under
+                        align: TOP_RIGHT
+                        x: -14
+                        y: 14
+                        width: 82
+                        long_mode: DOT
+                        text_align: RIGHT
+                        styles: neben_15
+                        text: ""
+                    - label:
+                        id: t2_value
+                        x: 16
+                        y: 38
+                        width: 191
+                        long_mode: DOT
+                        styles: wert_22
+                        text: ""
+                    - label:
+                        id: t2_sub
+                        x: 16
+                        y: 67
+                        width: 191
+                        long_mode: DOT
+                        styles: neben_15
+                        text: ""
+                    - bar:
+                        id: t2_bar
+                        clickable: false
+                        x: 16
+                        y: 91
+                        width: 189
+                        height: 6
+                        min_value: 0
+                        max_value: 100
+                        value: 0
+                        bg_color: 0x30333f
+                        bg_opa: COVER
+                        radius: 3
+                        indicator:
+                          radius: 3
+                          bg_color: 0x5ee3a1
+              - obj:
+                  id: t3
+                  x: 245
+                  y: 112
+                  width: 221
+                  height: 104
+                  styles: karte
+                  scrollable: false
+                  on_long_press:
+                    - lambda: hd::stell_open(hd::TILE_ACT[3], hd::TILES[3].name, "kachel:3");
+                  on_click:
                     - if:
                         condition:
-                          lambda: return hd::tile_page(3, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) > 0;
+                          lambda: return !hd::take_long();
                         then:
-                          - script.execute:
-                              id: haus_seite_zeigen
-                              seite: !lambda return hd::tile_page(3, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus)));
-                        else:
-                          - lambda: hd::tap_feedback(hd::TILES[3].value, hd::TILE_ACT[3]);
-                          - script.execute:
-                              id: haus_tippen
-                              ziel: "kachel:3"
-            widgets:
-              - obj:
-                  x: 0
-                  y: 0
-                  width: 34
-                  height: 34
-                  styles: symbolfeld
-                  clickable: false  # Tipp gehört der Kachel
-                  scrollable: false
+                          - if:
+                              condition:
+                                lambda: return hd::tile_page(3, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus))) > 0;
+                              then:
+                                - script.execute:
+                                    id: haus_seite_zeigen
+                                    seite: !lambda return hd::tile_page(3, hd::O(id(dock_energie)), hd::O(id(dock_klima)), hd::O(id(dock_haus)));
+                              else:
+                                - lambda: hd::tap_feedback(hd::TILES[3].value, hd::TILE_ACT[3]);
+                                - script.execute:
+                                    id: haus_tippen
+                                    ziel: "kachel:3"
+                  pressed:
+                    bg_color: 0x22232e
                   widgets:
                     - label:
                         id: t3_icon
-                        align: CENTER
-                        styles: symbol_20
+                        x: 14
+                        y: 13
+                        styles: symbol_22
                         text: "?"
-              - label:
-                  id: t3_name
-                  x: 44
-                  y: 0
-                  styles: neben_13
-                  text: ""
-              - label:
-                  id: t3_value
-                  x: 44
-                  y: 15
-                  width: 150
-                  long_mode: DOT
-                  styles: wert_19
-                  text: ""
-              - label:
-                  id: t3_sub
-                  x: 0
-                  y: 38
-                  width: 196
-                  long_mode: DOT
-                  styles: neben_15
-                  text: ""
-              - bar:
-                  id: t3_bar
-                  clickable: false
-                  x: 0
-                  y: 58
-                  width: 196
-                  height: 5
-                  min_value: 0
-                  max_value: 100
-                  value: 0
-                  bg_color: 0xffffff
-                  bg_opa: 10%
-                  radius: 3
-                  indicator:
-                    radius: 3
-                    bg_color: 0x4fd18b
-              - label:
-                  id: t3_under
-                  x: 0
-                  y: 64
-                  width: 196
-                  long_mode: DOT
-                  styles: neben_13
-                  text: ""
+                    - label:
+                        id: t3_name
+                        x: 45
+                        y: 14
+                        width: 158
+                        long_mode: DOT
+                        styles: neben_15
+                        text: ""
+                    - label:
+                        id: t3_under
+                        align: TOP_RIGHT
+                        x: -14
+                        y: 14
+                        width: 82
+                        long_mode: DOT
+                        text_align: RIGHT
+                        styles: neben_15
+                        text: ""
+                    - label:
+                        id: t3_value
+                        x: 16
+                        y: 38
+                        width: 191
+                        long_mode: DOT
+                        styles: wert_22
+                        text: ""
+                    - label:
+                        id: t3_sub
+                        x: 16
+                        y: 67
+                        width: 191
+                        long_mode: DOT
+                        styles: neben_15
+                        text: ""
+                    - bar:
+                        id: t3_bar
+                        clickable: false
+                        x: 16
+                        y: 91
+                        width: 189
+                        height: 6
+                        min_value: 0
+                        max_value: 100
+                        value: 0
+                        bg_color: 0x30333f
+                        bg_opa: COVER
+                        radius: 3
+                        indicator:
+                          radius: 3
+                          bg_color: 0x5ee3a1
+        - obj:
+            id: start_raum
+            x: 0
+            y: 122
+            width: 480
+            height: 216
+            styles: leer
+            scrollable: false
+            clickable: false
+            hidden: true
+        # Tipp auf die Zeile wie auf ihren Knopf; ohne Knopf öffnet eine Meldung ihre Detailansicht (ab 0.12.0)
         - obj:
             id: hint
             x: 14
-            y: 344
+            y: 346
             width: 452
             height: 56
-            hidden: true
-            bg_color: 0xffc457
-            bg_opa: 12%
-            border_color: 0xffc457
-            border_opa: 35%
-            border_width: 1
-            radius: 16
-            pad_all: 0
+            styles: karte
             scrollable: false
-            pressed:
-              bg_opa: 22%
-            # Tipp auf die Zeile wie auf ihren Knopf; ohne Knopf öffnet eine Meldung ihre Detailansicht (ab 0.12.0)
+            radius: 28
+            hidden: true
             on_click:
               - lambda: |-
                   if (hd::HINT_TARGET == "seite:gute_nacht") {
@@ -500,44 +501,50 @@ lvgl:
                     id(haus_gute_nacht_neu).execute();
                   } else if (!hd::HINT_TARGET.empty()) id(haus_tippen).execute(hd::HINT_TARGET);
                   else id(haus_tippen).execute(std::string("detail:meldung:0"));
+            pressed:
+              bg_color: 0x22232e
             widgets:
               - label:
                   id: hint_icon
-                  x: 14
                   align: LEFT_MID
-                  styles: symbol_24
+                  x: 18
+                  styles: symbol_26
                   text: "?"
               - label:
                   id: hint_title
-                  x: 50
-                  y: 8
-                  width: 280
+                  x: 57
+                  y: 7
+                  width: 250
                   long_mode: DOT
-                  styles: wert_16
+                  styles: text_17
                   text: ""
               - label:
                   id: hint_sub
-                  x: 50
-                  y: 29
-                  width: 280
+                  x: 57
+                  y: 30
+                  width: 250
                   long_mode: DOT
-                  styles: neben_13
+                  styles: neben_15
                   text: ""
               - button:
                   id: hint_btn
                   align: RIGHT_MID
-                  x: -10
-                  height: 36
-                  styles: knopf
-                  widgets:
-                    - label:
-                        id: hint_btn_label
-                        align: CENTER
-                        styles: text_15
-                        text: ""
+                  x: -6
+                  width: SIZE_CONTENT
+                  height: 44
+                  styles: knopf_hell
+                  radius: 22
+                  pad_left: 20
+                  pad_right: 20
                   on_click:
                     - lambda: |-
                         if (hd::HINT_TARGET == "seite:gute_nacht") {
                           hd::PENDING_MODE = "nacht";
                           id(haus_gute_nacht_neu).execute();
                         } else if (!hd::HINT_TARGET.empty()) id(haus_tippen).execute(hd::HINT_TARGET);
+                  widgets:
+                    - label:
+                        id: hint_btn_label
+                        align: CENTER
+                        styles: text_17
+                        text: ""

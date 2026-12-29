@@ -1,7 +1,7 @@
 # Haus Display 0.15.2
 
 ESPHome-Firmware für kleine Wanddisplays, die als **Client der [Haus Visualisierung](https://github.com/T-abr/ha-haus-visualisierung)**
-laufen. Das Display sieht aus wie die Visualisierung (Farben, Roboto, Material Design Icons, Glas-Kacheln) und zeigt
+laufen. Das Display sieht aus wie die Visualisierung im Design „Dunkel“ (Farben, Schrift Geist, Material Design Icons) und zeigt
 Uhr, Wetter mit Stundenverlauf und PV-Prognose, Hausmodus, Energie, Raumklima, Müll und Termine, Meldungen, „Was war
 los?“ und den Gute-Nacht-Check.
 
@@ -23,6 +23,7 @@ Integration; neu flashen ist nur bei neuen Bausteinen der Oberfläche nötig.
 | ha-haus-display | Protokoll | Haus Visualisierung |
 |---|---|---|
 | haus-nspanel 0.1.0 | 1 (NSPanel EU als Alarm-Panel, eigene Firmware `haus-nspanel.yaml`: Bereich `panel`, Ziele `np:*`; siehe `nspanel/README.md`) | ab der nächsten Version |
+| 0.16.x | 1 (Design „Dunkel“, Startseite mit Kacheln oder Reglern, Raumseite mit Säulen, Solltemperatur am Drehregler, Seite „Laden“, Auto im Energiefluss; Bereiche `raum`, `thermostat`, `laden`, Felder `start` in `einstellungen`, `an` in `kacheln`, `jetzt`/`tag`/`auto` in `energie`, `i`/`s`/`z` in `klima`, `lueftung` in `kopf`, Ziele `raum:*`, `wert:raum:*`, `thermo:*`, `soll:*`, `laden:*`; mit älterer Integration bleiben die neuen Teile ausgeblendet) | ab der nächsten Version |
 | 0.15.1 | 1 (Musik: großes Cover in der Farbe des Covers, Fortschritt, Lautstärke − / +, Blätter mit Favoriten und Playern samt Gruppen; Felder `pos`, `dur`, `farbe`, `pl`, Ziele `musik:wahl`/`leiser`/`lauter`) | ab 5.2.0 |
 | 0.14.x | 1 (Dock wie am Handy: 3–5 feste Plätze, übrige Seiten unter „Mehr“, `dock_n`/`dock` in `einstellungen`) | ab 4.5.0 |
 | 0.13.x | 1 (Seite „Musik“ mit Cover, Steuerung, Lautstärke und Favoriten, Bereich `musik`; Kachel `musik`; Lautstärke per langem Tippen, `wa: "vol"`) | ab 4.4.0 |
@@ -90,10 +91,19 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
 - **Dock** (ab 0.14.0): wie am Handy 3–5 feste Plätze (Anzahl und Seite je Platz in der Haus Visualisierung unter
   Einstellungen → Geräte → Wanddisplays), alle übrigen Seiten öffnet „Mehr“ als Raster über dem Dock. Passen alle Seiten
   (höchstens eine mehr als feste Plätze), gibt es kein „Mehr“. Wischen blättert weiter durch alle eingeschalteten Seiten.
+  Ab 0.16.0 stehen im Dock nur Symbole, die offene Seite ist weiß; „Bildschirm ausruhen“ im Blatt „Mehr“ startet den
+  Bildschirmschoner (nur wenn er eingeschaltet ist und höchstens sechs Seiten im Blatt stehen).
 - **Start**: Uhr und Datum (Tipp → Seite Heute), Wetter (heute und morgen), Hausmodus (Tipp → Seite Haus), bis zu vier
   Kacheln (Tipp schaltet Entitäten bzw. öffnet Energie, Klima oder Haus, sonst die Detailansicht), darunter die
   Hinweiszeile (Alarm, abends „Gute Nacht – 3 Punkte offen“ mit „Prüfen“, Meldung oder fertiges Gerät; die ganze Zeile
-  ist antippbar).
+  ist antippbar). Ab 0.16.0 je Display wählbar: statt der Kacheln **Regler im Raum** (bis zu drei Lichter oder Rollos als
+  Säulen, daneben Solar und Raumtemperatur; braucht einen zugeordneten Raum). Eingeschaltetes Licht färbt seine Kachel.
+- **Raum** (ab 0.16.0, mit zugeordnetem Raum): bis zu vier Säulen für Licht und Rollo (ziehen stellt, gilt beim Loslassen,
+  Tipp schaltet), darunter Klima, Szene und „Alles aus“, oben rechts die CO₂-Ampel.
+- **Solltemperatur** (ab 0.16.0): Tipp auf einen Raum mit Thermostat (Klima, Raum oder Startseite) öffnet den Drehregler;
+  ziehen oder − / + stellt. Daneben Feuchte, CO₂, Vorlauf und Lüftung, soweit vorhanden.
+- **Laden** (ab 0.16.0, in den Einstellungen als Seite einschaltbar): Ladestand und Ziel, Ladeleistung, Abfahrt, Strompreis der
+  nächsten Stunden mit Ladezeit, Modus der Wallbox (evcc), geladene Energie mit Sonnenanteil.
 - **Detailansicht** (ab 0.12.0): Fast alles lässt sich antippen und öffnet eine Karte über der Seite mit großem Wert,
   Säulen der letzten 24 Stunden (bzw. Tage), drei Kennzahlen und bis zu zwei Knöpfen: PV, Netz, Akku und Haus
   (Verlauf, heute, Prognose, Grundlast), Kennzahlen der Energie-Seite (Rückblick der letzten 14 Tage, Monat gegen
@@ -103,8 +113,10 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
   (auch auf eigenen Seiten). Die Integration holt die Werte erst beim Antippen; X, ein Seitenwechsel oder 3 Minuten
   ohne Berührung schließen die Karte.
 - **Gute Nacht**: offene Punkte mit Knopf je Punkt, „Alles schließen“, „Nacht einschalten“ bzw. „Trotzdem Nacht“.
-- **Energie**: Fluss PV, Netz, Akku, Haus; Autarkie und Eigenverbrauch heute, Preis jetzt.
-- **Klima**: bis zu acht Räume mit Temperatur und Feuchte (gelb bei Schimmelrisiko), links neben der Feuchte ein Punkt in der Farbe der
+- **Energie**: Fluss PV, Netz, Akku, Haus und Auto (ab 0.16.0, mit Wallbox); erzeugt und verbraucht heute, Preis jetzt,
+  oben rechts die Autarkie.
+- **Klima**: bis zu acht Räume mit Temperatur und Feuchte (gelb bei Schimmelrisiko), ab 0.16.0 mit Balken und Strich für
+  die Solltemperatur (blau kühler, grün passt, orange wärmer), davor ein Punkt in der Farbe der
   CO₂-Ampel, wenn der Raum einen Fühler hat (ab 0.12.0).
 - **Einkauf** (ab 0.12.0, in den Einstellungen als Seite einschaltbar): offene Einträge der Einkaufsliste der Haus
   Visualisierung; ein Tipp hakt den Eintrag ab. Im Dock steht sie nach „Heute“.
@@ -121,7 +133,8 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
 - **Haus**: Hausmodus umschalten (vor Nacht/Abwesend erst der Gute-Nacht-Check), Meldungen, fertige Geräte.
 - **Eigene Seiten**: bis zu drei, je bis zu sechs Entitäten mit Name und Symbol (in der Haus Visualisierung unter
   Einstellungen → Displays); Tipp schaltet bzw. löst aus.
-  Hat das Display einen Raum, ist die erste davon die Raumseite (Raumklima, Hausmodus, Szenen, Licht, Rollos), von der
+  Hat das Display einen Raum, ist die erste davon die Raumseite (ab 0.16.0 mit Säulen, siehe „Raum“;
+  ohne Licht und Rollo oder mit älterer Integration Kacheln: Raumklima, Hausmodus, Szenen, Licht, Rollos), von der
   Integration zusammengestellt. Hat der Raum einen CO₂-Fühler, steht oben rechts die CO₂-Ampel (Symbol und Wert in
   Grün, Gelb oder Rot, Schwellen aus der Luftqualität der Integration; ab 0.12.0).
 - **Popups** (ab 0.9.0, je Display abschaltbar): kurze Meldungen wie „Waschmaschine fertig“ oder neue Warnungen als
@@ -131,7 +144,7 @@ installieren“), weil 0.2.x die Aktion noch nicht kennt.
   Wetter, PV, Hausmodus, Müll und Termine, fertige Geräte und Meldungen, gedimmt; Tippen weckt.
 - **Bedienung**: Tipp auf eine schaltbare Kachel zeigt sofort „…“, bis der neue Zustand kommt. Langer Druck auf ein
   dimmbares Licht oder ein Rollo mit Position öffnet einen Regler (Helligkeit bzw. Position, gilt beim Loslassen).
-  Wischen nach links/rechts wechselt die Seite. Ohne Verbindung zu Home Assistant steht oben „Offline“. Nach 2 Minuten
+  Wischen nach links/rechts wechselt die Seite (ab 0.16.0 ohne dabei die Kachel darunter auszulösen). Ohne Verbindung zu Home Assistant steht oben „Offline“. Nach 2 Minuten
   ohne Berührung geht das Display zurück zur Startseite (ab 0.12.0).
 - **Klingel** (wie das Overlay am Wandpanel, je Display abschaltbar): Kamerabild (Standbild alle 3 s, von Home
   Assistant verkleinert), Kamera und Uhrzeit, „Tür öffnen“ (zweimal tippen) und „schließt in … s“; weckt das Display
@@ -162,15 +175,14 @@ Loop-Zeit dauerhaft über etwa 30 ms, wird das Display eng. Das Log steht auf IN
 | `haus-display/basis.yaml` | Oberfläche: bindet die Teile unten als ESPHome-Pakete ein (Reihenfolge = Reihenfolge der Seiten) |
 | `haus-display/grundlagen.yaml` | Start (Widgets an `haus_display.h` melden), Update über das Netz (`haus_update`), Uhrzeit |
 | `haus-display/api.yaml` | API-Aktionen `haus_daten`/`haus_update`, Verbindungsaufbau |
-| `haus-display/schriften.yaml` | Roboto-Größen (13, 15, 16 / 500: 16, 19, 22 / Uhr 64, 104) und MDI-Symbole (Glyphen schreibt `tools/icons.py`) |
+| `haus-display/schriften.yaml` | Schrift Geist (15, 17, 22, 34, Solltemperatur 64, Uhr 84 und 144; die drei großen nur mit Ziffern) und MDI-Symbole 22, 26 (Glyphen schreibt `tools/icons.py`) und 88 (nur Alarm, von Hand) |
 | `haus-display/skripte.yaml` | Skripte: Tippen (Dienstaufruf), Helligkeit, Wecken, Seiten, Klingel, Protokollprüfung |
 | `haus-display/ablauf.yaml`, `diagnose.yaml` | Intervalle (Uhr, Verbindung, Schoner) und Wecken per Touch; Diagnose-Sensoren |
 | `haus-display/drehung.yaml` | Auswahl „Drehung“ (0/90/180/270°) |
-| `haus-display/bilder.yaml` | Hintergrund und Klingel-Standbild |
-| `haus-display/oberflaeche/` | LVGL-Grundlage und Stile (`stile.yaml`, auch die Schriftstile `text_*`, `neben_*`, `wert_*`, `symbol_*` für Labels), obere Ebene: `dock` (feste Plätze und Blatt „Mehr“), `schoner`, `detail` (Detailansicht), `popup` (kurze Meldungen), `alarm` (Vollbild), `klingel`, `einblendungen` (Regler, Offline, Meldung), `pin` (Tastenfeld) |
-| `haus-display/seiten/` | Je Seite eine Datei: `start`, `gute_nacht`, `energie`, `wetter`, `klima`, `haus`, `termine`, `einkauf`, `musik`, `eigen_0`–`eigen_2` |
+| `haus-display/bilder.yaml` | Klingel-Standbild und Cover |
+| `haus-display/oberflaeche/` | LVGL-Grundlage und Stile (`stile.yaml`, auch die Schriftstile `text_*`, `neben_*`, `wert_*`, `titel_*`, `symbol_*` für Labels), obere Ebene: `dock` (feste Plätze und Blatt „Mehr“), `schoner`, `detail` (Detailansicht), `thermostat` (Drehregler), `popup` (kurze Meldungen), `alarm` (Vollbild), `klingel`, `einblendungen` (Regler, Offline, Meldung), `pin` (Tastenfeld) |
+| `haus-display/seiten/` | Je Seite eine Datei: `start`, `gute_nacht`, `energie`, `laden`, `wetter`, `klima`, `haus`, `termine`, `einkauf`, `musik`, `eigen_0`–`eigen_2` |
 | `haus-display/haus_display.h` | Zeichnen: JSON aus den Attributen auf die Widgets, Icon-Tabelle, Protokollversion |
-| `tools/hintergrund.py`, `haus-display/hintergrund.png` | Hintergrund wie in der Visualisierung (Verlauf aus `stile.js`), auf RGB565 gerastert gegen Streifen |
 | `tools/icons.py`, `tools/icons.txt` | Symbolvorrat der Firmware aus der MDI-Schrift erzeugen |
 | `tools/manifest.py`, `.github/workflows/build.yml` | CI baut die Firmware; per Knopf als GitHub-Release mit `manifest.json` (ESP Web Tools) und `firmware.json` (Protokoll, Prüfsummen) |
 | `haus-nspanel.yaml`, `nspanel/` | Eigene Firmware für das Sonoff NSPanel EU als Alarm-Panel: `geraet.yaml` (Pins, Relais, Summer, Tasten, Temperatur, Nextion), `panel.yaml` (API, Töne, Helligkeit), `nspanel.h` (Zeichnen, Countdown, Töne), `alarm.tft` (Oberfläche); Anleitung `nspanel/README.md` |

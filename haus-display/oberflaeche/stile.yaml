@@ -1,120 +1,115 @@
-# Haus Display – LVGL-Grundlage: Display, Touch, Puffer, Thema und gemeinsame Stile.
+# Haus Display – LVGL-Grundlage: Display, Touch, Puffer und gemeinsame Stile (Design „Dunkel“ der Visualisierung).
 # Teil von haus-display/basis.yaml (ESPHome-Paket).
 lvgl:
   displays: haus_tft
   touchscreens: haus_touch
   buffer_size: 25%
-  theme:
-    label:
-      text_color: 0xeef2f8
   style_definitions:
+    # Die Schriftfarbe erben alle Beschriftungen darauf (kein Thema nötig, gilt auch für in C++ angelegte)
     - id: seite
-      bg_color: 0x0f1524
+      bg_color: 0x0b0c10
       bg_opa: COVER
-      # Verlauf der Visualisierung als fertig gerastertes Bild (tools/hintergrund.py), sonst Streifen auf RGB565
-      bg_image_src: hintergrund
+      text_color: 0xffffff
       pad_all: 0
-    - id: kachel
-      bg_color: 0xffffff
-      bg_opa: 6%
-      border_color: 0xffffff
-      border_opa: 9%
-      border_width: 1
-      radius: 16
-      pad_all: 12
     - id: leer
       bg_opa: TRANSP
+      text_color: 0xffffff
       border_width: 0
       radius: 0
       pad_all: 0
-    - id: symbolfeld
-      bg_color: 0xffffff
-      bg_opa: 10%
+    # Karte auf der Seite; karte2 = Fläche auf einer Karte. Deckend, ohne Rahmen, Verlauf und Schatten (Rechenzeit)
+    - id: karte
+      bg_color: 0x181820
+      bg_opa: COVER
+      text_color: 0xffffff
+      radius: 24
       border_width: 0
-      radius: 11
       pad_all: 0
-    - id: zeile
-      bg_color: 0xffffff
-      bg_opa: 6%
-      border_color: 0xffffff
-      border_opa: 9%
-      border_width: 1
-      radius: 13
-      pad_left: 12
-      pad_right: 8
-      pad_top: 0
-      pad_bottom: 0
-    - id: chip
-      bg_color: 0x101622
-      bg_opa: 60%
-      border_color: 0xffffff
-      border_opa: 9%
-      border_width: 1
-      radius: 20
+      shadow_width: 0
+    - id: karte2
+      bg_color: 0x22232e
+      bg_opa: COVER
+      text_color: 0xffffff
+      radius: 24
+      border_width: 0
       pad_all: 0
+      shadow_width: 0
+    # Knopf auf einer Karte
     - id: knopf
-      bg_color: 0xffffff
-      bg_opa: 10%
-      border_color: 0xffffff
-      border_opa: 9%
-      border_width: 1
-      radius: 12
-      shadow_width: 0
-      pad_left: 14
-      pad_right: 14
-      text_color: 0xeef2f8
-    - id: modusknopf
-      bg_color: 0xffffff
-      bg_opa: 6%
-      border_color: 0xffffff
-      border_opa: 9%
-      border_width: 1
-      radius: 16
-      shadow_width: 0
-      text_color: 0xeef2f8
-    # Fläche einer Kurve auf der Seite Wetter: durchsichtig, nur eine feine Grundlinie
-    - id: kurve
-      bg_opa: TRANSP
-      border_color: 0xffffff
-      border_opa: 12%
-      border_width: 1
-      border_side: BOTTOM
-      radius: 0
-      pad_all: 0
-    - id: dockknopf
-      bg_opa: TRANSP
+      bg_color: 0x30333f
+      bg_opa: COVER
+      radius: 23
+      text_color: 0xffffff
       border_width: 0
+      pad_all: 0
       shadow_width: 0
-      radius: 14
-      text_color: 0xa3a9b4
-    # Schriftstile für Labels: Schrift (und Nebentext-Grau) einmal als gemeinsamer Stil statt je Widget.
-    # text_* normaler Text, neben_* grauer Nebentext, wert_* Werte (Roboto 500), symbol_* MDI-Symbole.
+    # Hauptknopf: weiß mit dunkler Schrift
+    - id: knopf_hell
+      bg_color: 0xffffff
+      bg_opa: COVER
+      radius: 28
+      text_color: 0x0b0c10
+      border_width: 0
+      pad_all: 0
+      shadow_width: 0
+    - id: modusknopf
+      bg_color: 0x181820
+      bg_opa: COVER
+      radius: 24
+      text_color: 0xffffff
+      border_width: 0
+      pad_all: 0
+      shadow_width: 0
+    # Blatt über der ganzen Seite bis zum Dock (Mehr, Detailansicht, Drehregler, Player)
+    - id: deckblatt
+      bg_color: 0x0b0c10
+      bg_opa: COVER
+      text_color: 0xffffff
+      radius: 0
+      border_width: 0
+      pad_all: 0
+      shadow_width: 0
+    # Zeile der Seite Haus (Meldung, Geräte): Beschriftung mit eigener Fläche
+    - id: meldezeile
+      bg_color: 0x181820
+      bg_opa: COVER
+      radius: 20
+      pad_left: 18
+      pad_right: 18
+      pad_top: 9
+      pad_bottom: 9
+      text_font: g500_17
+    # Schriftstile für Labels: Schrift (und Nebentext-Grau) einmal als gemeinsamer Stil statt je Widget. text_* normaler
+    # Text, neben_* grauer Nebentext, wert_22 Werte, titel_34 Überschriften, uhr_*/soll_64 nur Ziffern, symbol_* MDI-Symbole.
     # Abweichende Farben stehen weiter am Label; haus_display.h färbt zur Laufzeit lokal darüber.
-    - id: text_13
-      text_font: r400_13
     - id: text_15
-      text_font: r400_15
-    - id: text_16
-      text_font: r400_16
-    - id: neben_13
-      text_font: r400_13
-      text_color: 0xa3a9b4
+      text_font: g400_15
     - id: neben_15
-      text_font: r400_15
-      text_color: 0xa3a9b4
-    - id: neben_16
-      text_font: r400_16
-      text_color: 0xa3a9b4
-    - id: wert_16
-      text_font: r500_16
-    - id: wert_19
-      text_font: r500_19
+      text_font: g400_15
+      text_color: 0xa4a9b6
+    - id: text_17
+      text_font: g500_17
+    - id: neben_17
+      text_font: g500_17
+      text_color: 0xa4a9b6
     - id: wert_22
-      text_font: r500_22
-    - id: symbol_20
-      text_font: mdi_20
-    - id: symbol_20_grau
-      text_font: mdi_20
-      text_color: 0xa3a9b4
-    - id: symbol_24
-      text_font: mdi_24
+      text_font: g500_22
+    - id: titel_34
+      text_font: g400_34
+      text_letter_space: -1
+    - id: uhr_84
+      text_font: g300_84
+      text_letter_space: -4
+    - id: soll_64
+      text_font: g300_64
+      text_letter_space: -3
+    - id: uhr_144
+      text_font: g200_144
+      text_letter_space: -8
+    - id: symbol_22
+      text_font: mdi_22
+    - id: symbol_22_grau
+      text_font: mdi_22
+      text_color: 0xa4a9b6
+    - id: symbol_26
+      text_font: mdi_26

@@ -1,0 +1,228 @@
+# Haus Display – Seite Laden (ab 0.16.0, Bereich laden): Wallbox mit Ladestand, Abfahrt, Strompreis der nächsten 16 Stunden und
+# Lademodus. Preissäulen und Modusknöpfe legt hd::reg_laden an, gefüllt von hd::apply_laden.
+# Teil von haus-display/basis.yaml (ESPHome-Paket).
+lvgl:
+  pages:
+    - id: seite_laden
+      styles: seite
+      scrollable: false
+      on_swipe_left:
+        - lambda: hd::wisch();
+        - lvgl.page.next:
+            animation: MOVE_LEFT
+            time: 200ms
+      on_swipe_right:
+        - lambda: hd::wisch();
+        - lvgl.page.previous:
+            animation: MOVE_RIGHT
+            time: 200ms
+      on_load:
+        - lambda: hd::dock(11);
+      widgets:
+        - label:
+            x: 20
+            y: 11
+            styles: titel_34
+            text: Auto laden
+        - obj:
+            align: TOP_RIGHT
+            x: -20
+            y: 14
+            width: SIZE_CONTENT
+            height: 38
+            styles: leer
+            scrollable: false
+            clickable: false
+            layout:
+              type: flex
+              flex_flow: ROW
+              flex_align_main: END
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
+              pad_column: 8
+            widgets:
+              - label:
+                  id: la_st_icon
+                  styles: symbol_22
+                  text_color: 0x5ee3a1
+                  text: "\U000F06A5"
+              - label:
+                  id: la_st
+                  styles: text_17
+                  text_color: 0x5ee3a1
+                  text: ""
+        - label:
+            id: la_leer
+            align: CENTER
+            styles: neben_17
+            hidden: true
+            text: ""
+        - obj:
+            id: la_feld
+            x: 0
+            y: 60
+            width: 480
+            height: 348
+            styles: leer
+            scrollable: false
+            clickable: false
+            widgets:
+              - obj:
+                  x: 14
+                  y: 6
+                  width: 216
+                  height: 212
+                  styles: karte
+                  scrollable: false
+                  clickable: false
+                  widgets:
+                    - arc:
+                        id: la_ring
+                        x: 20
+                        y: 18
+                        width: 176
+                        height: 176
+                        min_value: 0
+                        max_value: 100
+                        value: 0
+                        start_angle: 135
+                        end_angle: 45
+                        adjustable: false
+                        arc_width: 14
+                        arc_color: 0x30333f
+                        arc_rounded: true
+                        bg_opa: TRANSP
+                        border_width: 0
+                        pad_all: 0
+                        indicator:
+                          arc_color: 0xff9d66
+                          arc_width: 14
+                          arc_rounded: true
+                        knob:
+                          bg_opa: TRANSP
+                        clickable: false
+                    - label:
+                        id: la_soc
+                        x: 20
+                        y: 64
+                        width: 176
+                        long_mode: DOT
+                        text_align: CENTER
+                        styles: titel_34
+                        text: ""
+                    - label:
+                        id: la_ziel
+                        x: 20
+                        y: 107
+                        width: 176
+                        long_mode: DOT
+                        text_align: CENTER
+                        styles: neben_15
+                        text: ""
+                    - label:
+                        id: la_p
+                        x: 20
+                        y: 166
+                        width: 176
+                        long_mode: DOT
+                        text_align: CENTER
+                        styles: text_17
+                        text_color: 0xff9d66
+                        text: ""
+              - obj:
+                  x: 240
+                  y: 6
+                  width: 226
+                  height: 101
+                  styles: karte
+                  scrollable: false
+                  clickable: false
+                  widgets:
+                    - label:
+                        x: 16
+                        y: 12
+                        styles: neben_15
+                        text: Abfahrt
+                    - label:
+                        id: la_ab
+                        x: 16
+                        y: 33
+                        width: 196
+                        long_mode: DOT
+                        styles: wert_22
+                        text: ""
+                    - label:
+                        id: la_ab_s
+                        x: 16
+                        y: 66
+                        width: 196
+                        long_mode: DOT
+                        styles: neben_15
+                        text: ""
+              - obj:
+                  x: 240
+                  y: 117
+                  width: 226
+                  height: 101
+                  styles: karte
+                  scrollable: false
+                  clickable: false
+                  widgets:
+                    - label:
+                        id: la_pr_t
+                        x: 16
+                        y: 11
+                        width: 194
+                        long_mode: DOT
+                        styles: neben_15
+                        text: ""
+                    - label:
+                        id: la_pr_v
+                        x: 16
+                        y: 30
+                        width: 120
+                        long_mode: DOT
+                        styles: text_17
+                        text: ""
+                    - obj:
+                        id: la_pr
+                        x: 16
+                        y: 55
+                        width: 194
+                        height: 34
+                        styles: leer
+                        scrollable: false
+                        clickable: false
+              - obj:
+                  id: la_modi
+                  x: 14
+                  y: 228
+                  width: 452
+                  height: 54
+                  styles: karte
+                  scrollable: false
+                  clickable: false
+                  radius: 27
+              - label:
+                  id: la_g_icon
+                  x: 20
+                  y: 302
+                  styles: symbol_22
+                  text_color: 0xffc95c
+                  text: "\U000F1A73"
+              - label:
+                  id: la_g
+                  x: 52
+                  y: 302
+                  width: 260
+                  long_mode: DOT
+                  styles: text_17
+                  text: ""
+              - label:
+                  id: la_g_s
+                  align: TOP_RIGHT
+                  x: -20
+                  y: 302
+                  styles: text_17
+                  text_color: 0xffc95c
+                  text: ""

@@ -7,6 +7,11 @@ esphome:
     priority: -100
     then:
       - lambda: |-
+          hd::ST = {id(leer), id(karte), id(text_15), id(neben_15), id(text_17), id(wert_22), id(symbol_22), id(symbol_26)};
+          hd::TAP = [](const std::string &z) { id(haus_tippen).execute(z); };
+          hd::START_KACHELN = hd::O(id(start_kacheln));
+          hd::reg_raum(hd::O(id(e0_raum)), hd::O(id(start_raum)));
+          hd::reg_rooms(hd::O(id(rm_karte)));
           hd::reg_tile(0, hd::O(id(t0)), hd::O(id(t0_icon)), hd::O(id(t0_name)), hd::O(id(t0_value)), hd::O(id(t0_sub)), hd::O(id(t0_bar)), hd::O(id(t0_under)));
           hd::reg_tile(1, hd::O(id(t1)), hd::O(id(t1_icon)), hd::O(id(t1_name)), hd::O(id(t1_value)), hd::O(id(t1_sub)), hd::O(id(t1_bar)), hd::O(id(t1_under)));
           hd::reg_tile(2, hd::O(id(t2)), hd::O(id(t2_icon)), hd::O(id(t2_name)), hd::O(id(t2_value)), hd::O(id(t2_sub)), hd::O(id(t2_bar)), hd::O(id(t2_under)));
@@ -16,23 +21,15 @@ esphome:
           hd::reg_row(2, hd::O(id(gn2)), hd::O(id(gn2_icon)), hd::O(id(gn2_name)), hd::O(id(gn2_sub)), hd::O(id(gn2_btn)), hd::O(id(gn2_btn_label)));
           hd::reg_row(3, hd::O(id(gn3)), hd::O(id(gn3_icon)), hd::O(id(gn3_name)), hd::O(id(gn3_sub)), hd::O(id(gn3_btn)), hd::O(id(gn3_btn_label)));
           hd::reg_row(4, hd::O(id(gn4)), hd::O(id(gn4_icon)), hd::O(id(gn4_name)), hd::O(id(gn4_sub)), hd::O(id(gn4_btn)), hd::O(id(gn4_btn_label)));
-          hd::reg_room(0, hd::O(id(rm0)), hd::O(id(rm0_name)), hd::O(id(rm0_temp)), hd::O(id(rm0_hum)));
-          hd::reg_room(1, hd::O(id(rm1)), hd::O(id(rm1_name)), hd::O(id(rm1_temp)), hd::O(id(rm1_hum)));
-          hd::reg_room(2, hd::O(id(rm2)), hd::O(id(rm2_name)), hd::O(id(rm2_temp)), hd::O(id(rm2_hum)));
-          hd::reg_room(3, hd::O(id(rm3)), hd::O(id(rm3_name)), hd::O(id(rm3_temp)), hd::O(id(rm3_hum)));
-          hd::reg_room(4, hd::O(id(rm4)), hd::O(id(rm4_name)), hd::O(id(rm4_temp)), hd::O(id(rm4_hum)));
-          hd::reg_room(5, hd::O(id(rm5)), hd::O(id(rm5_name)), hd::O(id(rm5_temp)), hd::O(id(rm5_hum)));
-          hd::reg_room(6, hd::O(id(rm6)), hd::O(id(rm6_name)), hd::O(id(rm6_temp)), hd::O(id(rm6_hum)));
-          hd::reg_room(7, hd::O(id(rm7)), hd::O(id(rm7_name)), hd::O(id(rm7_temp)), hd::O(id(rm7_hum)));
           hd::DOCK[0] = hd::O(id(dock_start));
           hd::DOCK[1] = hd::O(id(dock_energie));
           hd::DOCK[2] = hd::O(id(dock_klima));
           hd::DOCK[3] = hd::O(id(dock_haus));
           hd::DOCK[7] = hd::O(id(dock_termine));
           hd::DOCK[8] = hd::O(id(dock_wetter));
-          hd::reg_wx_line(hd::O(id(wx_t_line)), 452, 76);
-          hd::reg_bars(hd::WX_R, hd::O(id(wx_r_box)), 452, 52, 0x63c7ff);
-          hd::reg_bars(hd::WX_P, hd::O(id(wx_p_box)), 452, 76, 0xffc457);
+          hd::reg_wx_line(hd::O(id(wx_t_line)), 420, 60);
+          hd::reg_bars(hd::WX_R, hd::O(id(wx_r_box)), 420, 46, 0x8cc8ff);
+          hd::reg_bars(hd::WX_P, hd::O(id(wx_p_box)), 420, 46, 0xffc95c);
           hd::WX_HOUR[0] = hd::O(id(wx_h0));
           hd::WX_HOUR[1] = hd::O(id(wx_h1));
           hd::WX_HOUR[2] = hd::O(id(wx_h2));
@@ -48,7 +45,7 @@ esphome:
           hd::reg_trow(6, hd::O(id(tm6)), hd::O(id(tm6_strich)), hd::O(id(tm6_zeit)), hd::O(id(tm6_titel)), hd::O(id(tm6_kal)));
           hd::reg_trow(7, hd::O(id(tm7)), hd::O(id(tm7_strich)), hd::O(id(tm7_zeit)), hd::O(id(tm7_titel)), hd::O(id(tm7_kal)));
           hd::DOCK[4] = hd::O(id(dock_e0));
-          hd::reg_page(0, hd::O(id(e0_icon)), hd::O(id(e0_title)), hd::O(id(e0_keine)));
+          hd::reg_page(0, hd::O(id(e0_title)), hd::O(id(e0_keine)));
           hd::reg_luft(hd::O(id(e0_luft)), hd::O(id(e0_luft_icon)), hd::O(id(e0_luft_wert)));
           hd::reg_etile(0, 0, hd::O(id(e0t0)), hd::O(id(e0t0_icon)), hd::O(id(e0t0_name)), hd::O(id(e0t0_value)), hd::O(id(e0t0_sub)));
           hd::reg_etile(0, 1, hd::O(id(e0t1)), hd::O(id(e0t1_icon)), hd::O(id(e0t1_name)), hd::O(id(e0t1_value)), hd::O(id(e0t1_sub)));
@@ -57,7 +54,7 @@ esphome:
           hd::reg_etile(0, 4, hd::O(id(e0t4)), hd::O(id(e0t4_icon)), hd::O(id(e0t4_name)), hd::O(id(e0t4_value)), hd::O(id(e0t4_sub)));
           hd::reg_etile(0, 5, hd::O(id(e0t5)), hd::O(id(e0t5_icon)), hd::O(id(e0t5_name)), hd::O(id(e0t5_value)), hd::O(id(e0t5_sub)));
           hd::DOCK[5] = hd::O(id(dock_e1));
-          hd::reg_page(1, hd::O(id(e1_icon)), hd::O(id(e1_title)), hd::O(id(e1_keine)));
+          hd::reg_page(1, hd::O(id(e1_title)), hd::O(id(e1_keine)));
           hd::reg_etile(1, 0, hd::O(id(e1t0)), hd::O(id(e1t0_icon)), hd::O(id(e1t0_name)), hd::O(id(e1t0_value)), hd::O(id(e1t0_sub)));
           hd::reg_etile(1, 1, hd::O(id(e1t1)), hd::O(id(e1t1_icon)), hd::O(id(e1t1_name)), hd::O(id(e1t1_value)), hd::O(id(e1t1_sub)));
           hd::reg_etile(1, 2, hd::O(id(e1t2)), hd::O(id(e1t2_icon)), hd::O(id(e1t2_name)), hd::O(id(e1t2_value)), hd::O(id(e1t2_sub)));
@@ -65,7 +62,7 @@ esphome:
           hd::reg_etile(1, 4, hd::O(id(e1t4)), hd::O(id(e1t4_icon)), hd::O(id(e1t4_name)), hd::O(id(e1t4_value)), hd::O(id(e1t4_sub)));
           hd::reg_etile(1, 5, hd::O(id(e1t5)), hd::O(id(e1t5_icon)), hd::O(id(e1t5_name)), hd::O(id(e1t5_value)), hd::O(id(e1t5_sub)));
           hd::DOCK[6] = hd::O(id(dock_e2));
-          hd::reg_page(2, hd::O(id(e2_icon)), hd::O(id(e2_title)), hd::O(id(e2_keine)));
+          hd::reg_page(2, hd::O(id(e2_title)), hd::O(id(e2_keine)));
           hd::reg_etile(2, 0, hd::O(id(e2t0)), hd::O(id(e2t0_icon)), hd::O(id(e2t0_name)), hd::O(id(e2t0_value)), hd::O(id(e2t0_sub)));
           hd::reg_etile(2, 1, hd::O(id(e2t1)), hd::O(id(e2t1_icon)), hd::O(id(e2t1_name)), hd::O(id(e2t1_value)), hd::O(id(e2t1_sub)));
           hd::reg_etile(2, 2, hd::O(id(e2t2)), hd::O(id(e2t2_icon)), hd::O(id(e2t2_name)), hd::O(id(e2t2_value)), hd::O(id(e2t2_sub)));
@@ -96,7 +93,6 @@ esphome:
           hd::SV_H = {hd::O(id(sv_h)), hd::O(id(sv_h_i)), hd::O(id(sv_h_t))};
           hd::SV_S = {hd::O(id(sv_s)), hd::O(id(sv_s_i)), hd::O(id(sv_s_t))};
           hd::BELL = hd::O(id(klingel));
-          hd::BELL_ICON = hd::O(id(kl_icon));
           hd::BELL_TITLE = hd::O(id(kl_titel));
           hd::BELL_SUB = hd::O(id(kl_sub));
           hd::BELL_COUNT = hd::O(id(kl_zeit));
@@ -111,6 +107,8 @@ esphome:
           hd::PU_MORE = hd::O(id(pu_mehr));
           hd::ALARM = hd::O(id(alarm_feld));
           hd::AL_ICON = hd::O(id(al_icon));
+          hd::AL_FONT = id(mdi_88).get_lv_font();
+          hd::AL_FONT_KLEIN = id(mdi_26).get_lv_font();
           hd::AL_TITLE = hd::O(id(al_titel));
           hd::AL_SUB = hd::O(id(al_sub));
           hd::AL_MORE = hd::O(id(al_mehr));
@@ -118,26 +116,31 @@ esphome:
           hd::PIN_TITLE = hd::O(id(pin_titel));
           hd::PIN_DOTS = hd::O(id(pin_punkte));
           hd::PIN_MSG = hd::O(id(pin_text));
+          // „OK“ grün; in YAML wirkungslos, weil ESPHome danach one_checked setzt und die Auswahl löscht
+          lv_buttonmatrix_set_button_ctrl(id(pin_tasten)->obj, 11, LV_BUTTONMATRIX_CTRL_CHECKED);
           hd::ST_BOX = hd::O(id(stell));
           hd::ST_TITLE = hd::O(id(st_titel));
           hd::ST_VAL = hd::O(id(st_wert));
           hd::ST_SLIDER = hd::O(id(st_regler));
           // Detailansicht und Antippen (ab 0.12.0)
-          hd::TAP = [](const std::string &z) { id(haus_tippen).execute(z); };
           hd::DET.box = hd::O(id(det));
           hd::DET.icon = hd::O(id(det_icon));
           hd::DET.title = hd::O(id(det_titel));
           hd::DET.sub = hd::O(id(det_sub));
           hd::DET.value = hd::O(id(det_wert));
+          hd::DET.karte = hd::O(id(det_karte));
           hd::DET.chart = hd::O(id(det_kurve));
           hd::DET.line[0] = hd::O(id(det_z0));
           hd::DET.line[1] = hd::O(id(det_z1));
           hd::DET.line[2] = hd::O(id(det_z2));
           hd::DET.line[3] = hd::O(id(det_z3));
+          hd::DET.kb[0] = hd::O(id(det_k0));
           hd::DET.kn[0] = hd::O(id(det_k0n));
           hd::DET.kv[0] = hd::O(id(det_k0v));
+          hd::DET.kb[1] = hd::O(id(det_k1));
           hd::DET.kn[1] = hd::O(id(det_k1n));
           hd::DET.kv[1] = hd::O(id(det_k1v));
+          hd::DET.kb[2] = hd::O(id(det_k2));
           hd::DET.kn[2] = hd::O(id(det_k2n));
           hd::DET.kv[2] = hd::O(id(det_k2v));
           hd::DET.btn[0] = hd::O(id(det_b0));
@@ -145,22 +148,67 @@ esphome:
           hd::DET.btn[1] = hd::O(id(det_b1));
           hd::DET.btn_l[1] = hd::O(id(det_b1_l));
           hd::reg_detail();
-          // Energie: Kreise und Kennzahlen; Klima: Räume; Wetter: Kurven; Haus: Meldungen, Geräte, „Was war los?“; Heute: Termine
-          hd::on_tap(hd::O(id(en_pv_kreis)), "detail:pv", false);
-          hd::on_tap(hd::O(id(en_netz_kreis)), "detail:netz", false);
-          hd::on_tap(hd::O(id(en_akku_kreis)), "detail:akku", false);
-          hd::on_tap(hd::O(id(en_haus_kreis)), "detail:haus", false);
+          // Drehregler für die Solltemperatur (ab 0.16.0)
+          hd::TH.box = hd::O(id(th));
+          hd::TH.titel = hd::O(id(th_titel));
+          hd::TH.bogen = hd::O(id(th_bogen));
+          hd::TH.soll = hd::O(id(th_soll));
+          hd::TH.ist = hd::O(id(th_ist));
+          hd::TH.fakt[0] = hd::O(id(th_f0));
+          hd::TH.f_icon[0] = hd::O(id(th_f0_i));
+          hd::TH.f_wert[0] = hd::O(id(th_f0_w));
+          hd::TH.f_name[0] = hd::O(id(th_f0_n));
+          hd::TH.fakt[1] = hd::O(id(th_f1));
+          hd::TH.f_icon[1] = hd::O(id(th_f1_i));
+          hd::TH.f_wert[1] = hd::O(id(th_f1_w));
+          hd::TH.f_name[1] = hd::O(id(th_f1_n));
+          hd::TH.fakt[2] = hd::O(id(th_f2));
+          hd::TH.f_icon[2] = hd::O(id(th_f2_i));
+          hd::TH.f_wert[2] = hd::O(id(th_f2_w));
+          hd::TH.f_name[2] = hd::O(id(th_f2_n));
+          hd::TH.fakt[3] = hd::O(id(th_f3));
+          hd::TH.f_icon[3] = hd::O(id(th_f3_i));
+          hd::TH.f_wert[3] = hd::O(id(th_f3_w));
+          hd::TH.f_name[3] = hd::O(id(th_f3_n));
+          // Seite „Laden“ (ab 0.16.0)
+          hd::DOCK[11] = hd::O(id(dock_laden));
+          hd::LA.feld = hd::O(id(la_feld));
+          hd::LA.leer = hd::O(id(la_leer));
+          hd::LA.st_icon = hd::O(id(la_st_icon));
+          hd::LA.st = hd::O(id(la_st));
+          hd::LA.ring = hd::O(id(la_ring));
+          hd::LA.soc = hd::O(id(la_soc));
+          hd::LA.ziel = hd::O(id(la_ziel));
+          hd::LA.p = hd::O(id(la_p));
+          hd::LA.ab = hd::O(id(la_ab));
+          hd::LA.ab_s = hd::O(id(la_ab_s));
+          hd::LA.pr_t = hd::O(id(la_pr_t));
+          hd::LA.pr_v = hd::O(id(la_pr_v));
+          hd::LA.pr = hd::O(id(la_pr));
+          hd::LA.modi = hd::O(id(la_modi));
+          hd::LA.g_icon = hd::O(id(la_g_icon));
+          hd::LA.g = hd::O(id(la_g));
+          hd::LA.g_s = hd::O(id(la_g_s));
+          hd::reg_laden();
+          // Energie: Karten mit Linie zum Haus
+          hd::reg_knoten(0, hd::O(id(en_pv_kreis)), hd::O(id(el_pv)), hd::O(id(en_pv)), hd::O(id(en_pv_n)), 0xffc95c);
+          hd::reg_knoten(1, hd::O(id(en_netz_kreis)), hd::O(id(el_netz)), hd::O(id(en_netz)), hd::O(id(en_netz_n)), 0xc9b8ff);
+          hd::reg_knoten(2, hd::O(id(en_akku_kreis)), hd::O(id(el_akku)), hd::O(id(en_akku)), hd::O(id(en_akku_n)), 0x5ee3a1);
+          hd::reg_knoten(3, hd::O(id(en_auto_kreis)), hd::O(id(el_auto)), hd::O(id(en_auto)), hd::O(id(en_auto_n)), 0xff9d66);
+          hd::reg_knoten(4, hd::O(id(en_haus_kreis)), nullptr, hd::O(id(en_haus)), hd::O(id(en_haus_n)), 0);
+          // Antippen – Energie: Karten und Kennzahlen; Wetter: Kurven; Haus: Meldungen, Geräte, „Was war los?“; Heute: Termine
+          hd::on_tap(hd::O(id(en_pv_kreis)), "detail:pv");
+          hd::on_tap(hd::O(id(en_netz_kreis)), "detail:netz");
+          hd::on_tap(hd::O(id(en_akku_kreis)), "detail:akku");
+          hd::on_tap(hd::O(id(en_haus_kreis)), "detail:haus");
           hd::on_tap(hd::O(id(kpi0)), "detail:kpi:0");
           hd::on_tap(hd::O(id(kpi1)), "detail:kpi:1");
           hd::on_tap(hd::O(id(kpi2)), "detail:kpi:2");
           {
-            static const char *RAUM[8] = {"detail:raum:0", "detail:raum:1", "detail:raum:2", "detail:raum:3",
-                                          "detail:raum:4", "detail:raum:5", "detail:raum:6", "detail:raum:7"};
             static const char *TERMIN[8] = {"detail:termin:0", "detail:termin:1", "detail:termin:2", "detail:termin:3",
                                             "detail:termin:4", "detail:termin:5", "detail:termin:6", "detail:termin:7"};
             static const char *MELDUNG[4] = {"detail:meldung:0", "detail:meldung:1", "detail:meldung:2", "detail:meldung:3"};
             static const char *LOS_Z[4] = {"detail:los:0", "detail:los:1", "detail:los:2", "detail:los:3"};
-            for (int i = 0; i < 8; i++) hd::on_tap(hd::ROOMS[i].box, RAUM[i]);
             for (int i = 0; i < 8; i++) hd::on_tap(hd::TROWS[i].box, TERMIN[i]);
             for (int i = 0; i < 4; i++) hd::on_tap(hd::ALERT_LBL[i], MELDUNG[i], false);
             for (int i = 0; i < 4; i++) hd::on_tap(hd::LOS[i].box, LOS_Z[i], false);
@@ -216,6 +264,7 @@ esphome:
           hd::reg_musik_zeile(7, hd::O(id(mu_z7)), hd::O(id(mu_z7_icon)), hd::O(id(mu_z7_name)), hd::O(id(mu_z7_sub)));
           hd::DOCK_MORE = hd::O(id(dock_mehr));
           hd::DOCK_SHEET = hd::O(id(dock_blatt));
+          hd::DOCK_RUHE = hd::O(id(dock_ruhe));
           hd::DOCK_GRID = hd::O(id(dock_raster));
           hd::dock_reg();
           hd::dock(0);
@@ -233,15 +282,15 @@ ota:
     on_begin:
       - lambda: |-
           hd::UPDATING = true;
-          hd::text(hd::O(id(meldung_text)), "Update wird installiert \xe2\x80\xa6");
+          hd::text(hd::O(id(meldung_text)), "Update wird installiert …");
           hd::show(hd::O(id(meldung)), true);
     on_progress:
       - lambda: |-
           char buf[64];
-          snprintf(buf, sizeof(buf), "Update wird installiert \xe2\x80\xa6 %d %%", (int) x);
+          snprintf(buf, sizeof(buf), "Update wird installiert … %d %%", (int) x);
           hd::text(hd::O(id(meldung_text)), buf);
     on_end:
-      - lambda: hd::text(hd::O(id(meldung_text)), "Update fertig, Neustart \xe2\x80\xa6");
+      - lambda: hd::text(hd::O(id(meldung_text)), "Update fertig, Neustart …");
     on_error:
       - lambda: |-
           hd::UPDATING = false;

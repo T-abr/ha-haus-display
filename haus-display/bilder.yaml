@@ -1,11 +1,6 @@
-# Haus Display – Bilder: Hintergrund, Klingel-Standbild und Cover der Seite Musik.
+# Haus Display – Bilder: Klingel-Standbild und Cover der Seite Musik.
 # Teil von haus-display/basis.yaml (ESPHome-Paket).
 image:
-  # 480 × 480, schon auf RGB565 gerastert; liegt im Flash (≈ 460 kB)
-  - platform: file
-    file: haus-display/hintergrund.png
-    id: hintergrund
-    type: RGB565
   # Klingel: Standbild der Kamera, von Home Assistant als JPEG geliefert (camera_proxy mit width/height),
   # mit gleichem Seitenverhältnis in 432 × 243 eingepasst; Puffer im PSRAM
   - platform: online_image
@@ -20,13 +15,13 @@ image:
           id: kl_bild
           src: klingel_bild
       - lambda: hd::bell_image_ready();
-  # Musik (ab 0.13.0, 220 × 220 ab 0.15.1): Cover des Players, von der Integration verkleinert (Grundlinien-JPEG); Puffer im PSRAM
+  # Musik (ab 0.13.0, ab 0.15.1 kommt es mit 220 × 220): Cover des Players, von der Integration verkleinert (Grundlinien-JPEG); Puffer im PSRAM
   - platform: online_image
     id: musik_bild
     url: http://127.0.0.1/leer.jpg
     format: JPEG
     type: RGB565
-    resize: 220x220
+    resize: 204x204
     update_interval: never
     on_download_finished:
       - lvgl.image.update:
